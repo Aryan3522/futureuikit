@@ -27,11 +27,11 @@ export const toggleVariants = cva(
   {
     variants: {
       variant: {
-        solid: "border-transparent shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)]",
+        solid: "border-transparent",
         outline: "bg-transparent border-2 data-[state=unchecked]:border-muted-foreground/30",
-        ghost: "bg-transparent border-transparent shadow-none data-[state=unchecked]:bg-transparent",
+        ghost: "bg-transparent border-transparent data-[state=unchecked]:bg-transparent",
         glass: "backdrop-blur-xl border data-[state=unchecked]:bg-black/5 data-[state=unchecked]:border-black/10 dark:data-[state=unchecked]:bg-white/5 dark:data-[state=unchecked]:border-white/10",
-        elevated: "bg-background border-border shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)] data-[state=unchecked]:bg-muted/50",
+        elevated: "bg-background border-border data-[state=unchecked]:bg-muted/50",
         soft: "border-transparent data-[state=unchecked]:bg-muted",
       },
       color: {
@@ -61,16 +61,16 @@ export const toggleVariants = cva(
     compoundVariants: [
       // SOLID
       { variant: "solid", className: "data-[state=unchecked]:bg-muted" },
-      { variant: "solid", color: "default", className: "data-[state=checked]:bg-foreground data-[state=checked]:shadow-[0_0_15px_rgba(0,0,0,0.3)] dark:data-[state=checked]:shadow-[0_0_15px_rgba(255,255,255,0.3)]" },
-      { variant: "solid", color: "blue", className: "data-[state=checked]:bg-blue-600 dark:data-[state=checked]:bg-blue-500 data-[state=checked]:shadow-[0_0_15px_rgba(37,99,235,0.4)]" },
-      { variant: "solid", color: "emerald", className: "data-[state=checked]:bg-emerald-600 dark:data-[state=checked]:bg-emerald-500 data-[state=checked]:shadow-[0_0_15px_rgba(16,185,129,0.4)]" },
-      { variant: "solid", color: "rose", className: "data-[state=checked]:bg-rose-600 dark:data-[state=checked]:bg-rose-500 data-[state=checked]:shadow-[0_0_15px_rgba(244,63,94,0.4)]" },
-      { variant: "solid", color: "amber", className: "data-[state=checked]:bg-amber-500 dark:data-[state=checked]:bg-amber-400 data-[state=checked]:shadow-[0_0_15px_rgba(245,158,11,0.4)]" },
-      { variant: "solid", color: "violet", className: "data-[state=checked]:bg-violet-600 dark:data-[state=checked]:bg-violet-500 data-[state=checked]:shadow-[0_0_15px_rgba(124,58,237,0.4)]" },
-      { variant: "solid", color: "indigo", className: "data-[state=checked]:bg-indigo-600 dark:data-[state=checked]:bg-indigo-500 data-[state=checked]:shadow-[0_0_15px_rgba(79,70,229,0.4)]" },
-      { variant: "solid", color: "sky", className: "data-[state=checked]:bg-sky-500 dark:data-[state=checked]:bg-sky-400 data-[state=checked]:shadow-[0_0_15px_rgba(14,165,233,0.4)]" },
-      { variant: "solid", color: "slate", className: "data-[state=checked]:bg-slate-600 dark:data-[state=checked]:bg-slate-500 data-[state=checked]:shadow-[0_0_15px_rgba(71,85,105,0.4)]" },
-      { variant: "solid", color: "orange", className: "data-[state=checked]:bg-orange-500 dark:data-[state=checked]:bg-orange-400 data-[state=checked]:shadow-[0_0_15px_rgba(249,115,22,0.4)]" },
+      { variant: "solid", color: "default", className: "data-[state=checked]:bg-foreground" },
+      { variant: "solid", color: "blue", className: "data-[state=checked]:bg-blue-600 dark:data-[state=checked]:bg-blue-500" },
+      { variant: "solid", color: "emerald", className: "data-[state=checked]:bg-emerald-600 dark:data-[state=checked]:bg-emerald-500" },
+      { variant: "solid", color: "rose", className: "data-[state=checked]:bg-rose-600 dark:data-[state=checked]:bg-rose-500" },
+      { variant: "solid", color: "amber", className: "data-[state=checked]:bg-amber-500 dark:data-[state=checked]:bg-amber-400" },
+      { variant: "solid", color: "violet", className: "data-[state=checked]:bg-violet-600 dark:data-[state=checked]:bg-violet-500" },
+      { variant: "solid", color: "indigo", className: "data-[state=checked]:bg-indigo-600 dark:data-[state=checked]:bg-indigo-500" },
+      { variant: "solid", color: "sky", className: "data-[state=checked]:bg-sky-500 dark:data-[state=checked]:bg-sky-400" },
+      { variant: "solid", color: "slate", className: "data-[state=checked]:bg-slate-600 dark:data-[state=checked]:bg-slate-500" },
+      { variant: "solid", color: "orange", className: "data-[state=checked]:bg-orange-500 dark:data-[state=checked]:bg-orange-400" },
 
       // OUTLINE
       { variant: "outline", color: "default", className: "data-[state=checked]:border-foreground" },
@@ -144,16 +144,16 @@ export const toggleVariants = cva(
 );
 
 const thumbVariants = cva(
-  "pointer-events-none flex items-center justify-center shadow-sm ring-0 transition-all overflow-hidden relative",
+  "pointer-events-none flex items-center justify-center ring-0 transition-all overflow-hidden relative",
   {
     variants: {
       variant: {
-        solid: "bg-background shadow-[0_2px_5px_rgba(0,0,0,0.2)]",
-        outline: "data-[state=unchecked]:bg-muted-foreground/50 data-[state=checked]:bg-foreground shadow-sm",
+        solid: "bg-background",
+        outline: "data-[state=unchecked]:bg-muted-foreground/50 data-[state=checked]:bg-foreground",
         ghost: "data-[state=unchecked]:bg-muted-foreground/50 data-[state=checked]:bg-foreground",
-        glass: "bg-white dark:bg-white shadow-[0_2px_8px_rgba(0,0,0,0.15)] border border-black/5 dark:border-white/10",
-        elevated: "bg-foreground shadow-[0_2px_8px_rgba(0,0,0,0.2)]",
-        soft: "bg-background shadow-sm border border-black/5 dark:border-white/5",
+        glass: "bg-white dark:bg-white border border-black/5 dark:border-white/10",
+        elevated: "bg-foreground",
+        soft: "bg-background border border-black/5 dark:border-white/5",
       },
       color: {
         default: "", blue: "", emerald: "", rose: "", amber: "", violet: "", indigo: "", sky: "", slate: "", orange: "",

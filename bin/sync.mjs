@@ -4,7 +4,9 @@ import path from "path";
 const COMPONENTS_DIR = path.resolve("src/components/ui");
 const REGISTRY_FILE = path.resolve("src/data/registryData.ts");
 const REGISTRY_META_FILE = path.resolve("src/data/registryMeta.ts");
+const PUBLIC_REGISTRY_FILE = path.resolve("public/registry.json");
 const SRC_DIR = path.resolve("src");
+const SITE_URL = "https://futureuikit.vercel.app";
 // Premium components are not published in the public registry.
 const PREMIUM_SLUGS = new Set([
   "automotive-carousel", "bmw-m4", "scifi-helmet", "noir-hero-3d",
@@ -366,7 +368,35 @@ export const registryMeta: Record<string, RegistryMetaItem> = ${JSON.stringify(m
 `;
   fs.writeFileSync(REGISTRY_META_FILE, metaOutput, "utf8");
 
-  console.log(`\n✅ Successfully synchronized ${slugs.size} components to ${path.basename(REGISTRY_FILE)} (+ ${path.basename(REGISTRY_META_FILE)})`);
+  // Also emit a static public/registry.json index (without component source)
+  // so AI tools, crawlers, and CLI tools can list all public slugs.
+  const publicRegistry = {
+    name: "futureuikit",
+    homepage: SITE_URL,
+    total: Object.keys(sortedRegistry).length,
+    installCommand: "npx futureuikit add <name>",
+    itemEndpoint: `${SITE_URL}/api/registry/{name}`,
+    items: Object.entries(sortedRegistry).map(([slug, entry]) => ({
+      name: slug,
+      title: entry.name,
+      type: "registry:ui",
+      category: entry.category || "ui",
+      description: entry.description || undefined,
+      isNew: entry.isNew || undefined,
+      install: `npx futureuikit add ${slug}`,
+      docsUrl: `${SITE_URL}/components/${encodeURIComponent(slug)}`,
+      registryUrl: `${SITE_URL}/api/registry/${encodeURIComponent(slug)}`,
+      dependencies: entry.dependencies || [],
+      files: entry.files.map((f) => ({
+        path: f.targetPath || `components/ui/${f.name}`,
+        type: (f.targetPath || "").startsWith("hooks/") ? "registry:hook" : "registry:ui",
+      })),
+    })),
+  };
+  fs.mkdirSync(path.dirname(PUBLIC_REGISTRY_FILE), { recursive: true });
+  fs.writeFileSync(PUBLIC_REGISTRY_FILE, JSON.stringify(publicRegistry, null, 2) + "\n", "utf8");
+
+  console.log(`\n✅ Successfully synchronized ${slugs.size} components to ${path.basename(REGISTRY_FILE)} (+ ${path.basename(REGISTRY_META_FILE)}, ${path.basename(PUBLIC_REGISTRY_FILE)})`);
 }
 
 // Execute the sync

@@ -55,16 +55,16 @@ const DockContext = createContext<{
 } | null>(null);
 
 const colorThemeMap: Record<DockColor, { text: string; hoverBg: string; hoverText: string; bgIndicator: string; shadowIndicator: string; activeBg: string; solidBg: string; outlineBorder: string }> = {
-  default: { text: "text-foreground", hoverBg: "hover:bg-muted/80", hoverText: "hover:text-foreground", bgIndicator: "bg-foreground", shadowIndicator: "shadow-[0_0_8px_rgba(0,0,0,0.5)] dark:shadow-[0_0_8px_rgba(255,255,255,0.5)]", activeBg: "bg-muted", solidBg: "bg-foreground text-background hover:bg-foreground/90", outlineBorder: "border-foreground" },
-  blue: { text: "text-blue-600 dark:text-blue-500", hoverBg: "hover:bg-blue-600/10 dark:hover:bg-blue-500/10", hoverText: "hover:text-blue-600 dark:hover:text-blue-500", bgIndicator: "bg-blue-600 dark:bg-blue-500", shadowIndicator: "shadow-[0_0_8px_rgba(37,99,235,0.8)] dark:shadow-[0_0_8px_rgba(59,130,246,0.8)]", activeBg: "bg-blue-600/10 dark:bg-blue-500/10", solidBg: "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600", outlineBorder: "border-blue-600 dark:border-blue-500" },
-  emerald: { text: "text-emerald-600 dark:text-emerald-500", hoverBg: "hover:bg-emerald-600/10 dark:hover:bg-emerald-500/10", hoverText: "hover:text-emerald-600 dark:hover:text-emerald-500", bgIndicator: "bg-emerald-600 dark:bg-emerald-500", shadowIndicator: "shadow-[0_0_8px_rgba(22,163,74,0.8)] dark:shadow-[0_0_8px_rgba(34,197,94,0.8)]", activeBg: "bg-emerald-600/10 dark:bg-emerald-500/10", solidBg: "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600", outlineBorder: "border-emerald-600 dark:border-emerald-500" },
-  rose: { text: "text-rose-600 dark:text-rose-500", hoverBg: "hover:bg-rose-600/10 dark:hover:bg-rose-500/10", hoverText: "hover:text-rose-600 dark:hover:text-rose-500", bgIndicator: "bg-rose-600 dark:bg-rose-500", shadowIndicator: "shadow-[0_0_8px_rgba(225,29,72,0.8)] dark:shadow-[0_0_8px_rgba(244,63,94,0.8)]", activeBg: "bg-rose-600/10 dark:bg-rose-500/10", solidBg: "bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600", outlineBorder: "border-rose-600 dark:border-rose-500" },
-  amber: { text: "text-amber-600 dark:text-amber-500", hoverBg: "hover:bg-amber-600/10 dark:hover:bg-amber-500/10", hoverText: "hover:text-amber-600 dark:hover:text-amber-500", bgIndicator: "bg-amber-600 dark:bg-amber-500", shadowIndicator: "shadow-[0_0_8px_rgba(217,119,6,0.8)] dark:shadow-[0_0_8px_rgba(245,158,11,0.8)]", activeBg: "bg-amber-600/10 dark:bg-amber-500/10", solidBg: "bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600", outlineBorder: "border-amber-600 dark:border-amber-500" },
-  violet: { text: "text-violet-600 dark:text-violet-500", hoverBg: "hover:bg-violet-600/10 dark:hover:bg-violet-500/10", hoverText: "hover:text-violet-600 dark:hover:text-violet-500", bgIndicator: "bg-violet-600 dark:bg-violet-500", shadowIndicator: "shadow-[0_0_8px_rgba(124,58,237,0.8)] dark:shadow-[0_0_8px_rgba(139,92,246,0.8)]", activeBg: "bg-violet-600/10 dark:bg-violet-500/10", solidBg: "bg-violet-600 text-white hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600", outlineBorder: "border-violet-600 dark:border-violet-500" },
-  indigo: { text: "text-indigo-600 dark:text-indigo-500", hoverBg: "hover:bg-indigo-600/10 dark:hover:bg-indigo-500/10", hoverText: "hover:text-indigo-600 dark:hover:text-indigo-500", bgIndicator: "bg-indigo-600 dark:bg-indigo-500", shadowIndicator: "shadow-[0_0_8px_rgba(79,70,229,0.8)] dark:shadow-[0_0_8px_rgba(99,102,241,0.8)]", activeBg: "bg-indigo-600/10 dark:bg-indigo-500/10", solidBg: "bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600", outlineBorder: "border-indigo-600 dark:border-indigo-500" },
-  sky: { text: "text-sky-600 dark:text-sky-500", hoverBg: "hover:bg-sky-600/10 dark:hover:bg-sky-500/10", hoverText: "hover:text-sky-600 dark:hover:text-sky-500", bgIndicator: "bg-sky-600 dark:bg-sky-500", shadowIndicator: "shadow-[0_0_8px_rgba(2,132,199,0.8)] dark:shadow-[0_0_8px_rgba(14,165,233,0.8)]", activeBg: "bg-sky-600/10 dark:bg-sky-500/10", solidBg: "bg-sky-600 text-white hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600", outlineBorder: "border-sky-600 dark:border-sky-500" },
-  slate: { text: "text-slate-600 dark:text-slate-400", hoverBg: "hover:bg-slate-600/10 dark:hover:bg-slate-500/10", hoverText: "hover:text-slate-600 dark:hover:text-slate-400", bgIndicator: "bg-slate-600 dark:bg-slate-500", shadowIndicator: "shadow-[0_0_8px_rgba(71,85,105,0.8)] dark:shadow-[0_0_8px_rgba(100,116,139,0.8)]", activeBg: "bg-slate-600/10 dark:bg-slate-500/10", solidBg: "bg-slate-600 text-white hover:bg-slate-700 dark:bg-slate-500 dark:hover:bg-slate-600", outlineBorder: "border-slate-600 dark:border-slate-500" },
-  orange: { text: "text-orange-600 dark:text-orange-500", hoverBg: "hover:bg-orange-600/10 dark:hover:bg-orange-500/10", hoverText: "hover:text-orange-600 dark:hover:text-orange-500", bgIndicator: "bg-orange-600 dark:bg-orange-500", shadowIndicator: "shadow-[0_0_8px_rgba(234,88,12,0.8)] dark:shadow-[0_0_8px_rgba(249,115,22,0.8)]", activeBg: "bg-orange-600/10 dark:bg-orange-500/10", solidBg: "bg-orange-600 text-white hover:bg-orange-700 dark:bg-orange-500 dark:hover:bg-orange-600", outlineBorder: "border-orange-600 dark:border-orange-500" },
+  default: { text: "text-foreground", hoverBg: "hover:bg-muted/80", hoverText: "hover:text-foreground", bgIndicator: "bg-foreground", shadowIndicator: "", activeBg: "bg-muted", solidBg: "bg-foreground text-background hover:bg-foreground/90", outlineBorder: "border-foreground" },
+  blue: { text: "text-blue-600 dark:text-blue-500", hoverBg: "hover:bg-blue-600/10 dark:hover:bg-blue-500/10", hoverText: "hover:text-blue-600 dark:hover:text-blue-500", bgIndicator: "bg-blue-600 dark:bg-blue-500", shadowIndicator: "", activeBg: "bg-blue-600/10 dark:bg-blue-500/10", solidBg: "bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600", outlineBorder: "border-blue-600 dark:border-blue-500" },
+  emerald: { text: "text-emerald-600 dark:text-emerald-500", hoverBg: "hover:bg-emerald-600/10 dark:hover:bg-emerald-500/10", hoverText: "hover:text-emerald-600 dark:hover:text-emerald-500", bgIndicator: "bg-emerald-600 dark:bg-emerald-500", shadowIndicator: "", activeBg: "bg-emerald-600/10 dark:bg-emerald-500/10", solidBg: "bg-emerald-600 text-white hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-600", outlineBorder: "border-emerald-600 dark:border-emerald-500" },
+  rose: { text: "text-rose-600 dark:text-rose-500", hoverBg: "hover:bg-rose-600/10 dark:hover:bg-rose-500/10", hoverText: "hover:text-rose-600 dark:hover:text-rose-500", bgIndicator: "bg-rose-600 dark:bg-rose-500", shadowIndicator: "", activeBg: "bg-rose-600/10 dark:bg-rose-500/10", solidBg: "bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-600", outlineBorder: "border-rose-600 dark:border-rose-500" },
+  amber: { text: "text-amber-600 dark:text-amber-500", hoverBg: "hover:bg-amber-600/10 dark:hover:bg-amber-500/10", hoverText: "hover:text-amber-600 dark:hover:text-amber-500", bgIndicator: "bg-amber-600 dark:bg-amber-500", shadowIndicator: "", activeBg: "bg-amber-600/10 dark:bg-amber-500/10", solidBg: "bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600", outlineBorder: "border-amber-600 dark:border-amber-500" },
+  violet: { text: "text-violet-600 dark:text-violet-500", hoverBg: "hover:bg-violet-600/10 dark:hover:bg-violet-500/10", hoverText: "hover:text-violet-600 dark:hover:text-violet-500", bgIndicator: "bg-violet-600 dark:bg-violet-500", shadowIndicator: "", activeBg: "bg-violet-600/10 dark:bg-violet-500/10", solidBg: "bg-violet-600 text-white hover:bg-violet-700 dark:bg-violet-500 dark:hover:bg-violet-600", outlineBorder: "border-violet-600 dark:border-violet-500" },
+  indigo: { text: "text-indigo-600 dark:text-indigo-500", hoverBg: "hover:bg-indigo-600/10 dark:hover:bg-indigo-500/10", hoverText: "hover:text-indigo-600 dark:hover:text-indigo-500", bgIndicator: "bg-indigo-600 dark:bg-indigo-500", shadowIndicator: "", activeBg: "bg-indigo-600/10 dark:bg-indigo-500/10", solidBg: "bg-indigo-600 text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600", outlineBorder: "border-indigo-600 dark:border-indigo-500" },
+  sky: { text: "text-sky-600 dark:text-sky-500", hoverBg: "hover:bg-sky-600/10 dark:hover:bg-sky-500/10", hoverText: "hover:text-sky-600 dark:hover:text-sky-500", bgIndicator: "bg-sky-600 dark:bg-sky-500", shadowIndicator: "", activeBg: "bg-sky-600/10 dark:bg-sky-500/10", solidBg: "bg-sky-600 text-white hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600", outlineBorder: "border-sky-600 dark:border-sky-500" },
+  slate: { text: "text-slate-600 dark:text-slate-400", hoverBg: "hover:bg-slate-600/10 dark:hover:bg-slate-500/10", hoverText: "hover:text-slate-600 dark:hover:text-slate-400", bgIndicator: "bg-slate-600 dark:bg-slate-500", shadowIndicator: "", activeBg: "bg-slate-600/10 dark:bg-slate-500/10", solidBg: "bg-slate-600 text-white hover:bg-slate-700 dark:bg-slate-500 dark:hover:bg-slate-600", outlineBorder: "border-slate-600 dark:border-slate-500" },
+  orange: { text: "text-orange-600 dark:text-orange-500", hoverBg: "hover:bg-orange-600/10 dark:hover:bg-orange-500/10", hoverText: "hover:text-orange-600 dark:hover:text-orange-500", bgIndicator: "bg-orange-600 dark:bg-orange-500", shadowIndicator: "", activeBg: "bg-orange-600/10 dark:bg-orange-500/10", solidBg: "bg-orange-600 text-white hover:bg-orange-700 dark:bg-orange-500 dark:hover:bg-orange-600", outlineBorder: "border-orange-600 dark:border-orange-500" },
 };
 
 const getShapeClass = (shape: DockShape) => {
@@ -89,25 +89,25 @@ const getThemeClass = (theme: DockTheme, variant: DockVariant) => {
   let base = "";
   
   if (theme === "modern") {
-    base = "bg-background/40 backdrop-blur-2xl border border-border shadow-sm";
+    base = "bg-background/40 backdrop-blur-2xl border border-border";
   } else if (theme === "clean") {
-    base = "bg-background border border-border shadow-none";
+    base = "bg-background border border-border";
   } else if (theme === "futuristic") {
-    base = "bg-background/10 backdrop-blur-3xl border border-border/50 shadow-[0_0_15px_rgba(var(--primary),0.2)]";
+    base = "bg-background/10 backdrop-blur-3xl border border-border/50";
   } else if (theme === "brutal") {
-    base = "bg-background border-2 border-foreground shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)]";
+    base = "bg-background border-2 border-foreground";
   } else if (theme === "halftone") {
     base = "bg-background border border-border relative before:absolute before:inset-0 before:opacity-10 before:bg-[radial-gradient(circle,currentColor_1px,transparent_1px)] before:bg-[size:4px_4px] overflow-hidden";
   } else if (theme === "macos") {
-    base = "bg-white/10 dark:bg-black/20 backdrop-blur-2xl border border-white/20 dark:border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.1)]";
+    base = "bg-white/10 dark:bg-black/20 backdrop-blur-2xl border border-white/20 dark:border-white/10";
   } else {
     // default
-    base = "bg-background border border-border shadow-sm";
+    base = "bg-background border border-border";
   }
 
   if (variant === "ghost") {
     if (theme !== "macos") {
-      base = "bg-transparent border-transparent shadow-none";
+      base = "bg-transparent border-transparent";
     }
   } else if (variant === "outline") {
     if (theme !== "modern" && theme !== "futuristic" && theme !== "halftone" && theme !== "macos") {
@@ -141,7 +141,7 @@ const getSpacingClass = (spacing: DockSpacing, layout: DockLayout) => {
 const getItemVariantClass = (variant: DockVariant, color: DockColor, isActive: boolean, theme: DockTheme) => {
   const c = colorThemeMap[color];
   const brutalClass = theme === "brutal" ? "border-2 border-transparent hover:border-foreground" : "border-2 border-transparent";
-  const brutalActiveClass = theme === "brutal" ? "border-2 border-foreground shadow-[2px_2px_0_0_rgba(0,0,0,1)] dark:shadow-[2px_2px_0_0_rgba(255,255,255,1)]" : "";
+  const brutalActiveClass = theme === "brutal" ? "border-2 border-foreground" : "";
   
   let base = "";
   if (variant === "solid") {
@@ -390,7 +390,7 @@ export const DockItem = React.memo(React.forwardRef<HTMLDivElement, DockItemProp
         )}
         {active && theme === "macos" && (
           <div className={cn(
-            "absolute rounded-full shadow-sm",
+            "absolute rounded-full",
             activeTheme.bgIndicator,
             layout === "vertical" ? "-left-1 top-1/2 -translate-y-1/2 h-1 w-1" : "-bottom-1 left-1/2 -translate-x-1/2 h-1 w-1", 
           )} />

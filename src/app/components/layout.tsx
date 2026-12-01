@@ -1,6 +1,6 @@
 import React, { Suspense } from"react";
 import { DocsSidebar } from"@/components/layout/DocsSidebar";
-import { GlobalBreadcrumb } from"@/components/ui/global-breadcrumb";
+import { GlobalBreadcrumb } from "@/components/internal/global-breadcrumb";
 
 export default function ComponentsLayout({
  children,

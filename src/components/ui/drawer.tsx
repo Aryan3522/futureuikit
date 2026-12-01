@@ -125,11 +125,11 @@ const drawerVariants = cva(
         bottom: "inset-x-0 bottom-0 w-full flex-col-reverse",
       },
       variant: {
-        default: "bg-background border-border shadow-2xl",
-        floating: "bg-background border border-border shadow-2xl rounded-3xl",
-        glass: "bg-background/70 backdrop-blur-2xl border-white/10 shadow-2xl",
-        compact: "bg-background border-border shadow-2xl",
-        elevated: "bg-background border-border shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] dark:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)]",
+        default: "bg-background border-border",
+        floating: "bg-background border border-border rounded-3xl",
+        glass: "bg-background/70 backdrop-blur-2xl border-white/10",
+        compact: "bg-background border-border",
+        elevated: "bg-background border-border",
       },
       color: {
         default: "border-border",

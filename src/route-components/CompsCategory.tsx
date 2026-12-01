@@ -3,7 +3,7 @@
 import React from"react";
 import { notFound } from"next/navigation";
 import { compsCategory } from"@/route-components/componentsCategoryData";
-import { Header } from"@/components/ui/header";
+import { Header } from "@/components/internal/header";
 
 interface ComponentsCategoryPageProps {
  category: string;

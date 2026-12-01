@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from"react";
-import ComponentPageSidebar from"@/components/ui/ComponentPageSidebar";
+import ComponentPageSidebar from "@/components/internal/ComponentPageSidebar";
 import { componentsList } from"@/data/component-library-data";
-import ComponentsGrid from"@/components/ui/ComponentsGrid";
+import ComponentsGrid from "@/components/internal/ComponentsGrid";
 
 const CompsButtons: React.FC = () => {
  const [open, setOpen] = useState(false);

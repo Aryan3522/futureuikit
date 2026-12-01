@@ -4,12 +4,12 @@
  * @registry-description An interactive marquee grid of glowing cards.
  * @registry-category ui
  * @registry-type components:ui
- * @registry-file src/components/ui/marquee-track.tsx
+ * @registry-file src/components/internal/marquee-track.tsx
  */
 "use client";
 
 import React from "react";
-import MarqueeTrack, { GlowingCard } from "./marquee-track";
+import MarqueeTrack, { GlowingCard } from "@/components/internal/marquee-track";
 
 export type VelocityMarqueeColor = "default" | "blue" | "emerald" | "rose" | "amber" | "violet" | "indigo" | "sky" | "slate" | "orange";
 export type VelocityMarqueeShape = "default" | "square" | "rounded" | "sharp";

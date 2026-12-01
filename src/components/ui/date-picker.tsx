@@ -134,7 +134,7 @@ const DatePicker = React.forwardRef<HTMLDivElement, DatePickerProps>(
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ type: "spring", stiffness: 500, damping: 34 }}
-              className="absolute left-0 top-full z-50 mt-2 w-72 origin-top rounded-2xl border border-border/60 bg-background p-4 shadow-xl shadow-black/10"
+              className="absolute left-0 top-full z-50 mt-2 w-72 origin-top rounded-2xl border border-border/60 bg-background p-4"
             >
               <div className="mb-3 flex items-center justify-between">
                 <button

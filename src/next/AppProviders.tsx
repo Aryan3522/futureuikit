@@ -2,7 +2,7 @@
 
 import { useEffect } from"react";
 import { ThemeProvider } from"@/contexts/ThemeContext";
-import { Toaster } from"@/components/ui/toaster";
+import { Toaster } from "@/components/internal/toaster";
 
 export default function AppProviders({ children }: { children: React.ReactNode }) {
  useEffect(() => {

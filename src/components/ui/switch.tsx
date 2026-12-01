@@ -108,7 +108,7 @@ const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
           layout
           transition={{ type: "spring", stiffness: 500, damping: 32 }}
           className={cn(
-            "block bg-background shadow-sm shadow-black/20",
+            "block bg-background",
             thumbSizes[size ?? "md"],
             thumbShapes[shape ?? "default"]
           )}

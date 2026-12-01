@@ -51,3 +51,37 @@ export interface ComponentCategoryItem {
  slug: string;
  component: React.ComponentType;
 }
+
+export interface RegistryCategoryCount {
+ category: string;
+ count: number;
+}
+
+export interface RegistryStats {
+ registryCount: number;
+ totalLibraryCount: number;
+ premiumCount: number;
+ iconsCount: number;
+ colorThemesCount: number;
+ categories: RegistryCategoryCount[];
+}
+
+export interface RegistryIndexComponent {
+ slug: string;
+ name: string;
+ description?: string;
+ category?: string;
+ isNew?: boolean;
+ dependencies?: string[];
+ files: { name: string; targetPath?: string }[];
+}
+
+export interface RegistryIndexResponse {
+ total: number;
+ totalLibrary: number;
+ premiumCount: number;
+ iconsCount: number;
+ colorThemesCount: number;
+ categories: RegistryCategoryCount[];
+ components: RegistryIndexComponent[];
+}

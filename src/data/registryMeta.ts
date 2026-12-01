@@ -276,7 +276,7 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       },
       {
         "name": "calendar-context.tsx",
-        "targetPath": "components/ui/calendar-context.tsx"
+        "targetPath": "components/internal/calendar-context.tsx"
       }
     ]
   },
@@ -341,40 +341,6 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       {
         "name": "collapsible.tsx",
         "targetPath": "components/ui/collapsible.tsx"
-      }
-    ]
-  },
-  "component-page-sidebar": {
-    "name": "Component Page Sidebar",
-    "type": "components:ui",
-    "description": "A collapsible navigation sidebar with theme switching, active route highlighting, and responsive layout support.",
-    "category": "ui",
-    "dependencies": [
-      "@radix-ui/react-slot",
-      "framer-motion",
-      "futureuikit",
-      "lucide-react"
-    ],
-    "files": [
-      {
-        "name": "ComponentPageSidebar.tsx",
-        "targetPath": "components/ui/ComponentPageSidebar.tsx"
-      }
-    ]
-  },
-  "components-grid": {
-    "name": "Components Grid",
-    "type": "components:ui",
-    "description": "A responsive grid layout for displaying component cards with preview thumbnails.",
-    "category": "ui",
-    "dependencies": [
-      "framer-motion",
-      "lucide-react"
-    ],
-    "files": [
-      {
-        "name": "ComponentsGrid.tsx",
-        "targetPath": "components/ui/ComponentsGrid.tsx"
       }
     ]
   },
@@ -628,22 +594,6 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       }
     ]
   },
-  "global-breadcrumb": {
-    "name": "Global Breadcrumb",
-    "type": "components:ui",
-    "description": "A dynamic breadcrumb navigation component that generates navigation paths based on the current route, category, and component hierarchy.",
-    "category": "ui",
-    "dependencies": [
-      "@radix-ui/react-slot",
-      "lucide-react"
-    ],
-    "files": [
-      {
-        "name": "global-breadcrumb.tsx",
-        "targetPath": "components/ui/global-breadcrumb.tsx"
-      }
-    ]
-  },
   "glowy": {
     "name": "Glowy Button",
     "type": "components:ui",
@@ -657,23 +607,6 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       {
         "name": "glowy-button.tsx",
         "targetPath": "components/ui/glowy-button.tsx"
-      }
-    ]
-  },
-  "header": {
-    "name": "Header",
-    "type": "components:ui",
-    "description": "A Future UI Header component.",
-    "category": "ui",
-    "dependencies": [
-      "framer-motion",
-      "futureuikit",
-      "lucide-react"
-    ],
-    "files": [
-      {
-        "name": "header.tsx",
-        "targetPath": "components/ui/header.tsx"
       }
     ]
   },
@@ -840,7 +773,7 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
   "minimal-button": {
     "name": "Minimal Button",
     "type": "components:ui",
-    "description": "An ultra-clean, premium, modern button inspired by Vercel, Linear, and Stripe. Focuses on typography, precise spacing, and subtle interactions.",
+    "description": "An ultra-clean, modern button focused on typography, precise spacing, and subtle interactions.",
     "category": "ui",
     "dependencies": [
       "framer-motion",
@@ -1501,7 +1434,7 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       },
       {
         "name": "toaster.tsx",
-        "targetPath": "components/ui/toaster.tsx"
+        "targetPath": "components/internal/toaster.tsx"
       },
       {
         "name": "use-toast.ts",
@@ -1587,7 +1520,7 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       },
       {
         "name": "marquee-track.tsx",
-        "targetPath": "components/ui/marquee-track.tsx"
+        "targetPath": "components/internal/marquee-track.tsx"
       }
     ]
   }

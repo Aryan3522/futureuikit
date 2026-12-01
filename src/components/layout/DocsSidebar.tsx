@@ -5,8 +5,25 @@ import Link from"next/link";
 import { usePathname, useSearchParams } from"next/navigation";
 import { componentsList } from"@/data/component-library-data";
 import { cn } from"@/lib/utils";
+import { Crown } from "lucide-react";
 
-const TOP_PICKS = ["nexus-card","glass-panel","glowy","cinematic-error","browser-window","noir-hero-3d"];
+const NEW_ARRIVAL_SLUGS = [
+  "glass-panel",
+  "hover-glare-card",
+  "minimal-button",
+  "otp-input",
+  "search",
+  "skeuomorphic-button",
+];
+
+const FEATURED_PREMIUM_SLUGS = [
+  "ai-chat",
+  "command-palette",
+  "kanban",
+  "rich-text-editor",
+  "workflow-builder",
+  "noir-hero-3d",
+];
 
 const SIDEBAR_NAV = [
  {
@@ -33,37 +50,31 @@ const SIDEBAR_NAV = [
  }
 ];
 
-import { getCategoryUrl } from"@/lib/utils";
-
 export function DocsSidebar() {
  const pathname = usePathname();
  const searchParams = useSearchParams();
  const currentTab = searchParams.get("tab") ||"components";
  const currentCategory = searchParams.get("category");
 
- const componentCategories = useMemo(() => {
- return Array.from(new Set(componentsList.map((l) => l.type))).sort();
- }, []);
-
- const topPicksComponents = useMemo(() => {
- return componentsList.filter(c => TOP_PICKS.includes(c.slug));
- }, []);
-
  const newArrivalsComponents = useMemo(() => {
- return componentsList.filter(c => c.isNew);
+ return NEW_ARRIVAL_SLUGS
+   .map(slug => componentsList.find(c => c.slug === slug))
+   .filter((c): c is NonNullable<typeof c> => Boolean(c));
+ }, []);
+
+ const premiumComponents = useMemo(() => {
+ return FEATURED_PREMIUM_SLUGS
+   .map(slug => componentsList.find(c => c.slug === slug))
+   .filter((c): c is NonNullable<typeof c> => Boolean(c));
  }, []);
 
  // Determine if a component link is active
  const isComponentActive = (type: string, slug: string, id: string | number) => {
- return pathname === `/components/${type.toLowerCase()}/${slug}/${id}`;
+ return pathname === `/components/${slug}` || pathname === `/components/${type.toLowerCase()}/${slug}/${id}`;
  };
 
  const isNavActive = (id: string) => {
  return pathname ==="/components"&& currentTab === id && !currentCategory;
- };
-
- const isCategoryActive = (cat: string) => {
- return pathname ==="/components"&& currentTab ==="components"&& currentCategory === cat;
  };
 
  return (
@@ -92,36 +103,14 @@ export function DocsSidebar() {
  </div>
  ))}
 
- {/* Top Picks */}
- <div>
- <h4 className="font-semibold text-sm text-foreground mb-3">TOP PICKS ✨</h4>
- <ul className="space-y-1">
- {topPicksComponents.map((item, idx) => (
- <li key={idx}>
- <Link 
- href={`/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`}
- className={cn(
-"transition-colors py-1.5 px-2 block text-sm w-full rounded-md",
- isComponentActive(item.type, item.slug, item.id)
- ?"bg-primary/10 text-primary font-medium"
- :"text-muted-foreground hover:text-foreground hover:bg-muted"
- )}
- >
- {item.title}
- </Link>
- </li>
- ))}
- </ul>
- </div>
-
  {/* New Arrivals */}
  <div>
- <h4 className="font-semibold text-sm text-foreground mb-3">NEW ARRIVALS 🚀</h4>
+ <h4 className="font-semibold text-sm text-foreground mb-3">NEW ARRIVALS</h4>
  <ul className="space-y-1">
  {newArrivalsComponents.map((item, idx) => (
  <li key={idx}>
  <Link 
- href={`/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`}
+ href={`/components/${item.slug}`}
  className={cn(
 "transition-colors py-1.5 px-2 block text-sm w-full rounded-md",
  isComponentActive(item.type, item.slug, item.id)
@@ -136,22 +125,28 @@ export function DocsSidebar() {
  </ul>
  </div>
 
- {/* Dynamic Categories */}
+ {/* Premium */}
  <div>
- <h4 className="font-semibold text-sm text-foreground mb-3">CATEGORIES</h4>
+ <h4 className="font-semibold text-sm text-foreground mb-3 flex items-center gap-1.5">
+ <span>PREMIUM</span>
+ <Crown size={13} className="text-amber-500" />
+ </h4>
  <ul className="space-y-1">
- {componentCategories.map((cat, cIdx) => (
- <li key={cIdx}>
+ {premiumComponents.map((item, idx) => (
+ <li key={idx}>
  <Link 
- href={getCategoryUrl(cat)}
+ href={`/components/${item.slug}`}
  className={cn(
-"transition-colors py-1.5 px-2 block text-sm w-full rounded-md",
- isCategoryActive(cat)
- ?"bg-primary/10 text-primary font-medium"
- :"text-muted-foreground hover:text-foreground hover:bg-muted"
+"transition-colors py-1.5 px-2 flex items-center justify-between gap-2 text-sm w-full rounded-md",
+ isComponentActive(item.type, item.slug, item.id)
+ ?"bg-amber-500/15 text-amber-700 dark:text-amber-300 font-medium"
+ :"text-muted-foreground hover:text-amber-700 dark:hover:text-amber-300 hover:bg-amber-500/10"
  )}
  >
- {cat}
+ <span className="truncate">{item.title}</span>
+ <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+ PRO
+ </span>
  </Link>
  </li>
  ))}

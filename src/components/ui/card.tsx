@@ -40,16 +40,16 @@ const CardContext = React.createContext<CardContextValue>({
 const useCardContext = () => React.useContext(CardContext);
 
 const colorThemeMap: Record<CardColor, { text: string; border: string; accent: string; bgActive: string; glow: string; brutalShadow: string; }> = {
-  default: { text: "text-primary", border: "border-primary/20", accent: "bg-primary/10", bgActive: "bg-primary", glow: "shadow-foreground/10 dark:shadow-foreground/5", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]" },
-  blue: { text: "text-blue-600 dark:text-blue-500", border: "border-blue-600/20 dark:border-blue-500/20", accent: "bg-blue-600/10 dark:bg-blue-500/10", bgActive: "bg-blue-600 dark:bg-blue-500", glow: "shadow-[0_0_20px_-5px_rgba(37,99,235,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(37,99,235,1)]" },
-  emerald: { text: "text-emerald-600 dark:text-emerald-500", border: "border-emerald-600/20 dark:border-emerald-500/20", accent: "bg-emerald-600/10 dark:bg-emerald-500/10", bgActive: "bg-emerald-600 dark:bg-emerald-500", glow: "shadow-[0_0_20px_-5px_rgba(5,150,105,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(5,150,105,1)]" },
-  rose: { text: "text-rose-600 dark:text-rose-500", border: "border-rose-600/20 dark:border-rose-500/20", accent: "bg-rose-600/10 dark:bg-rose-500/10", bgActive: "bg-rose-600 dark:bg-rose-500", glow: "shadow-[0_0_20px_-5px_rgba(225,29,72,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(225,29,72,1)]" },
-  amber: { text: "text-amber-600 dark:text-amber-500", border: "border-amber-600/20 dark:border-amber-500/20", accent: "bg-amber-600/10 dark:bg-amber-500/10", bgActive: "bg-amber-600 dark:bg-amber-500", glow: "shadow-[0_0_20px_-5px_rgba(217,119,6,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(217,119,6,1)]" },
-  violet: { text: "text-violet-600 dark:text-violet-500", border: "border-violet-600/20 dark:border-violet-500/20", accent: "bg-violet-600/10 dark:bg-violet-500/10", bgActive: "bg-violet-600 dark:bg-violet-500", glow: "shadow-[0_0_20px_-5px_rgba(124,58,237,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(124,58,237,1)]" },
-  indigo: { text: "text-indigo-600 dark:text-indigo-500", border: "border-indigo-600/20 dark:border-indigo-500/20", accent: "bg-indigo-600/10 dark:bg-indigo-500/10", bgActive: "bg-indigo-600 dark:bg-indigo-500", glow: "shadow-[0_0_20px_-5px_rgba(79,70,229,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(79,70,229,1)]" },
-  sky: { text: "text-sky-600 dark:text-sky-500", border: "border-sky-600/20 dark:border-sky-500/20", accent: "bg-sky-600/10 dark:bg-sky-500/10", bgActive: "bg-sky-600 dark:bg-sky-500", glow: "shadow-[0_0_20px_-5px_rgba(2,132,199,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(2,132,199,1)]" },
-  slate: { text: "text-slate-600 dark:text-slate-400", border: "border-slate-600/20 dark:border-slate-500/20", accent: "bg-slate-600/10 dark:bg-slate-500/10", bgActive: "bg-slate-600 dark:bg-slate-500", glow: "shadow-[0_0_20px_-5px_rgba(71,85,105,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(71,85,105,1)]" },
-  orange: { text: "text-orange-600 dark:text-orange-500", border: "border-orange-600/20 dark:border-orange-500/20", accent: "bg-orange-600/10 dark:bg-orange-500/10", bgActive: "bg-orange-600 dark:bg-orange-500", glow: "shadow-[0_0_20px_-5px_rgba(234,88,12,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(234,88,12,1)]" },
+  default: { text: "text-primary", border: "border-primary/20", accent: "bg-primary/10", bgActive: "bg-primary", glow: "", brutalShadow: "" },
+  blue: { text: "text-blue-600 dark:text-blue-500", border: "border-blue-600/20 dark:border-blue-500/20", accent: "bg-blue-600/10 dark:bg-blue-500/10", bgActive: "bg-blue-600 dark:bg-blue-500", glow: "", brutalShadow: "" },
+  emerald: { text: "text-emerald-600 dark:text-emerald-500", border: "border-emerald-600/20 dark:border-emerald-500/20", accent: "bg-emerald-600/10 dark:bg-emerald-500/10", bgActive: "bg-emerald-600 dark:bg-emerald-500", glow: "", brutalShadow: "" },
+  rose: { text: "text-rose-600 dark:text-rose-500", border: "border-rose-600/20 dark:border-rose-500/20", accent: "bg-rose-600/10 dark:bg-rose-500/10", bgActive: "bg-rose-600 dark:bg-rose-500", glow: "", brutalShadow: "" },
+  amber: { text: "text-amber-600 dark:text-amber-500", border: "border-amber-600/20 dark:border-amber-500/20", accent: "bg-amber-600/10 dark:bg-amber-500/10", bgActive: "bg-amber-600 dark:bg-amber-500", glow: "", brutalShadow: "" },
+  violet: { text: "text-violet-600 dark:text-violet-500", border: "border-violet-600/20 dark:border-violet-500/20", accent: "bg-violet-600/10 dark:bg-violet-500/10", bgActive: "bg-violet-600 dark:bg-violet-500", glow: "", brutalShadow: "" },
+  indigo: { text: "text-indigo-600 dark:text-indigo-500", border: "border-indigo-600/20 dark:border-indigo-500/20", accent: "bg-indigo-600/10 dark:bg-indigo-500/10", bgActive: "bg-indigo-600 dark:bg-indigo-500", glow: "", brutalShadow: "" },
+  sky: { text: "text-sky-600 dark:text-sky-500", border: "border-sky-600/20 dark:border-sky-500/20", accent: "bg-sky-600/10 dark:bg-sky-500/10", bgActive: "bg-sky-600 dark:bg-sky-500", glow: "", brutalShadow: "" },
+  slate: { text: "text-slate-600 dark:text-slate-400", border: "border-slate-600/20 dark:border-slate-500/20", accent: "bg-slate-600/10 dark:bg-slate-500/10", bgActive: "bg-slate-600 dark:bg-slate-500", glow: "", brutalShadow: "" },
+  orange: { text: "text-orange-600 dark:text-orange-500", border: "border-orange-600/20 dark:border-orange-500/20", accent: "bg-orange-600/10 dark:bg-orange-500/10", bgActive: "bg-orange-600 dark:bg-orange-500", glow: "", brutalShadow: "" },
 };
 
 const getShapeClass = (shape: CardShape, element: "container" | "inner" | "avatar" | "action" | "badge" = "container") => {
@@ -86,13 +86,13 @@ const spacingPaddingMap: Record<CardSpacing, { header: string; content: string; 
 };
 
 const standardShadowMap: Record<string, string> = {
-  xxs: "shadow-[0_0.5px_1px_0_rgb(0_0_0_/_0.05)]",
-  xs: "shadow-xs",
-  sm: "shadow-sm",
-  md: "shadow-md",
-  lg: "shadow-lg",
-  xl: "shadow-xl",
-  xxl: "shadow-2xl",
+  xxs: "",
+  xs: "",
+  sm: "",
+  md: "",
+  lg: "",
+  xl: "",
+  xxl: "",
 };
 
 const layoutClasses: Record<CardLayout, string> = {
@@ -124,40 +124,40 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     const isGhost = variant === "ghost";
     const isLink = variant === "link";
 
-    const shadowClass = shadow === "none" ? "!shadow-none" : (shadow === "default" ? "" : `!${standardShadowMap[shadow] || ""}`);
+    const shadowClass = "";
 
     const getContainerStyles = () => {
       const baseBg = isGhost || isLink ? "bg-transparent" : "bg-card";
 
       switch (theme) {
         case "modern":
-          return cn(baseBg, "border border-border/50 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]", "backdrop-blur-xl", "relative overflow-hidden transition-all duration-500",
+          return cn(baseBg, "border border-border/50", "backdrop-blur-xl", "relative overflow-hidden transition-all duration-500",
             color !== "default" && !isGhost && !isLink ? activeTheme.border : "",
-            color !== "default" && !isGhost && !isLink ? activeTheme.glow : "shadow-[0_20px_50px_0] shadow-foreground/10 dark:shadow-foreground/5",
-            isGhost || isLink ? "border-transparent shadow-none" : "");
+            color !== "default" && !isGhost && !isLink ? activeTheme.glow : "",
+            isGhost || isLink ? "border-transparent" : "");
         case "brutal":
           return cn(baseBg, "border-4 relative transition-all duration-200",
-            isGhost || isLink ? "border-transparent shadow-none" : (color !== "default" ? activeTheme.border : "border-foreground"),
-            !isGhost && !isLink ? (color !== "default" ? activeTheme.brutalShadow : "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]") : "");
+            isGhost || isLink ? "border-transparent" : (color !== "default" ? activeTheme.border : "border-foreground"),
+            !isGhost && !isLink ? (color !== "default" ? activeTheme.brutalShadow : "") : "");
         case "futuristic":
           return cn(baseBg, "border relative overflow-hidden transition-all duration-500",
             "before:absolute before:inset-0 before:bg-gradient-to-b before:from-transparent before:via-transparent before:to-foreground/[0.02] dark:before:to-foreground/[0.04]",
             isOutline || isGhost || isLink
               ? (isGhost || isLink ? "border-transparent" : (color !== "default" ? activeTheme.border : "border-border"))
-              : cn(color !== "default" ? activeTheme.border : "border-border", color !== "default" ? activeTheme.glow : "shadow-sm"),
-            isGhost && "!border-transparent", isLink && "!border-transparent !shadow-none");
+              : cn(color !== "default" ? activeTheme.border : "border-border", color !== "default" ? activeTheme.glow : ""),
+            isGhost && "!border-transparent", isLink && "!border-transparent");
         case "halftone":
           return cn(baseBg, "border-2 border-dashed relative overflow-hidden",
             "bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#374151_1px,transparent_1px)] [background-size:16px_16px]",
-            isGhost || isLink ? "border-transparent shadow-none" : (color !== "default" ? activeTheme.border : "border-foreground/20"),
-            !isGhost && !isLink ? (color !== "default" ? activeTheme.brutalShadow : "shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)]") : "");
+            isGhost || isLink ? "border-transparent" : (color !== "default" ? activeTheme.border : "border-foreground/20"),
+            !isGhost && !isLink ? (color !== "default" ? activeTheme.brutalShadow : "") : "");
         case "clean":
-          return cn(baseBg, isGhost || isLink ? "border-transparent shadow-none" : "border-border/40 border-[0.5px]", "relative overflow-hidden transition-all duration-500",
-            color !== "default" && !isGhost && !isLink ? activeTheme.glow : "shadow-sm");
+          return cn(baseBg, isGhost || isLink ? "border-transparent" : "border-border/40 border-[0.5px]", "relative overflow-hidden transition-all duration-500",
+            color !== "default" && !isGhost && !isLink ? activeTheme.glow : "");
         case "default":
         default:
-          return cn(baseBg, isGhost || isLink ? "border-transparent shadow-none" : "border-border border", "relative overflow-hidden transition-all duration-500",
-            color !== "default" && !isGhost && !isLink ? activeTheme.glow : "shadow-sm");
+          return cn(baseBg, isGhost || isLink ? "border-transparent" : "border-border border", "relative overflow-hidden transition-all duration-500",
+            color !== "default" && !isGhost && !isLink ? activeTheme.glow : "");
       }
     };
 

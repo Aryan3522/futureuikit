@@ -188,7 +188,7 @@ const ExploreComponents: React.FC = () => {
  {/* Overlay */}
  <div className="absolute inset-0 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition bg-background/20 backdrop-blur-[2px]">
  <Link
- href={`/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`}
+ href={`/components/${item.slug}`}
  >
   <Button variant="outline" className="rounded-full">
  <Eye className="h-4 w-4 mr-2"/>
@@ -218,7 +218,7 @@ const ExploreComponents: React.FC = () => {
  <div className="flex justify-between">
  <Link
  className="w-full"
- href={`/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`}
+ href={`/components/${item.slug}`}
  >
  <Button variant="outline"className="w-full rounded-xl font-bold italic hover:bg-primary hover:text-primary-foreground transition-all duration-300">
  View Details

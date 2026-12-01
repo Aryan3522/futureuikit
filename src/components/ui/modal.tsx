@@ -133,11 +133,11 @@ const modalContentVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-background border border-border/40 shadow-xl",
-        floating: "bg-background border border-border/50 shadow-2xl ring-1 ring-black/5",
-        glass: "bg-background/80 backdrop-blur-2xl border border-white/20 dark:border-white/10 shadow-2xl",
-        elevated: "bg-background border border-border/60 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)]",
-        minimal: "bg-background shadow-md border-none",
+        default: "bg-background border border-border/40",
+        floating: "bg-background border border-border/50 ring-1 ring-black/5",
+        glass: "bg-background/80 backdrop-blur-2xl border border-white/20 dark:border-white/10",
+        elevated: "bg-background border border-border/60",
+        minimal: "bg-background border-none",
         spotlight: "bg-background border",
       },
       size: {
@@ -227,16 +227,16 @@ export const ModalContent = React.memo(React.forwardRef<React.ElementRef<typeof 
             const baseContentClass = cn(
               modalContentVariants({ variant, size, position, shape }), 
               // Spotlight colors
-              variant === "spotlight" && color === "blue" && "border-blue-500/30 shadow-[0_0_40px_-10px_rgba(59,130,246,0.3)]",
-              variant === "spotlight" && color === "emerald" && "border-emerald-500/30 shadow-[0_0_40px_-10px_rgba(16,185,129,0.3)]",
-              variant === "spotlight" && color === "rose" && "border-rose-500/30 shadow-[0_0_40px_-10px_rgba(244,63,94,0.3)]",
-              variant === "spotlight" && color === "amber" && "border-amber-500/30 shadow-[0_0_40px_-10px_rgba(245,158,11,0.3)]",
-              variant === "spotlight" && color === "violet" && "border-violet-500/30 shadow-[0_0_40px_-10px_rgba(139,92,246,0.3)]",
-              variant === "spotlight" && color === "indigo" && "border-indigo-500/30 shadow-[0_0_40px_-10px_rgba(99,102,241,0.3)]",
-              variant === "spotlight" && color === "sky" && "border-sky-500/30 shadow-[0_0_40px_-10px_rgba(14,165,233,0.3)]",
-              variant === "spotlight" && color === "slate" && "border-slate-500/30 shadow-[0_0_40px_-10px_rgba(100,116,139,0.3)]",
-              variant === "spotlight" && color === "orange" && "border-orange-500/30 shadow-[0_0_40px_-10px_rgba(249,115,22,0.3)]",
-              variant === "spotlight" && color === "default" && "border-foreground/30 shadow-[0_0_40px_-10px_rgba(0,0,0,0.3)] dark:shadow-[0_0_40px_-10px_rgba(255,255,255,0.3)]",
+              variant === "spotlight" && color === "blue" && "border-blue-500/30",
+              variant === "spotlight" && color === "emerald" && "border-emerald-500/30",
+              variant === "spotlight" && color === "rose" && "border-rose-500/30",
+              variant === "spotlight" && color === "amber" && "border-amber-500/30",
+              variant === "spotlight" && color === "violet" && "border-violet-500/30",
+              variant === "spotlight" && color === "indigo" && "border-indigo-500/30",
+              variant === "spotlight" && color === "sky" && "border-sky-500/30",
+              variant === "spotlight" && color === "slate" && "border-slate-500/30",
+              variant === "spotlight" && color === "orange" && "border-orange-500/30",
+              variant === "spotlight" && color === "default" && "border-foreground/30",
               className
             );
             const contentClass = container 

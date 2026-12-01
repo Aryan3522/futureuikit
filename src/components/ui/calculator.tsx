@@ -37,16 +37,16 @@ export interface CalculatorProps extends Omit<React.HTMLAttributes<HTMLDivElemen
 }
 
 const colorThemeMap: Record<CalculatorColor, { text: string; bg: string; border: string; glow: string; bgSoft: string; shadow: string }> = {
-  default: { text: "text-foreground", bg: "bg-foreground text-background", border: "border-border", glow: "shadow-foreground/20", bgSoft: "bg-foreground/5", shadow: "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]" },
-  blue: { text: "text-blue-600 dark:text-blue-500", bg: "bg-blue-600 text-white", border: "border-blue-600 dark:border-blue-500", glow: "shadow-blue-500/50", bgSoft: "bg-blue-600/10 dark:bg-blue-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(37,99,235,1)]" },
-  emerald: { text: "text-emerald-600 dark:text-emerald-500", bg: "bg-emerald-600 text-white", border: "border-emerald-600 dark:border-emerald-500", glow: "shadow-emerald-500/50", bgSoft: "bg-emerald-600/10 dark:bg-emerald-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(5,150,105,1)]" },
-  rose: { text: "text-rose-600 dark:text-rose-500", bg: "bg-rose-600 text-white", border: "border-rose-600 dark:border-rose-500", glow: "shadow-rose-500/50", bgSoft: "bg-rose-600/10 dark:bg-rose-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(225,29,72,1)]" },
-  amber: { text: "text-amber-600 dark:text-amber-500", bg: "bg-amber-600 text-white", border: "border-amber-600 dark:border-amber-500", glow: "shadow-amber-500/50", bgSoft: "bg-amber-600/10 dark:bg-amber-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(217,119,6,1)]" },
-  violet: { text: "text-violet-600 dark:text-violet-500", bg: "bg-violet-600 text-white", border: "border-violet-600 dark:border-violet-500", glow: "shadow-violet-500/50", bgSoft: "bg-violet-600/10 dark:bg-violet-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(124,58,237,1)]" },
-  indigo: { text: "text-indigo-600 dark:text-indigo-500", bg: "bg-indigo-600 text-white", border: "border-indigo-600 dark:border-indigo-500", glow: "shadow-indigo-500/50", bgSoft: "bg-indigo-600/10 dark:bg-indigo-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(79,70,229,1)]" },
-  sky: { text: "text-sky-600 dark:text-sky-500", bg: "bg-sky-600 text-white", border: "border-sky-600 dark:border-sky-500", glow: "shadow-sky-500/50", bgSoft: "bg-sky-600/10 dark:bg-sky-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(2,132,199,1)]" },
-  slate: { text: "text-slate-600 dark:text-slate-400", bg: "bg-slate-600 text-white", border: "border-slate-600 dark:border-slate-500", glow: "shadow-slate-500/50", bgSoft: "bg-slate-600/10 dark:bg-slate-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(71,85,105,1)]" },
-  orange: { text: "text-orange-600 dark:text-orange-500", bg: "bg-orange-600 text-white", border: "border-orange-600 dark:border-orange-500", glow: "shadow-orange-500/50", bgSoft: "bg-orange-600/10 dark:bg-orange-500/10", shadow: "shadow-[4px_4px_0px_0px_rgba(234,88,12,1)]" },
+  default: { text: "text-foreground", bg: "bg-foreground text-background", border: "border-border", glow: "", bgSoft: "bg-foreground/5", shadow: "" },
+  blue: { text: "text-blue-600 dark:text-blue-500", bg: "bg-blue-600 text-white", border: "border-blue-600 dark:border-blue-500", glow: "", bgSoft: "bg-blue-600/10 dark:bg-blue-500/10", shadow: "" },
+  emerald: { text: "text-emerald-600 dark:text-emerald-500", bg: "bg-emerald-600 text-white", border: "border-emerald-600 dark:border-emerald-500", glow: "", bgSoft: "bg-emerald-600/10 dark:bg-emerald-500/10", shadow: "" },
+  rose: { text: "text-rose-600 dark:text-rose-500", bg: "bg-rose-600 text-white", border: "border-rose-600 dark:border-rose-500", glow: "", bgSoft: "bg-rose-600/10 dark:bg-rose-500/10", shadow: "" },
+  amber: { text: "text-amber-600 dark:text-amber-500", bg: "bg-amber-600 text-white", border: "border-amber-600 dark:border-amber-500", glow: "", bgSoft: "bg-amber-600/10 dark:bg-amber-500/10", shadow: "" },
+  violet: { text: "text-violet-600 dark:text-violet-500", bg: "bg-violet-600 text-white", border: "border-violet-600 dark:border-violet-500", glow: "", bgSoft: "bg-violet-600/10 dark:bg-violet-500/10", shadow: "" },
+  indigo: { text: "text-indigo-600 dark:text-indigo-500", bg: "bg-indigo-600 text-white", border: "border-indigo-600 dark:border-indigo-500", glow: "", bgSoft: "bg-indigo-600/10 dark:bg-indigo-500/10", shadow: "" },
+  sky: { text: "text-sky-600 dark:text-sky-500", bg: "bg-sky-600 text-white", border: "border-sky-600 dark:border-sky-500", glow: "", bgSoft: "bg-sky-600/10 dark:bg-sky-500/10", shadow: "" },
+  slate: { text: "text-slate-600 dark:text-slate-400", bg: "bg-slate-600 text-white", border: "border-slate-600 dark:border-slate-500", glow: "", bgSoft: "bg-slate-600/10 dark:bg-slate-500/10", shadow: "" },
+  orange: { text: "text-orange-600 dark:text-orange-500", bg: "bg-orange-600 text-white", border: "border-orange-600 dark:border-orange-500", glow: "", bgSoft: "bg-orange-600/10 dark:bg-orange-500/10", shadow: "" },
 };
 
 const getShapeClass = (shape: CalculatorShape) => {
@@ -185,18 +185,18 @@ export const Calculator: React.FC<CalculatorProps> = React.memo(({
 
             switch (theme) {
               case "modern":
-                return cn(isOutline || isGhost ? "bg-transparent" : "bg-background/40", "backdrop-blur-3xl border shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.border : "border-border/50", color !== "default" ? activeTheme.glow : "");
+                return cn(isOutline || isGhost ? "bg-transparent" : "bg-background/40", "backdrop-blur-3xl border relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.border : "border-border/50", color !== "default" ? activeTheme.glow : "");
               case "brutal":
-                return cn(baseBg, "border-4 relative", isGhost ? "border-transparent" : activeTheme.border, color !== "default" ? activeTheme.shadow : "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]");
+                return cn(baseBg, "border-4 relative", isGhost ? "border-transparent" : activeTheme.border, color !== "default" ? activeTheme.shadow : "");
               case "futuristic":
                 return cn(baseBg, "border relative overflow-hidden transition-all duration-500", isOutline || isGhost ? activeTheme.border : cn(activeTheme.border, activeTheme.glow));
               case "halftone":
                 return cn(baseBg, "border-2 border-dashed relative overflow-hidden bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px]", isGhost ? "border-transparent" : activeTheme.border, color !== "default" ? activeTheme.shadow : "");
               case "clean":
-                return cn(baseBg, isGhost ? "border-transparent" : "border-border/40 border-[0.5px]", "relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.glow : "shadow-sm");
+                return cn(baseBg, isGhost ? "border-transparent" : "border-border/40 border-[0.5px]", "relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.glow : "");
               case "default":
               default:
-                return cn(baseBg, isGhost ? "border-transparent shadow-none" : "border-border border", "relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.glow : "shadow-xl shadow-black/5 dark:shadow-black/20");
+                return cn(baseBg, isGhost ? "border-transparent" : "border-border border", "relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.glow : "");
             }
           };
 
@@ -237,8 +237,8 @@ export const Calculator: React.FC<CalculatorProps> = React.memo(({
                   btnBase = cn(btnBase, "font-medium duration-300");
                   
                   if (isLink) {
-                    if (type === "equal") return cn(btnBase, activeTheme.text, "hover:underline underline-offset-4 shadow-none border-transparent");
-                    return cn(btnBase, type === "func" ? "text-muted-foreground" : "text-foreground", "hover:underline underline-offset-4 shadow-none border-transparent");
+                    if (type === "equal") return cn(btnBase, activeTheme.text, "hover:underline underline-offset-4 border-transparent");
+                    return cn(btnBase, type === "func" ? "text-muted-foreground" : "text-foreground", "hover:underline underline-offset-4 border-transparent");
                   }
 
                   if (isGhost) {
@@ -257,8 +257,8 @@ export const Calculator: React.FC<CalculatorProps> = React.memo(({
                   }
 
                   // solid
-                  btnBase = cn(btnBase, "border border-white/5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]");
-                  if (type === "equal") return cn(btnBase, activeTheme.bg, "hover:brightness-90 shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] text-white");
+                  btnBase = cn(btnBase, "border border-white/5");
+                  if (type === "equal") return cn(btnBase, activeTheme.bg, "hover:brightness-90 text-white");
                   if (type === "op") return cn(btnBase, activeTheme.bgSoft, activeTheme.text, "hover:brightness-90");
                   if (type === "func") return cn(btnBase, "bg-muted/50 text-muted-foreground hover:bg-muted/80");
                   return cn(btnBase, "bg-foreground/5 text-foreground hover:bg-foreground/10");
@@ -279,19 +279,19 @@ export const Calculator: React.FC<CalculatorProps> = React.memo(({
                   }
 
                   if (isOutline) {
-                    btnBase = cn(btnBase, "border-2 shadow-[3px_3px_0px_0px] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none bg-transparent");
+                    btnBase = cn(btnBase, "border-2 hover:translate-x-[3px] hover:translate-y-[3px] bg-transparent");
                     if (type === "equal") return cn(btnBase, activeTheme.text, activeTheme.border, activeTheme.shadow);
-                    if (type === "op") return cn(btnBase, "text-foreground border-foreground shadow-foreground/40");
-                    if (type === "func") return cn(btnBase, "text-muted-foreground border-muted-foreground shadow-muted-foreground/40");
-                    return cn(btnBase, "text-foreground border-border shadow-border");
+                    if (type === "op") return cn(btnBase, "text-foreground border-foreground");
+                    if (type === "func") return cn(btnBase, "text-muted-foreground border-muted-foreground");
+                    return cn(btnBase, "text-foreground border-border");
                   }
 
                   // solid
-                  btnBase = cn(btnBase, "border-2 shadow-[3px_3px_0px_0px] hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none");
+                  btnBase = cn(btnBase, "border-2 hover:translate-x-[3px] hover:translate-y-[3px]");
                   if (type === "equal") return cn(btnBase, activeTheme.bg, activeTheme.border, activeTheme.text, activeTheme.shadow, "text-white");
-                  if (type === "op") return cn(btnBase, activeTheme.bgSoft, "border-foreground shadow-foreground/20 text-foreground");
-                  if (type === "func") return cn(btnBase, "bg-muted border-foreground shadow-foreground/20 text-muted-foreground");
-                  return cn(btnBase, "bg-card border-foreground shadow-foreground/20 text-foreground");
+                  if (type === "op") return cn(btnBase, activeTheme.bgSoft, "border-foreground text-foreground");
+                  if (type === "func") return cn(btnBase, "bg-muted border-foreground text-muted-foreground");
+                  return cn(btnBase, "bg-card border-foreground text-foreground");
                 }
                 case "futuristic": {
                   btnBase = cn(btnBase, "font-mono font-medium duration-300");
@@ -339,19 +339,19 @@ export const Calculator: React.FC<CalculatorProps> = React.memo(({
                   }
 
                   if (isOutline) {
-                    btnBase = cn(btnBase, "border-2 border-dashed shadow-[2px_2px_0px_0px] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none bg-transparent");
+                    btnBase = cn(btnBase, "border-2 border-dashed hover:translate-x-[2px] hover:translate-y-[2px] bg-transparent");
                     if (type === "equal") return cn(btnBase, activeTheme.text, activeTheme.border, activeTheme.shadow);
-                    if (type === "op") return cn(btnBase, "text-foreground border-foreground shadow-foreground/40");
-                    if (type === "func") return cn(btnBase, "text-muted-foreground border-muted-foreground shadow-muted-foreground/40");
-                    return cn(btnBase, "text-foreground border-border shadow-border");
+                    if (type === "op") return cn(btnBase, "text-foreground border-foreground");
+                    if (type === "func") return cn(btnBase, "text-muted-foreground border-muted-foreground");
+                    return cn(btnBase, "text-foreground border-border");
                   }
 
                   // solid
-                  btnBase = cn(btnBase, "border-2 border-dashed shadow-[2px_2px_0px_0px] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none");
+                  btnBase = cn(btnBase, "border-2 border-dashed hover:translate-x-[2px] hover:translate-y-[2px]");
                   if (type === "equal") return cn(btnBase, activeTheme.bg, activeTheme.border, activeTheme.shadow, "text-white");
-                  if (type === "op") return cn(btnBase, activeTheme.bgSoft, "border-foreground shadow-foreground/20 text-foreground");
-                  if (type === "func") return cn(btnBase, "bg-background border-foreground shadow-foreground/20 text-muted-foreground");
-                  return cn(btnBase, "bg-background border-foreground shadow-foreground/20 text-foreground");
+                  if (type === "op") return cn(btnBase, activeTheme.bgSoft, "border-foreground text-foreground");
+                  if (type === "func") return cn(btnBase, "bg-background border-foreground text-muted-foreground");
+                  return cn(btnBase, "bg-background border-foreground text-foreground");
                 }
                 case "clean": {
                   btnBase = cn(btnBase, "font-light text-2xl duration-300 hover:scale-105");
@@ -407,10 +407,10 @@ export const Calculator: React.FC<CalculatorProps> = React.memo(({
                   }
 
                   // solid
-                  if (type === "equal") return cn(btnBase, activeTheme.bg, "text-white hover:opacity-90 shadow-sm");
-                  if (type === "op") return cn(btnBase, color !== "default" ? cn(activeTheme.bgSoft, activeTheme.text) : "bg-muted text-foreground", "hover:brightness-95 shadow-sm");
-                  if (type === "func") return cn(btnBase, "bg-muted/50 text-muted-foreground hover:bg-muted/80 shadow-sm");
-                  return cn(btnBase, "bg-background border border-border/50 text-foreground hover:bg-muted/30 shadow-sm");
+                  if (type === "equal") return cn(btnBase, activeTheme.bg, "text-white hover:opacity-90");
+                  if (type === "op") return cn(btnBase, color !== "default" ? cn(activeTheme.bgSoft, activeTheme.text) : "bg-muted text-foreground", "hover:brightness-95");
+                  if (type === "func") return cn(btnBase, "bg-muted/50 text-muted-foreground hover:bg-muted/80");
+                  return cn(btnBase, "bg-background border border-border/50 text-foreground hover:bg-muted/30");
                 }
               }
             };

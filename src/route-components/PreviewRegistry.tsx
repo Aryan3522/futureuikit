@@ -518,7 +518,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
     return (
       <PreviewContainer 
         title="Standard Button" 
-        description="The base button component matching Radix / shadcn spec with Future UI standard styling."
+        description="The foundational button component built on Radix UI Slot with Future UI standard styling."
         colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor} 
         variants={["solid", "outline", "ghost", "link"]} activeVariant={previewVariant} onVariantChange={setPreviewVariant}
         extraControls={

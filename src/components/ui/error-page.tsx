@@ -27,10 +27,10 @@ const errorPageVariants = cva(
       },
       theme: {
         default: "",
-        modern: "bg-muted/30 backdrop-blur-md border border-border/50 shadow-xl",
-        clean: "bg-transparent border-0 shadow-none",
+        modern: "bg-muted/30 backdrop-blur-md border border-border/50",
+        clean: "bg-transparent border-0",
         futuristic: "bg-black/90 border border-white/10 relative overflow-hidden",
-        brutal: "bg-background border-4 border-foreground shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)]",
+        brutal: "bg-background border-4 border-foreground",
         halftone: "bg-[radial-gradient(circle,rgba(0,0,0,0.1)_1px,transparent_1px)] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:16px_16px]",
       },
       size: {
@@ -117,7 +117,7 @@ export const ErrorPage = React.forwardRef<HTMLDivElement, ErrorPageProps>(({
     "mt-12 tracking-widest font-bold transition-all duration-300 z-10",
     theme === "modern" && "backdrop-blur-md bg-white/5 border-white/10 hover:bg-white/10 text-white",
     theme === "futuristic" && "bg-black/40 hover:bg-black/60",
-    theme === "brutal" && "border-2 border-foreground shadow-[4px_4px_0px_0px_currentColor] hover:translate-y-1 hover:shadow-none transition-transform",
+    theme === "brutal" && "border-2 border-foreground hover:translate-y-1 transition-transform",
     theme === "halftone" && "border-2 border-dashed"
   );
 

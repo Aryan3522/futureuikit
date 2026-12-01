@@ -332,8 +332,8 @@ export const BrowserWindow = React.memo(React.forwardRef<HTMLDivElement, Browser
           !isGhost && !isLink ? activeTheme.border : "",
           isSolid ? "bg-background" : "bg-transparent",
           customRect 
-            ? cn("shadow-2xl shadow-black/20 dark:shadow-black/60 ring-1", activeTheme.ring)
-            : !isGhost && !isLink ? "shadow-xl shadow-black/5 dark:shadow-black/40" : ""
+            ? cn("ring-1", activeTheme.ring)
+            : !isGhost && !isLink ? "" : ""
         )}
         style={{
           position: "absolute",

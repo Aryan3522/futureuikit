@@ -79,7 +79,7 @@ const Pricing = React.forwardRef<HTMLDivElement, PricingProps>(
               <motion.span
                 layout
                 transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                className={cn("block h-5 w-5 rounded-full bg-background shadow-sm", yearly && "ml-auto")}
+                className={cn("block h-5 w-5 rounded-full bg-background", yearly && "ml-auto")}
               />
             </button>
             <span className={cn("text-sm font-medium", yearly ? "text-foreground" : "text-muted-foreground")}>
@@ -104,8 +104,8 @@ const Pricing = React.forwardRef<HTMLDivElement, PricingProps>(
                 className={cn(
                   "relative flex flex-col rounded-2xl border bg-background p-8 transition-shadow duration-300",
                   tier.featured
-                    ? cn("border-transparent ring-2 shadow-xl shadow-black/5", accent.ring)
-                    : "border-border/60 hover:shadow-lg hover:shadow-black/5"
+                    ? cn("border-transparent ring-2", accent.ring)
+                    : "border-border/60"
                 )}
               >
                 {tier.featured && tier.badge && (
@@ -140,7 +140,7 @@ const Pricing = React.forwardRef<HTMLDivElement, PricingProps>(
                   className={cn(
                     "mt-8 w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ring-offset-background",
                     tier.featured
-                      ? cn(accent.solid, "shadow-md")
+                      ? cn(accent.solid, "")
                       : "border border-border text-foreground hover:bg-muted/60"
                   )}
                 >

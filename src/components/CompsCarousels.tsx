@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from"react";
-import ComponentPageSidebar from"@/components/ui/ComponentPageSidebar";
-import ComponentsGrid from"@/components/ui/ComponentsGrid";
+import ComponentPageSidebar from "@/components/internal/ComponentPageSidebar";
+import ComponentsGrid from "@/components/internal/ComponentsGrid";
 import { componentsList } from"@/data/component-library-data";
 
 const CompsCarousels: React.FC = () => {

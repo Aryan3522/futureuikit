@@ -5,11 +5,11 @@ import { cn } from"@/lib/utils";
 
 const TERMINAL_STEPS = Object.freeze([
  { type:"command", text:"npx futureuikit init"},
- { type:"output", text:"✓ Future UI initialized. Global CSS and tailwind.config updated."},
- { type:"command", text:"npx futureuikit add browser-window"},
- { type:"output", text:"✓ Browser Window added to src/components/ui/browser-window.tsx"},
- { type:"command", text:"npx futureuikit add noir-hero-3d"},
- { type:"output", text:"✓ Noir Hero 3D added. Installed dependencies: three, @react-three/fiber"},
+ { type:"output", text:"✓ Future UI initialized. Global CSS and utils configured."},
+ { type:"command", text:"npx futureuikit add navbar bento-grid"},
+ { type:"output", text:"✓ Added components/ui/navbar.tsx and components/ui/bento-grid.tsx"},
+ { type:"command", text:"npx futureuikit add pricing"},
+ { type:"output", text:"✓ Pricing added to src/components/ui/pricing.tsx (framer-motion, lucide-react)"},
  { type:"command", text:"npm run dev"},
  { type:"output", text:"▲ Next.js 16.2.6 (Turbopack)\n- Local: http://localhost:3000\n- Ready in 143ms"},
 ] as const);

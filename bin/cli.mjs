@@ -49,7 +49,7 @@ for (let i = 0; i < rawArgs.length; i++) {
 }
 
 const command = positional[0];
-const slug = positional[1];
+const slugs = positional.slice(1);
 const force = flags.has("--force");
 
 const registryUrl =
@@ -77,11 +77,14 @@ function printHelp() {
 
 Usage:
   npx futureuikit init
-  npx futureuikit add <component-slug> [--force] [--registry <url>]
+  npx futureuikit add <component-slug...> [--force] [--registry <url>]
+  npx futureuikit list [--registry <url>]
 
 Examples:
   npx futureuikit add boxy-bounce
+  npx futureuikit add button card input
   npx futureuikit add icons
+  npx futureuikit list
   npx futureuikit add boxy-bounce --registry https://futureuikit.vercel.app/api/registry
 
 Environment:
@@ -354,106 +357,216 @@ async function ensureDependencies(cwd, required = []) {
   }
 }
 
-async function addComponent(componentSlug) {
+async function fetchRegistryJson(url, notFoundMessage) {
+  let response;
   try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(30_000),
+      headers: { accept: "application/json" },
+    });
+  } catch (err) {
+    if (err.name === "TimeoutError" || err.name === "AbortError") {
+      throw new Error(`Registry did not respond within 30s: ${url}`);
+    }
+    throw new Error(`Could not reach registry at ${url}: ${err.message}`);
+  }
+  if (!response.ok) {
+    if (response.status === 404 && notFoundMessage) {
+      throw new Error(notFoundMessage);
+    }
+    throw new Error(`Registry error: ${response.status} ${response.statusText}`);
+  }
+
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.includes("json")) {
+    throw new Error(
+      `Registry returned '${contentType || "unknown content type"}' instead of JSON — check the registry URL.`
+    );
+  }
+
+  return response.json();
+}
+
+async function listComponents() {
+  try {
+    const indexUrl = registryUrl.endsWith("/") ? registryUrl.slice(0, -1) : registryUrl;
+    console.log(`\nFetching available components from ${indexUrl}...`);
+    const data = await fetchRegistryJson(indexUrl);
+
+    const rawItems = Array.isArray(data.components)
+      ? data.components.map((c) => ({
+          slug: c.slug,
+          name: c.name || c.slug,
+          category: c.category || "ui",
+        }))
+      : Array.isArray(data.items)
+        ? data.items.map((c) => ({
+            slug: c.name,
+            name: c.title || c.name,
+            category: c.category || "ui",
+          }))
+        : [];
+
+    if (rawItems.length === 0) {
+      console.log("No components found in registry.");
+      return;
+    }
+
+    const sorted = [...rawItems].sort((a, b) => a.slug.localeCompare(b.slug));
+    const slugWidth = Math.max(4, ...sorted.map((i) => i.slug.length)) + 2;
+    const nameWidth = Math.max(4, ...sorted.map((i) => i.name.length)) + 2;
+
+    console.log(`\nAvailable Future UI Registry Components (${sorted.length} + built-in icons):\n`);
+    console.log(`${"SLUG".padEnd(slugWidth)}${"NAME".padEnd(nameWidth)}CATEGORY`);
+    console.log(`${"-".repeat(slugWidth - 2)}  ${"-".repeat(nameWidth - 2)}  --------`);
+    for (const item of sorted) {
+      console.log(`${item.slug.padEnd(slugWidth)}${item.name.padEnd(nameWidth)}${item.category}`);
+    }
+    console.log(`\nInstall one or more components:`);
+    console.log(`  npx futureuikit add <slug>`);
+    console.log(`  npx futureuikit add button card input`);
+  } catch (error) {
+    console.error(`\nERROR: ${error.message}`);
+    process.exit(1);
+  }
+}
+
+async function addComponents(rawSlugs) {
+  try {
+    const uniqueSlugs = [...new Set(rawSlugs)];
+    const hasIcons = uniqueSlugs.includes("icons");
+    const registrySlugs = uniqueSlugs.filter((s) => s !== "icons");
+
+    if (hasIcons) {
+      // Icons are compiled into the npm package itself; there is nothing to copy.
+      console.log("\nIcons are built into Future UI — no extra installation needed.");
+      console.log("Import directly from the package:");
+      console.log('  import { GithubIcon, SunIcon } from "futureuikit/icons";');
+      if (registrySlugs.length === 0) {
+        return;
+      }
+    }
+
     const cwd = process.cwd();
     console.log(`\nFuture UI: Detecting project stack in ${cwd}...`);
-    
+
     const { isSrc, framework, isTs } = await detectProjectStack(cwd);
     console.log(`Project detected: ${framework}${isSrc ? " (with src/)" : ""} - ${isTs ? "TypeScript" : "JavaScript"}`);
 
     const baseDir = isSrc ? path.join(cwd, "src") : cwd;
 
-    const url = buildRegistryUrl(registryUrl, componentSlug);
-    console.log(`Fetching '${componentSlug}' from registry...`);
+    const fetched = [];
+    const errors = [];
 
-    let response;
-    try {
-      response = await fetch(url, {
-        signal: AbortSignal.timeout(30_000),
-        headers: { accept: "application/json" },
-      });
-    } catch (err) {
-      if (err.name === "TimeoutError" || err.name === "AbortError") {
-        throw new Error(`Registry did not respond within 30s: ${url}`);
+    for (const componentSlug of registrySlugs) {
+      const url = buildRegistryUrl(registryUrl, componentSlug);
+      console.log(`Fetching '${componentSlug}' from registry...`);
+      try {
+        const componentData = await fetchRegistryJson(
+          url,
+          `Component '${componentSlug}' not found.`
+        );
+        if (!Array.isArray(componentData.files) || componentData.files.length === 0) {
+          throw new Error(`No files found for component '${componentSlug}'.`);
+        }
+        fetched.push({ slug: componentSlug, data: componentData });
+      } catch (err) {
+        errors.push({ slug: componentSlug, message: err.message });
       }
-      throw new Error(`Could not reach registry at ${url}: ${err.message}`);
-    }
-    if (!response.ok) {
-      if (response.status === 404) throw new Error(`Component '${componentSlug}' not found.`);
-      throw new Error(`Registry error: ${response.status} ${response.statusText}`);
     }
 
-    const contentType = response.headers.get("content-type") || "";
-    if (!contentType.includes("json")) {
-      throw new Error(
-        `Registry returned '${contentType || "unknown content type"}' instead of JSON — check the registry URL.`
-      );
+    if (fetched.length === 0) {
+      for (const e of errors) {
+        console.error(`\nERROR (${e.slug}): ${e.message}`);
+      }
+      process.exit(1);
     }
 
-    const componentData = await response.json();
-    if (!Array.isArray(componentData.files) || componentData.files.length === 0) {
-      throw new Error("No files found for this component.");
-    }
-
-    // Prepare project
+    // Prepare project once and install combined dependencies
     await ensureUtils(baseDir, isTs);
     await ensureConfig(cwd, isSrc, isTs);
-    await ensureDependencies(cwd, componentData.dependencies || []);
 
-    if (componentData.requiresCSS && componentData.css) {
-      await injectCSS(baseDir, componentData.css);
-    }
+    const combinedDeps = [
+      ...new Set(fetched.flatMap((item) => item.data.dependencies || [])),
+    ];
+    await ensureDependencies(cwd, combinedDeps);
 
-    // Install files
-    for (const file of componentData.files) {
-      if (typeof file.content !== "string" || typeof file.name !== "string") {
-        throw new Error("Registry returned a malformed file entry (missing name or content).");
-      }
+    const installedSlugs = [];
 
-      // Logic: resolve targetPath relative to baseDir (src/ or ROOT/)
-      // targetPath examples: "components/ui/button.tsx", "hooks/use-toast.ts"
-      const relativePath = file.targetPath || path.join("components", "ui", file.name);
-      const absolutePath = path.resolve(baseDir, relativePath);
-      const targetDir = path.dirname(absolutePath);
-
-      // Security check: ensure absolutePath is still within cwd (cross-platform)
-      const rel = path.relative(cwd, absolutePath);
-      if (rel.startsWith("..") || path.isAbsolute(rel)) {
-        throw new Error(`Unsafe file path returned by registry: ${relativePath}`);
-      }
-
-      // Refuse to write into dot-directories or dotfiles (.git/hooks, .env, .npmrc, ...)
-      // — a registry must only ever deliver source files.
-      if (rel.split(/[\\/]/).some((segment) => segment.startsWith("."))) {
-        throw new Error(`Refusing to write hidden/dotfile path from registry: ${relativePath}`);
-      }
-
+    for (const { slug: componentSlug, data: componentData } of fetched) {
       try {
-        await fs.mkdir(targetDir, { recursive: true });
-      } catch {}
-
-      try {
-        const existing = await fs.readFile(absolutePath, "utf-8");
-        if (existing === file.content) {
-          console.log(`Already up to date: ${relativePath}`);
-          continue;
+        if (componentData.requiresCSS && componentData.css) {
+          await injectCSS(baseDir, componentData.css);
         }
 
-        if (!force) {
-          throw new Error(`${relativePath} already exists. Use --force to overwrite.`);
+        // Install files
+        for (const file of componentData.files) {
+          if (typeof file.content !== "string" || typeof file.name !== "string") {
+            throw new Error("Registry returned a malformed file entry (missing name or content).");
+          }
+
+          // Logic: resolve targetPath relative to baseDir (src/ or ROOT/)
+          // targetPath examples: "components/ui/button.tsx", "hooks/use-toast.ts"
+          const relativePath = file.targetPath || path.join("components", "ui", file.name);
+          const absolutePath = path.resolve(baseDir, relativePath);
+          const targetDir = path.dirname(absolutePath);
+
+          // Security check: ensure absolutePath is still within cwd (cross-platform)
+          const rel = path.relative(cwd, absolutePath);
+          if (rel.startsWith("..") || path.isAbsolute(rel)) {
+            throw new Error(`Unsafe file path returned by registry: ${relativePath}`);
+          }
+
+          // Refuse to write into dot-directories or dotfiles (.git/hooks, .env, .npmrc, ...)
+          // — a registry must only ever deliver source files.
+          if (rel.split(/[\\/]/).some((segment) => segment.startsWith("."))) {
+            throw new Error(`Refusing to write hidden/dotfile path from registry: ${relativePath}`);
+          }
+
+          try {
+            await fs.mkdir(targetDir, { recursive: true });
+          } catch {}
+
+          try {
+            const existing = await fs.readFile(absolutePath, "utf-8");
+            if (existing === file.content) {
+              console.log(`Already up to date: ${relativePath}`);
+              continue;
+            }
+
+            if (!force) {
+              throw new Error(`${relativePath} already exists. Use --force to overwrite.`);
+            }
+          } catch (err) {
+            if (err.code !== "ENOENT") throw err;
+          }
+
+          // Write registry content verbatim. (A previous version rewrote `@md:` →
+          // `md:` here, which corrupted Tailwind container-query variants.)
+          await fs.writeFile(absolutePath, file.content, "utf-8");
+          console.log(`Added ${relativePath}`);
         }
+
+        installedSlugs.push(componentSlug);
       } catch (err) {
-        if (err.code !== "ENOENT") throw err;
+        errors.push({ slug: componentSlug, message: err.message });
       }
-
-      // Write registry content verbatim. (A previous version rewrote `@md:` →
-      // `md:` here, which corrupted Tailwind container-query variants.)
-      await fs.writeFile(absolutePath, file.content, "utf-8");
-      console.log(`Added ${relativePath}`);
     }
 
-    console.log(`\nSUCCESS: Component '${componentSlug}' installed successfully.`);
+    if (installedSlugs.length > 0) {
+      const label =
+        installedSlugs.length === 1
+          ? `Component '${installedSlugs[0]}'`
+          : `${installedSlugs.length} components (${installedSlugs.join(", ")})`;
+      console.log(`\nSUCCESS: ${label} installed successfully.`);
+    }
+
+    if (errors.length > 0) {
+      for (const e of errors) {
+        console.error(`\nERROR (${e.slug}): ${e.message}`);
+      }
+      process.exit(1);
+    }
   } catch (error) {
     console.error(`\nERROR: ${error.message}`);
     process.exit(1);
@@ -651,20 +764,15 @@ if (flags.has("--help") || flags.has("-h") || !command) {
   process.exit(flags.has("--help") || flags.has("-h") ? 0 : 1);
 } else if (command === "init") {
   initProject();
+} else if (command === "list") {
+  listComponents();
 } else if (command === "add") {
-  if (!slug) {
-    console.error("ERROR: Missing component slug. Usage: npx futureuikit add <component-slug>");
+  if (slugs.length === 0) {
+    console.error("ERROR: Missing component slug. Usage: npx futureuikit add <component-slug...>");
     printHelp();
     process.exit(1);
   }
-  if (slug === "icons") {
-    // Icons are compiled into the npm package itself; there is nothing to copy.
-    console.log("Icons are built into Future UI — no extra installation needed.");
-    console.log("Import directly from the package:");
-    console.log('  import { GithubIcon, SunIcon } from "futureuikit/icons";');
-    process.exit(0);
-  }
-  addComponent(slug);
+  addComponents(slugs);
 } else {
   console.error(`ERROR: Unknown command '${command}'.`);
   printHelp();

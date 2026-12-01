@@ -15,9 +15,9 @@
 
 - 🎬 **Motion-first** — Every component is animated with Framer Motion physics springs
 - 🌗 **Theme-adaptive** — Full dark/light mode support using CSS variables
-- ⚡ **CLI-powered** — Install individual components directly into your codebase (like shadcn/ui)
+- ⚡ **CLI-powered** — Install individual components directly into your codebase (zero runtime bundle)
 - 🔒 **Zero lock-in** — You own the code. No runtime dependency on Future UI after install
-- 🧩 **116+ components** — Buttons, loaders, cards, particles, calendars, error pages, and more
+- 🧩 **91+ free components** — Buttons, loaders, cards, particles, calendars, error pages, and more
 - 🏗️ **App Router ready** — Built for Next.js 16 App Router
 
 ---
@@ -34,23 +34,23 @@ npx futureuikit init
 Install any component directly into your project with one command:
 
 ```bash
-npx futureuikit add <component-slug>
+npx futureuikit add <component-slug...>
 ```
 
 ### Examples
 
 ```bash
-# Add a cinematic error page
-npx futureuikit add cinematic-error
+# Add multiple components in one command
+npx futureuikit add button card
 
-# Add a particle background
-npx futureuikit add particles
+# Add a responsive navbar
+npx futureuikit add navbar
 
-# Add a glass calculator
-npx futureuikit add calculator
+# Add a pricing section
+npx futureuikit add pricing
 
-# Add an expanding flex card
-npx futureuikit add expanding-card
+# List all available registry components
+npx futureuikit list
 ```
 
 The CLI will:
@@ -63,36 +63,29 @@ The CLI will:
 
 ## 📦 Available Components
 
+### Free Registry Components (91 + 304+ Icons)
+
 | Slug | Component | Category |
 |------|-----------|----------|
 | `accordion` | Accordion | Layout |
-| `ai-chat` | AI Chat Interface | Application |
 | `alert` | Alert | UI |
 | `alert-dialog` | Alert Dialog | Feedback |
 | `aspect-ratio` | Aspect Ratio | Layout |
-| `automotive-carousel` | Automotive Carousel | Display |
 | `avatar` | Avatar | UI |
 | `badge` | Badge | Display |
 | `basic-card` | Basic Card | Display |
 | `basic-loader` | Basic Loader | Loader |
 | `bento-grid` | Bento Grid | Layout |
-| `bmw-m4` | BMW M4 | UI |
 | `boxy-bounce` | Bouncy Loader | Loader |
 | `boxy-rotate` | Rotating Loader | Loader |
 | `boxy-shift` | Boxy Loader | Loader |
 | `breadcrumb` | Breadcrumb | UI |
-| `browser-window` | Browser Window | Application |
 | `button` | Button | Form |
-| `calculator` | Calculator | Utility |
 | `calendar` | Calendar | Utility |
 | `card` | Card | Layout |
 | `checkbox` | Checkbox | UI |
-| `cinematic-error` | Cinematic Error | Feedback |
 | `clay-morph-button` | Clay Morphism Button | Form |
 | `collapsible` | Collapsible | Layout |
-| `command-palette` | Command Palette | Navigation |
-| `component-page-sidebar` | Component Page Sidebar | Navigation |
-| `components-grid` | Components Grid | Display |
 | `context-menu` | Context Menu | Navigation |
 | `cta-banner` | CTA Banner | Layout |
 | `cursor-glow-button` | Cursor Glow Button | Form |
@@ -101,28 +94,21 @@ The CLI will:
 | `dot-background` | Dot Background | Background |
 | `drawer` | Drawer | Feedback |
 | `dropdown-menu` | Dropdown Menu | Navigation |
-| `dynamic-form` | Dynamic Form System | Form |
 | `empty-state` | Empty State | Feedback |
 | `error-page` | Error Page | Feedback |
 | `expanding-card` | Expanding Flex Card | Display |
 | `faq` | FAQ | Layout |
 | `file-upload` | FileUpload | Form |
-| `filter-builder` | Filter Builder | Form |
 | `footer` | Footer | Layout |
-| `form-builder` | FormBuilder | Form |
 | `glass-panel` | Glass Panel | Display |
-| `global-breadcrumb` | Global Breadcrumb | Navigation |
 | `glowy` | Glowy Button | Form |
 | `GutterLines` | GutterLines | Background |
-| `header` | Header | Navigation |
 | `highlighter` | Highlighter | Typography |
 | `hover-card` | Hover Card | Navigation |
 | `hover-glare-card` | Hover Glare Card | Display |
-| `icon-cloud` | Icon Cloud | Display |
 | `infinite-slider` | Infinite Carousel Slider | Display |
 | `input` | Input | UI |
 | `input-otp` | Input Otp | Form |
-| `kanban` | Kanban Board | Board |
 | `kbd` | Kbd | Utility |
 | `label` | Label | UI |
 | `menu` | Circle Navigation Menu | Navigation |
@@ -131,11 +117,8 @@ The CLI will:
 | `modal` | Modal | Feedback |
 | `navbar` | Navbar | Navigation |
 | `nexus-card` | Nexus Card | Display |
-| `noir-hero-3d` | Noir Hero 3D | Display |
 | `otp-input` | Premium OTP Input | Form |
-| `otp-verification` | OTP Verification | Form |
 | `pagination` | Pagination | Navigation |
-| `particles` | Particles | Background |
 | `perspective-grid` | Perspective Grid | Background |
 | `point-cursor` | Point Cursor | UI |
 | `popover` | Popover | UI |
@@ -143,12 +126,8 @@ The CLI will:
 | `pricing` | Pricing | Layout |
 | `primary` | Primary Button | Form |
 | `progress` | Progress | UI |
-| `project-deck` | Project Deck | Display |
-| `puzzle-video` | Puzzle Video | Display |
 | `radio-group` | Radio Group | Form |
 | `resizable` | Resizable | Layout |
-| `rich-text-editor` | Rich Text Editor | Editor |
-| `scifi-helmet` | Sci-Fi Helmet | Display |
 | `scroll-area` | Scroll Area | Layout |
 | `scroll-progress` | Scroll Progress | UI |
 | `scroll-text-reveal` | Scroll Text Reveal | Typography |
@@ -168,7 +147,6 @@ The CLI will:
 | `switch` | Switch | UI |
 | `table` | Table | UI |
 | `tabs` | Tabs | UI |
-| `terminal` | Terminal | Application |
 | `testimonials` | Testimonials | Layout |
 | `text-3d-flip` | Text 3d Flip | Typography |
 | `text-system` | Typography System | Typography |
@@ -180,10 +158,37 @@ The CLI will:
 | `tooltip` | Tooltip | Navigation |
 | `typing-animation` | Typing Animation | Typography |
 | `velocity-marquee` | Velocity Marquee | Display |
+
+### ✨ Premium Plan Components (21)
+
+> These flagship components are part of Future UI's affordable monthly/yearly Premium plans and are not served from the free public CLI registry.
+
+| Slug | Component | Category |
+|------|-----------|----------|
+| `ai-chat` | AI Chat Interface | Application |
+| `automotive-carousel` | Automotive Carousel | Display |
+| `bmw-m4` | BMW M4 | UI |
+| `browser-window` | Browser Window | Application |
+| `calculator` | Calculator | Utility |
+| `cinematic-error` | Cinematic Error | Feedback |
+| `command-palette` | Command Palette | Navigation |
+| `dynamic-form` | Dynamic Form System | Form |
+| `filter-builder` | Filter Builder | Form |
+| `form-builder` | FormBuilder | Form |
+| `icon-cloud` | Icon Cloud | Display |
+| `kanban` | Kanban Board | Board |
+| `noir-hero-3d` | Noir Hero 3D | Display |
+| `otp-verification` | OTP Verification | Form |
+| `particles` | Particles | Background |
+| `project-deck` | Project Deck | Display |
+| `puzzle-video` | Puzzle Video | Display |
+| `rich-text-editor` | Rich Text Editor | Editor |
+| `scifi-helmet` | Sci-Fi Helmet | Display |
+| `terminal` | Terminal | Application |
 | `workflow-builder` | Workflow Builder | Board |
 
-
 > Browse live previews and copy-paste code at **[futureuikit.vercel.app/components](https://futureuikit.vercel.app/components)**
+
 
 ---
 
@@ -222,7 +227,9 @@ Open [http://localhost:3000](http://localhost:3000) to explore all components.
 
 ```
 Usage:
-  npx futureuikit add <component-slug> [options]
+  npx futureuikit init
+  npx futureuikit add <component-slug...> [options]
+  npx futureuikit list [options]
 
 Options:
   --force             Overwrite existing component files
@@ -239,7 +246,7 @@ Environment Variables:
 You can point the CLI to a self-hosted registry:
 
 ```bash
-npx futureuikit add particles --registry https://your-domain.com/api/registry
+npx futureuikit add button --registry https://your-domain.com/api/registry
 ```
 
 ---
@@ -254,7 +261,7 @@ npm run sync
 git push
 
 # 3. Verify a registry endpoint
-curl https://futureuikit.vercel.app/api/registry/particles
+curl https://futureuikit.vercel.app/api/registry/button
 
 # 4. Bump version and publish to npm
 npm version patch   # or minor / major

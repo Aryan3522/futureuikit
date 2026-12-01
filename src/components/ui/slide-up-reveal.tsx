@@ -220,7 +220,7 @@ const TripleChevronIcon = ({ className }: { className?: string }) => (
     <svg width="40" height="14" viewBox="0 0 32 12" fill="none" className="opacity-60">
       <path d="M2 10L16 2L30 10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
-    <svg width="40" height="14" viewBox="0 0 32 12" fill="none" className="opacity-100 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]">
+    <svg width="40" height="14" viewBox="0 0 32 12" fill="none" className="opacity-100">
       <path d="M2 10L16 2L30 10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
     </svg>
   </div>

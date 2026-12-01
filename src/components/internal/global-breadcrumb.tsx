@@ -1,13 +1,3 @@
-/**
- * @registry-slug global-breadcrumb
- * @registry-name Global Breadcrumb
- * @registry-description A dynamic breadcrumb navigation component that generates navigation paths based on the current route, category, and component hierarchy.
- * @registry-category ui
- * @registry-dependency @radix-ui/react-slot
- * @registry-dependency lucide-react
- * @registry-dependency next/navigation
- * @registry-dependency next/link
- */
 "use client";
 
 import * as React from "react";
@@ -287,35 +277,46 @@ function BreadcrumbInner({ color, shape, spacing, size, variant }: GlobalBreadcr
       </BreadcrumbItem>
     );
 
-    if (segments.length >= 3) {
-      const slug = segments[2];
+    if (segments.length >= 2) {
+      const slug = segments.length >= 3 ? segments[2] : segments[1];
       const component = componentsList.find(c => c.slug === slug);
-      
-      const exactCategory = component ? component.type : segments[1];
 
-      crumbs.push(
-        <BreadcrumbSeparator key="sep-2" />
-      );
-      crumbs.push(
-        <BreadcrumbItem key="category-item">
-          <BreadcrumbLink asChild>
-            <Link href={getCategoryUrl(exactCategory)} className="capitalize">
-              {exactCategory}
-            </Link>
-          </BreadcrumbLink>
-        </BreadcrumbItem>
-      );
-      
-      crumbs.push(
-        <BreadcrumbSeparator key="sep-3" />
-      );
-      crumbs.push(
-        <BreadcrumbItem key="name-item">
-          <BreadcrumbPage>
-            {component ? component.title : slug.replace(/-/g, " ")}
-          </BreadcrumbPage>
-        </BreadcrumbItem>
-      );
+      if (component || segments.length >= 3) {
+        const exactCategory = component ? component.type : segments[1];
+
+        crumbs.push(
+          <BreadcrumbSeparator key="sep-2" />
+        );
+        crumbs.push(
+          <BreadcrumbItem key="category-item">
+            <BreadcrumbLink asChild>
+              <Link href={getCategoryUrl(exactCategory)} className="capitalize">
+                {exactCategory}
+              </Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+        );
+
+        crumbs.push(
+          <BreadcrumbSeparator key="sep-3" />
+        );
+        crumbs.push(
+          <BreadcrumbItem key="name-item">
+            <BreadcrumbPage>
+              {component ? component.title : slug.replace(/-/g, " ")}
+            </BreadcrumbPage>
+          </BreadcrumbItem>
+        );
+      } else {
+        crumbs.push(
+          <BreadcrumbSeparator key="sep-cat" />
+        );
+        crumbs.push(
+          <BreadcrumbItem key="cat-slug-item">
+            <BreadcrumbPage className="capitalize">{slug.replace(/-/g, " ")}</BreadcrumbPage>
+          </BreadcrumbItem>
+        );
+      }
     } else {
       const categoryParam = searchParams.get("category");
       if (categoryParam) {

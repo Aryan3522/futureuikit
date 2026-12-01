@@ -15,7 +15,7 @@ export default function PrivacyPage() {
 
       <div className="max-w-[800px] mx-auto px-6 pt-32 relative z-10">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl glass-mantle text-primary mb-6 ring-1 ring-white/10 shadow-2xl">
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl glass-mantle text-primary mb-6 ring-1 ring-border shadow-2xl">
             <Shield size={32} />
           </div>
           <h1 className="font-display text-4xl md:text-5xl lg:text-6xl tracking-tight mb-6 text-foreground">
@@ -28,8 +28,8 @@ export default function PrivacyPage() {
 
         <div className="space-y-8">
           <GlassPanel variant="heavy" className="p-8 md:p-10 relative overflow-hidden group">
-            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-white/5 relative z-10">
-              <div className="p-3 rounded-xl glass-mantle text-primary border border-white/10">
+            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-border relative z-10">
+              <div className="p-3 rounded-xl glass-mantle text-primary border border-border">
                 <Lock size={24} />
               </div>
               <h2 className="font-display text-2xl font-light">Data Collection</h2>
@@ -45,8 +45,8 @@ export default function PrivacyPage() {
           </GlassPanel>
 
           <GlassPanel variant="heavy" className="p-8 md:p-10 relative overflow-hidden group">
-            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-white/5 relative z-10">
-              <div className="p-3 rounded-xl glass-mantle text-primary border border-white/10">
+            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-border relative z-10">
+              <div className="p-3 rounded-xl glass-mantle text-primary border border-border">
                 <Eye size={24} />
               </div>
               <h2 className="font-display text-2xl font-light">Third-Party Services</h2>
@@ -59,8 +59,8 @@ export default function PrivacyPage() {
           </GlassPanel>
 
           <GlassPanel variant="heavy" className="p-8 md:p-10 relative overflow-hidden group">
-            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-white/5 relative z-10">
-              <div className="p-3 rounded-xl glass-mantle text-primary border border-white/10">
+            <div className="flex items-center gap-4 mb-6 pb-6 border-b border-border relative z-10">
+              <div className="p-3 rounded-xl glass-mantle text-primary border border-border">
                 <Database size={24} />
               </div>
               <h2 className="font-display text-2xl font-light">Your Rights</h2>

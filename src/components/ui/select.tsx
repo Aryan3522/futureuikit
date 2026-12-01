@@ -162,10 +162,10 @@ const selectTriggerVariants = cva(
   {
     variants: {
       variant: {
-        solid: "border-transparent bg-muted hover:bg-accent focus-visible:ring-1 shadow-sm",
-        outline: "border border-border bg-background hover:bg-accent focus-visible:ring-1 shadow-sm",
+        solid: "border-transparent bg-muted hover:bg-accent focus-visible:ring-1",
+        outline: "border border-border bg-background hover:bg-accent focus-visible:ring-1",
         ghost: "border-transparent bg-transparent hover:bg-accent focus-visible:ring-1",
-        link: "border-transparent bg-transparent underline-offset-4 hover:underline focus-visible:ring-1 shadow-none rounded-none px-0",
+        link: "border-transparent bg-transparent underline-offset-4 hover:underline focus-visible:ring-1 rounded-none px-0",
       },
       color: {
         default: "focus-visible:ring-ring focus-visible:border-foreground",
@@ -302,14 +302,14 @@ export const SelectTrigger = React.memo(React.forwardRef<HTMLButtonElement, Sele
 SelectTrigger.displayName = "SelectTrigger";
 
 const selectContentVariants = cva(
-  "z-50 min-w-[8rem] overflow-hidden border shadow-md outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+  "z-50 min-w-[8rem] overflow-hidden border outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
   {
     variants: {
       variant: {
-        solid: "bg-background border-transparent shadow-lg",
+        solid: "bg-background border-transparent",
         outline: "bg-background border-border",
-        ghost: "bg-background border-border/50 shadow-xl",
-        link: "bg-background border-border shadow-sm",
+        ghost: "bg-background border-border/50",
+        link: "bg-background border-border",
       },
       shape: {
         default: "rounded-xl",

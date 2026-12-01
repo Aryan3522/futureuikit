@@ -110,16 +110,16 @@ const getFocusClasses = (variant: DropdownVariant, color: DropdownColor) => {
 
   if (variant === "premium") {
      switch (color) {
-      case "blue": return "focus:bg-blue-500/15 focus:text-blue-700 dark:focus:text-blue-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "emerald": return "focus:bg-emerald-500/15 focus:text-emerald-700 dark:focus:text-emerald-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "rose": return "focus:bg-rose-500/15 focus:text-rose-700 dark:focus:text-rose-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "amber": return "focus:bg-amber-500/15 focus:text-amber-700 dark:focus:text-amber-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "violet": return "focus:bg-violet-500/15 focus:text-violet-700 dark:focus:text-violet-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "indigo": return "focus:bg-indigo-500/15 focus:text-indigo-700 dark:focus:text-indigo-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "sky": return "focus:bg-sky-500/15 focus:text-sky-700 dark:focus:text-sky-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "slate": return "focus:bg-slate-500/15 focus:text-slate-700 dark:focus:text-slate-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      case "orange": return "focus:bg-orange-500/15 focus:text-orange-700 dark:focus:text-orange-300 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
-      default: return "focus:bg-white/10 focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] dark:focus:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)]";
+      case "blue": return "focus:bg-blue-500/15 focus:text-blue-700 dark:focus:text-blue-300";
+      case "emerald": return "focus:bg-emerald-500/15 focus:text-emerald-700 dark:focus:text-emerald-300";
+      case "rose": return "focus:bg-rose-500/15 focus:text-rose-700 dark:focus:text-rose-300";
+      case "amber": return "focus:bg-amber-500/15 focus:text-amber-700 dark:focus:text-amber-300";
+      case "violet": return "focus:bg-violet-500/15 focus:text-violet-700 dark:focus:text-violet-300";
+      case "indigo": return "focus:bg-indigo-500/15 focus:text-indigo-700 dark:focus:text-indigo-300";
+      case "sky": return "focus:bg-sky-500/15 focus:text-sky-700 dark:focus:text-sky-300";
+      case "slate": return "focus:bg-slate-500/15 focus:text-slate-700 dark:focus:text-slate-300";
+      case "orange": return "focus:bg-orange-500/15 focus:text-orange-700 dark:focus:text-orange-300";
+      default: return "focus:bg-white/10";
      }
   }
 
@@ -191,70 +191,70 @@ DropdownMenuSubTrigger.displayName = DropdownMenuPrimitive.SubTrigger.displayNam
 const getContentClasses = (variant: DropdownVariant, color: DropdownColor) => {
   if (variant === "solid") {
     switch (color) {
-      case "blue": return "bg-gradient-to-b from-blue-500 to-blue-600 border-blue-400/50 text-white shadow-[0_20px_40px_-15px_rgba(37,99,235,0.5)] ring-1 ring-blue-500/50";
-      case "emerald": return "bg-gradient-to-b from-emerald-500 to-emerald-600 border-emerald-400/50 text-white shadow-[0_20px_40px_-15px_rgba(16,185,129,0.5)] ring-1 ring-emerald-500/50";
-      case "rose": return "bg-gradient-to-b from-rose-500 to-rose-600 border-rose-400/50 text-white shadow-[0_20px_40px_-15px_rgba(244,63,94,0.5)] ring-1 ring-rose-500/50";
-      case "amber": return "bg-gradient-to-b from-amber-500 to-amber-600 border-amber-400/50 text-white shadow-[0_20px_40px_-15px_rgba(245,158,11,0.5)] ring-1 ring-amber-500/50";
-      case "violet": return "bg-gradient-to-b from-violet-500 to-violet-600 border-violet-400/50 text-white shadow-[0_20px_40px_-15px_rgba(139,92,246,0.5)] ring-1 ring-violet-500/50";
-      case "indigo": return "bg-gradient-to-b from-indigo-500 to-indigo-600 border-indigo-400/50 text-white shadow-[0_20px_40px_-15px_rgba(99,102,241,0.5)] ring-1 ring-indigo-500/50";
-      case "sky": return "bg-gradient-to-b from-sky-500 to-sky-600 border-sky-400/50 text-white shadow-[0_20px_40px_-15px_rgba(14,165,233,0.5)] ring-1 ring-sky-500/50";
-      case "slate": return "bg-gradient-to-b from-slate-600 to-slate-700 border-slate-500/50 text-white shadow-[0_20px_40px_-15px_rgba(71,85,105,0.5)] ring-1 ring-slate-500/50";
-      case "orange": return "bg-gradient-to-b from-orange-500 to-orange-600 border-orange-400/50 text-white shadow-[0_20px_40px_-15px_rgba(249,115,22,0.5)] ring-1 ring-orange-500/50";
-      default: return "bg-gradient-to-b from-zinc-800 to-zinc-950 border-zinc-700/50 text-white shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] ring-1 ring-white/10 dark:from-zinc-100 dark:to-zinc-300 dark:text-zinc-950 dark:border-white/50 dark:shadow-[0_20px_40px_-15px_rgba(255,255,255,0.2)]";
+      case "blue": return "bg-gradient-to-b from-blue-500 to-blue-600 border-blue-400/50 text-white ring-1 ring-blue-500/50";
+      case "emerald": return "bg-gradient-to-b from-emerald-500 to-emerald-600 border-emerald-400/50 text-white ring-1 ring-emerald-500/50";
+      case "rose": return "bg-gradient-to-b from-rose-500 to-rose-600 border-rose-400/50 text-white ring-1 ring-rose-500/50";
+      case "amber": return "bg-gradient-to-b from-amber-500 to-amber-600 border-amber-400/50 text-white ring-1 ring-amber-500/50";
+      case "violet": return "bg-gradient-to-b from-violet-500 to-violet-600 border-violet-400/50 text-white ring-1 ring-violet-500/50";
+      case "indigo": return "bg-gradient-to-b from-indigo-500 to-indigo-600 border-indigo-400/50 text-white ring-1 ring-indigo-500/50";
+      case "sky": return "bg-gradient-to-b from-sky-500 to-sky-600 border-sky-400/50 text-white ring-1 ring-sky-500/50";
+      case "slate": return "bg-gradient-to-b from-slate-600 to-slate-700 border-slate-500/50 text-white ring-1 ring-slate-500/50";
+      case "orange": return "bg-gradient-to-b from-orange-500 to-orange-600 border-orange-400/50 text-white ring-1 ring-orange-500/50";
+      default: return "bg-gradient-to-b from-zinc-800 to-zinc-950 border-zinc-700/50 text-white ring-1 ring-white/10 dark:from-zinc-100 dark:to-zinc-300 dark:text-zinc-950 dark:border-white/50";
     }
   }
 
   if (variant === "premium") {
     switch (color) {
-      case "blue": return "bg-background/40 backdrop-blur-[40px] border-blue-500/30 shadow-[0_8px_40px_-12px_rgba(37,99,235,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "emerald": return "bg-background/40 backdrop-blur-[40px] border-emerald-500/30 shadow-[0_8px_40px_-12px_rgba(16,185,129,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "rose": return "bg-background/40 backdrop-blur-[40px] border-rose-500/30 shadow-[0_8px_40px_-12px_rgba(244,63,94,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "amber": return "bg-background/40 backdrop-blur-[40px] border-amber-500/30 shadow-[0_8px_40px_-12px_rgba(245,158,11,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "violet": return "bg-background/40 backdrop-blur-[40px] border-violet-500/30 shadow-[0_8px_40px_-12px_rgba(139,92,246,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "indigo": return "bg-background/40 backdrop-blur-[40px] border-indigo-500/30 shadow-[0_8px_40px_-12px_rgba(99,102,241,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "sky": return "bg-background/40 backdrop-blur-[40px] border-sky-500/30 shadow-[0_8px_40px_-12px_rgba(14,165,233,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "slate": return "bg-background/40 backdrop-blur-[40px] border-slate-500/30 shadow-[0_8px_40px_-12px_rgba(71,85,105,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      case "orange": return "bg-background/40 backdrop-blur-[40px] border-orange-500/30 shadow-[0_8px_40px_-12px_rgba(249,115,22,0.3)] ring-1 ring-white/20 dark:ring-white/10";
-      default: return "bg-background/40 backdrop-blur-[40px] border-foreground/10 shadow-[0_8px_40px_-12px_rgba(0,0,0,0.2)] ring-1 ring-white/20 dark:ring-white/10";
+      case "blue": return "bg-background/40 backdrop-blur-[40px] border-blue-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "emerald": return "bg-background/40 backdrop-blur-[40px] border-emerald-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "rose": return "bg-background/40 backdrop-blur-[40px] border-rose-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "amber": return "bg-background/40 backdrop-blur-[40px] border-amber-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "violet": return "bg-background/40 backdrop-blur-[40px] border-violet-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "indigo": return "bg-background/40 backdrop-blur-[40px] border-indigo-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "sky": return "bg-background/40 backdrop-blur-[40px] border-sky-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "slate": return "bg-background/40 backdrop-blur-[40px] border-slate-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      case "orange": return "bg-background/40 backdrop-blur-[40px] border-orange-500/30 ring-1 ring-white/20 dark:ring-white/10";
+      default: return "bg-background/40 backdrop-blur-[40px] border-foreground/10 ring-1 ring-white/20 dark:ring-white/10";
     }
   }
 
   if (variant === "clean") {
     switch(color) {
-      case "blue": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(37,99,235,0.15)] ring-1 ring-blue-500/5";
-      case "emerald": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(16,185,129,0.15)] ring-1 ring-emerald-500/5";
-      case "rose": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(244,63,94,0.15)] ring-1 ring-rose-500/5";
-      case "amber": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(245,158,11,0.15)] ring-1 ring-amber-500/5";
-      case "violet": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(139,92,246,0.15)] ring-1 ring-violet-500/5";
-      case "indigo": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(99,102,241,0.15)] ring-1 ring-indigo-500/5";
-      case "sky": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(14,165,233,0.15)] ring-1 ring-sky-500/5";
-      case "slate": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(100,116,139,0.15)] ring-1 ring-slate-500/5";
-      case "orange": return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(249,115,22,0.15)] ring-1 ring-orange-500/5";
-      default: return "bg-background/95 border-none shadow-[0_30px_60px_-15px_rgba(0,0,0,0.12)] ring-1 ring-foreground/5 dark:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)]";
+      case "blue": return "bg-background/95 border-none ring-1 ring-blue-500/5";
+      case "emerald": return "bg-background/95 border-none ring-1 ring-emerald-500/5";
+      case "rose": return "bg-background/95 border-none ring-1 ring-rose-500/5";
+      case "amber": return "bg-background/95 border-none ring-1 ring-amber-500/5";
+      case "violet": return "bg-background/95 border-none ring-1 ring-violet-500/5";
+      case "indigo": return "bg-background/95 border-none ring-1 ring-indigo-500/5";
+      case "sky": return "bg-background/95 border-none ring-1 ring-sky-500/5";
+      case "slate": return "bg-background/95 border-none ring-1 ring-slate-500/5";
+      case "orange": return "bg-background/95 border-none ring-1 ring-orange-500/5";
+      default: return "bg-background/95 border-none ring-1 ring-foreground/5";
     }
   }
 
   if (variant === "floating") {
     switch(color) {
-      case "blue": return "bg-background border border-blue-500/20 shadow-[0_0_0_1px_rgba(37,99,235,0.02),0_30px_60px_-12px_rgba(37,99,235,0.25)] translate-y-2";
-      case "emerald": return "bg-background border border-emerald-500/20 shadow-[0_0_0_1px_rgba(16,185,129,0.02),0_30px_60px_-12px_rgba(16,185,129,0.25)] translate-y-2";
-      case "rose": return "bg-background border border-rose-500/20 shadow-[0_0_0_1px_rgba(244,63,94,0.02),0_30px_60px_-12px_rgba(244,63,94,0.25)] translate-y-2";
-      case "amber": return "bg-background border border-amber-500/20 shadow-[0_0_0_1px_rgba(245,158,11,0.02),0_30px_60px_-12px_rgba(245,158,11,0.25)] translate-y-2";
-      case "violet": return "bg-background border border-violet-500/20 shadow-[0_0_0_1px_rgba(139,92,246,0.02),0_30px_60px_-12px_rgba(139,92,246,0.25)] translate-y-2";
-      case "indigo": return "bg-background border border-indigo-500/20 shadow-[0_0_0_1px_rgba(99,102,241,0.02),0_30px_60px_-12px_rgba(99,102,241,0.25)] translate-y-2";
-      case "sky": return "bg-background border border-sky-500/20 shadow-[0_0_0_1px_rgba(14,165,233,0.02),0_30px_60px_-12px_rgba(14,165,233,0.25)] translate-y-2";
-      case "slate": return "bg-background border border-slate-500/20 shadow-[0_0_0_1px_rgba(100,116,139,0.02),0_30px_60px_-12px_rgba(100,116,139,0.25)] translate-y-2";
-      case "orange": return "bg-background border border-orange-500/20 shadow-[0_0_0_1px_rgba(249,115,22,0.02),0_30px_60px_-12px_rgba(249,115,22,0.25)] translate-y-2";
-      default: return "bg-background border border-border/50 shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_30px_60px_-12px_rgba(0,0,0,0.2)] translate-y-2 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.05),0_30px_60px_-12px_rgba(0,0,0,0.5)]";
+      case "blue": return "bg-background border border-blue-500/20 translate-y-2";
+      case "emerald": return "bg-background border border-emerald-500/20 translate-y-2";
+      case "rose": return "bg-background border border-rose-500/20 translate-y-2";
+      case "amber": return "bg-background border border-amber-500/20 translate-y-2";
+      case "violet": return "bg-background border border-violet-500/20 translate-y-2";
+      case "indigo": return "bg-background border border-indigo-500/20 translate-y-2";
+      case "sky": return "bg-background border border-sky-500/20 translate-y-2";
+      case "slate": return "bg-background border border-slate-500/20 translate-y-2";
+      case "orange": return "bg-background border border-orange-500/20 translate-y-2";
+      default: return "bg-background border border-border/50 translate-y-2";
     }
   }
 
   if (variant === "minimal") {
-    return "bg-background border-2 border-foreground/10 shadow-none ring-0";
+    return "bg-background border-2 border-foreground/10 ring-0";
   }
 
   // default
-  return "bg-background border border-border shadow-md";
+  return "bg-background border border-border";
 };
 
 const DropdownMenuSubContent = React.forwardRef<

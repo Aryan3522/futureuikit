@@ -21,16 +21,16 @@ export type AccordionSpacing = "default" | "2x" | "4x" | "6x" | "8x";
 export type AccordionTheme = "default" | "modern" | "clean" | "futuristic" | "brutal" | "halftone";
 
 const colorThemeMap: Record<AccordionColor, { border: string; glow: string; brutalShadow: string; }> = {
-  default: { border: "border-border", glow: "shadow-foreground/10 dark:shadow-foreground/5", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]" },
-  blue: { border: "border-blue-600/20 dark:border-blue-500/20", glow: "shadow-[0_0_20px_-5px_rgba(37,99,235,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(37,99,235,1)]" },
-  emerald: { border: "border-emerald-600/20 dark:border-emerald-500/20", glow: "shadow-[0_0_20px_-5px_rgba(5,150,105,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(5,150,105,1)]" },
-  rose: { border: "border-rose-600/20 dark:border-rose-500/20", glow: "shadow-[0_0_20px_-5px_rgba(225,29,72,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(225,29,72,1)]" },
-  amber: { border: "border-amber-600/20 dark:border-amber-500/20", glow: "shadow-[0_0_20px_-5px_rgba(217,119,6,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(217,119,6,1)]" },
-  violet: { border: "border-violet-600/20 dark:border-violet-500/20", glow: "shadow-[0_0_20px_-5px_rgba(124,58,237,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(124,58,237,1)]" },
-  indigo: { border: "border-indigo-600/20 dark:border-indigo-500/20", glow: "shadow-[0_0_20px_-5px_rgba(79,70,229,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(79,70,229,1)]" },
-  sky: { border: "border-sky-600/20 dark:border-sky-500/20", glow: "shadow-[0_0_20px_-5px_rgba(2,132,199,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(2,132,199,1)]" },
-  slate: { border: "border-slate-600/20 dark:border-slate-500/20", glow: "shadow-[0_0_20px_-5px_rgba(71,85,105,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(71,85,105,1)]" },
-  orange: { border: "border-orange-600/20 dark:border-orange-500/20", glow: "shadow-[0_0_20px_-5px_rgba(234,88,12,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(234,88,12,1)]" },
+  default: { border: "border-border", glow: "", brutalShadow: "" },
+  blue: { border: "border-blue-600/20 dark:border-blue-500/20", glow: "", brutalShadow: "" },
+  emerald: { border: "border-emerald-600/20 dark:border-emerald-500/20", glow: "", brutalShadow: "" },
+  rose: { border: "border-rose-600/20 dark:border-rose-500/20", glow: "", brutalShadow: "" },
+  amber: { border: "border-amber-600/20 dark:border-amber-500/20", glow: "", brutalShadow: "" },
+  violet: { border: "border-violet-600/20 dark:border-violet-500/20", glow: "", brutalShadow: "" },
+  indigo: { border: "border-indigo-600/20 dark:border-indigo-500/20", glow: "", brutalShadow: "" },
+  sky: { border: "border-sky-600/20 dark:border-sky-500/20", glow: "", brutalShadow: "" },
+  slate: { border: "border-slate-600/20 dark:border-slate-500/20", glow: "", brutalShadow: "" },
+  orange: { border: "border-orange-600/20 dark:border-orange-500/20", glow: "", brutalShadow: "" },
 };
 
 const getContainerShapeClass = (shape?: AccordionShape) => {
@@ -181,11 +181,11 @@ export const AccordionItem: React.FC<AccordionItemProps> = React.memo(({
     }
     const baseClass = cn("mb-2 last:mb-0 overflow-hidden", getItemShapeClass(shape));
     switch (theme) {
-      case "modern": return cn(baseClass, "bg-background/40 backdrop-blur-2xl border border-white/10 dark:border-white/5 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(255,255,255,0.04)]");
-      case "brutal": return cn(baseClass, `border-4 transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none ${color !== "default" ? activeTheme.border : "border-foreground"} ${color !== "default" ? activeTheme.brutalShadow : "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]"}`);
-      case "futuristic": return cn(baseClass, `border ${color !== "default" ? activeTheme.border : "border-border"} ${color !== "default" ? activeTheme.glow : "shadow-sm"} relative before:absolute before:inset-0 before:bg-gradient-to-b before:from-transparent before:to-foreground/[0.04]`);
-      case "halftone": return cn(baseClass, `border-2 border-dashed bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#374151_1px,transparent_1px)] [background-size:16px_16px] transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none ${color !== "default" ? activeTheme.brutalShadow : "shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)]"}`);
-      case "clean": return cn(baseClass, "border-[0.5px] border-border/30 shadow-none bg-transparent");
+      case "modern": return cn(baseClass, "bg-background/40 backdrop-blur-2xl border border-white/10 dark:border-white/5");
+      case "brutal": return cn(baseClass, `border-4 transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px]${color !== "default" ? activeTheme.border : "border-foreground"} ${color !== "default" ? activeTheme.brutalShadow : ""}`);
+      case "futuristic": return cn(baseClass, `border ${color !== "default" ? activeTheme.border : "border-border"} ${color !== "default" ? activeTheme.glow : ""} relative before:absolute before:inset-0 before:bg-gradient-to-b before:from-transparent before:to-foreground/[0.04]`);
+      case "halftone": return cn(baseClass, `border-2 border-dashed bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#374151_1px,transparent_1px)] [background-size:16px_16px] transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px]${color !== "default" ? activeTheme.brutalShadow : ""}`);
+      case "clean": return cn(baseClass, "border-[0.5px] border-border/30 bg-transparent");
       case "default":
       default: return cn(baseClass, variant === "outline" ? "" : "");
     }
@@ -273,13 +273,13 @@ export const Accordion: React.FC<AccordionProps> = React.memo(({
     if (!isGhostOrLink) return "border-none bg-transparent";
     
     switch (theme) {
-      case "modern": return cn("bg-background/40 backdrop-blur-2xl border border-white/10 dark:border-white/5 shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(255,255,255,0.04)] relative overflow-hidden", color !== "default" ? activeTheme.border : "", color !== "default" ? activeTheme.glow : "");
-      case "brutal": return cn("border-4 relative transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none", color !== "default" ? activeTheme.border : "border-foreground", color !== "default" ? activeTheme.brutalShadow : "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]");
-      case "futuristic": return cn("border relative overflow-hidden", "before:absolute before:inset-0 before:bg-gradient-to-b before:from-transparent before:via-transparent before:to-foreground/[0.04]", color !== "default" ? activeTheme.border : "border-border", color !== "default" ? activeTheme.glow : "shadow-sm");
-      case "halftone": return cn("border-2 border-dashed relative overflow-hidden transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none", "bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#374151_1px,transparent_1px)] [background-size:16px_16px]", color !== "default" ? activeTheme.border : "border-foreground/20", color !== "default" ? activeTheme.brutalShadow : "shadow-[4px_4px_0px_0px_rgba(0,0,0,0.3)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.2)]");
-      case "clean": return cn("border-border/30 border-[0.5px] shadow-none bg-transparent relative overflow-hidden");
+      case "modern": return cn("bg-background/40 backdrop-blur-2xl border border-white/10 dark:border-white/5 relative overflow-hidden", color !== "default" ? activeTheme.border : "", color !== "default" ? activeTheme.glow : "");
+      case "brutal": return cn("border-4 relative transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px]", color !== "default" ? activeTheme.border : "border-foreground", color !== "default" ? activeTheme.brutalShadow : "");
+      case "futuristic": return cn("border relative overflow-hidden", "before:absolute before:inset-0 before:bg-gradient-to-b before:from-transparent before:via-transparent before:to-foreground/[0.04]", color !== "default" ? activeTheme.border : "border-border", color !== "default" ? activeTheme.glow : "");
+      case "halftone": return cn("border-2 border-dashed relative overflow-hidden transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px]", "bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#374151_1px,transparent_1px)] [background-size:16px_16px]", color !== "default" ? activeTheme.border : "border-foreground/20", color !== "default" ? activeTheme.brutalShadow : "");
+      case "clean": return cn("border-border/30 border-[0.5px] bg-transparent relative overflow-hidden");
       case "default":
-      default: return cn("border border-border relative overflow-hidden", color !== "default" ? activeTheme.glow : "shadow-sm");
+      default: return cn("border border-border relative overflow-hidden", color !== "default" ? activeTheme.glow : "");
     }
   };
 

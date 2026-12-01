@@ -128,7 +128,7 @@ const AutoFitModel = React.memo(function AutoFitModel({
             >
               {/* Fluid Label - Scales between 10px and 14px based on viewport */}
               <div
-                className="px-3 py-1.5 sm:px-4 sm:py-2 bg-blue-600/95 backdrop-blur-md border border-blue-400/50 rounded-full text-white whitespace-nowrap shadow-[0_4px_20px_rgba(0,0,0,0.4)] font-bold tracking-wide transition-all duration-500"
+                className="px-3 py-1.5 sm:px-4 sm:py-2 bg-blue-600/95 backdrop-blur-md border border-blue-400/50 rounded-full text-white whitespace-nowrap font-bold tracking-wide transition-all duration-500"
                 style={{
                   fontSize: 'clamp(10px, 1.2vw, 14px)',
                   lineHeight: '1.2'
@@ -145,7 +145,7 @@ const AutoFitModel = React.memo(function AutoFitModel({
 
               {/* Original Point (Dot) - Responsive Size */}
               <div
-                className="rounded-full bg-blue-400 animate-pulse shadow-[0_0_15px_rgba(59,130,246,1)]"
+                className="rounded-full bg-blue-400 animate-pulse"
                 style={{
                   width: 'clamp(6px, 0.8vw, 10px)',
                   height: 'clamp(6px, 0.8vw, 10px)'
@@ -457,12 +457,12 @@ export const AutomotiveCarousel = ({ slides, className, color = "default", shape
 
             <div className="relative z-10 max-w-3xl">
               {slides[currentIndex].title && (
-                <h2 className="text-[clamp(2.25rem,8cqw,5.5rem)] font-black text-white tracking-tighter leading-[1.05] drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
+                <h2 className="text-[clamp(2.25rem,8cqw,5.5rem)] font-black text-white tracking-tighter leading-[1.05]">
                   {slides[currentIndex].title}
                 </h2>
               )}
               {slides[currentIndex].description && (
-                <p className="mt-[clamp(0.75rem,2.5cqw,1.5rem)] text-[clamp(1rem,3cqw,1.5rem)] text-white/80 font-medium tracking-tight leading-relaxed drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]">
+                <p className="mt-[clamp(0.75rem,2.5cqw,1.5rem)] text-[clamp(1rem,3cqw,1.5rem)] text-white/80 font-medium tracking-tight leading-relaxed">
                   {slides[currentIndex].description}
                 </p>
               )}

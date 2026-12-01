@@ -1,6 +1,6 @@
 "use client";
 
-import { Header } from"@/components/ui/header";
+import { Header } from "@/components/internal/header";
 import React from"react";
 
 // Note: These components were missing in the workspace.

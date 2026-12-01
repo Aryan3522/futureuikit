@@ -391,7 +391,7 @@ const ArrayField: React.FC<FieldProps & { colSpanClass: string }> = ({ field, pa
   const activeTheme = colorThemeMap[color];
 
   return (
-    <div className={cn("w-full border p-3 md:p-4 shadow-sm space-y-3 md:space-y-4", getShapeClass(shape, "container"), colSpanClass, "bg-background border-border")}>
+    <div className={cn("w-full border p-3 md:p-4 space-y-3 md:space-y-4", getShapeClass(shape, "container"), colSpanClass, "bg-background border-border")}>
       <div className="flex items-center justify-between">
         <div>
           {field.label && <h4 className="font-semibold text-foreground">{field.label}</h4>}

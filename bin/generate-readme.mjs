@@ -5,7 +5,15 @@ import path from "path";
 
 const COMPONENTS_DIR = path.resolve("src/components/ui");
 const ICONS_DIR = path.resolve("src/icons");
+const SYNC_FILE = path.resolve("bin/sync.mjs");
 const README_FILE = path.resolve("README.md");
+
+function getPremiumSlugs() {
+  const syncCode = fs.readFileSync(SYNC_FILE, "utf8");
+  const match = syncCode.match(/const PREMIUM_SLUGS = new Set\(\[([\s\S]*?)\]\);/);
+  if (!match) return new Set();
+  return new Set([...match[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
+}
 
 function walk(dir) {
   const results = [];
@@ -172,45 +180,66 @@ function formatName(name, slug) {
 }
 
 function main() {
+  const premiumSlugs = getPremiumSlugs();
+
   // Collect all registry components
-  const components = [];
+  const freeComponents = [];
+  const premiumComponents = [];
   const allFiles = walk(COMPONENTS_DIR);
   for (const file of allFiles) {
     const content = fs.readFileSync(file, "utf8");
     const meta = parseDocblock(content);
     if (!meta) continue;
-    components.push(meta);
+    if (premiumSlugs.has(meta.slug)) {
+      premiumComponents.push(meta);
+    } else {
+      freeComponents.push(meta);
+    }
   }
 
   // Sort alphabetically by slug
-  components.sort((a, b) => a.slug.localeCompare(b.slug));
+  freeComponents.sort((a, b) => a.slug.localeCompare(b.slug));
+  premiumComponents.sort((a, b) => a.slug.localeCompare(b.slug));
 
   // Count icons
   const iconFiles = fs.readdirSync(ICONS_DIR).filter(
     (f) => (f.endsWith(".tsx") || f.endsWith(".ts")) && f !== "utils.ts"
   );
 
-  const componentCount = components.length;
+  const componentCount = freeComponents.length;
+  const premiumCount = premiumComponents.length;
   const iconCount = iconFiles.length;
-  const totalCount = componentCount + iconCount;
 
-  // Generate the component table
+  // Generate the free downloadable component table
   let table = `| Slug | Component | Category |
 |------|-----------|----------|
 `;
-  for (const comp of components) {
+  for (const comp of freeComponents) {
     const displayName = formatName(comp.name, comp.slug);
     table += `| \`${comp.slug}\` | ${displayName} | ${formatCategory(comp.slug, comp.category)} |
+`;
+  }
+
+  let premiumTable = `### ✨ Premium Plan Components (${premiumCount})
+
+> These flagship components are part of Future UI's affordable monthly/yearly Premium plans and are not served from the free public CLI registry.
+
+| Slug | Component | Category |
+|------|-----------|----------|
+`;
+  for (const comp of premiumComponents) {
+    const displayName = formatName(comp.name, comp.slug);
+    premiumTable += `| \`${comp.slug}\` | ${displayName} | ${formatCategory(comp.slug, comp.category)} |
 `;
   }
 
   // Read current README
   let readme = fs.readFileSync(README_FILE, "utf8");
 
-  // Update component count in features section: e.g. "29+ components" -> "90+ components"
-  const countRegex = /\d+\+\s*components/;
+  // Update component count in features section: e.g. "95+ free components"
+  const countRegex = /\d+\+\s*(?:free\s+)?components/;
   if (countRegex.test(readme)) {
-    readme = readme.replace(countRegex, `${componentCount}+ components`);
+    readme = readme.replace(countRegex, `${componentCount}+ free components`);
   }
 
   // Replace the Available Components section.
@@ -223,17 +252,17 @@ function main() {
   }
 
   const afterHeader = readme.slice(headerIndex + sectionHeader.length);
-  // Find the next section start: "---", "##", or end of file
-  const nextSectionMatch = afterHeader.match(/\n(---|\n##|>)/);
+  // Find the next section start: "---" or "## " (ignore "### " subsections)
+  const nextSectionMatch = afterHeader.match(/\n(---|\n## )/);
   const tableEnd = nextSectionMatch ? headerIndex + sectionHeader.length + nextSectionMatch.index : readme.length;
 
   // Rebuild the section
-  const newSection = `${sectionHeader}\n\n${table.trimEnd()}\n\n`;
+  const newSection = `${sectionHeader}\n\n### Free Registry Components (${componentCount} + ${iconCount}+ Icons)\n\n${table.trimEnd()}\n\n${premiumTable.trimEnd()}\n\n> Browse live previews and copy-paste code at **[futureuikit.vercel.app/components](https://futureuikit.vercel.app/components)**\n\n`;
   readme = readme.slice(0, headerIndex) + newSection + readme.slice(tableEnd);
 
   // Write back
   fs.writeFileSync(README_FILE, readme, "utf8");
-  console.log(`Updated README.md: ${componentCount} components, ${iconCount} icons`);
+  console.log(`Updated README.md: ${componentCount} free components, ${premiumCount} premium components, ${iconCount} icons`);
 }
 
 main();

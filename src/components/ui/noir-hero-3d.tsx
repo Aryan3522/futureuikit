@@ -29,7 +29,85 @@ function detectLowEnd(): boolean {
 // Low-end:  IcosahedronGeometry (20 faces, 0 subdivision) — trivial cost
 // High-end: TorusKnotGeometry with moderate tessellation
 // ─────────────────────────────────────────────────────────────────────────────
-function GeometricCore({ lowEnd }: { lowEnd: boolean }) {
+export type NoirHero3DColor =
+  | "default"
+  | "blue"
+  | "emerald"
+  | "rose"
+  | "amber"
+  | "violet"
+  | "indigo"
+  | "sky"
+  | "slate"
+  | "orange";
+
+const noirColorConfig: Record<
+  NoirHero3DColor,
+  { container: string; light: string; standard: string; glass: string }
+> = {
+  default: {
+    container: "bg-transparent",
+    light: "#ffffff",
+    standard: "#e4e4e7",
+    glass: "#f4f4f5",
+  },
+  blue: {
+    container: "bg-blue-500/5 dark:bg-blue-500/10",
+    light: "#2563eb",
+    standard: "#60a5fa",
+    glass: "#93c5fd",
+  },
+  emerald: {
+    container: "bg-emerald-500/5 dark:bg-emerald-500/10",
+    light: "#10b981",
+    standard: "#34d399",
+    glass: "#6ee7b7",
+  },
+  rose: {
+    container: "bg-rose-500/5 dark:bg-rose-500/10",
+    light: "#f43f5e",
+    standard: "#fb7185",
+    glass: "#fda4af",
+  },
+  amber: {
+    container: "bg-amber-500/5 dark:bg-amber-500/10",
+    light: "#f59e0b",
+    standard: "#fbbf24",
+    glass: "#fcd34d",
+  },
+  violet: {
+    container: "bg-violet-500/5 dark:bg-violet-500/10",
+    light: "#8b5cf6",
+    standard: "#c0a8ff",
+    glass: "#e0d4ff",
+  },
+  indigo: {
+    container: "bg-indigo-500/5 dark:bg-indigo-500/10",
+    light: "#4f46e5",
+    standard: "#818cf8",
+    glass: "#a5b4fc",
+  },
+  sky: {
+    container: "bg-sky-500/5 dark:bg-sky-500/10",
+    light: "#0ea5e9",
+    standard: "#38bdf8",
+    glass: "#7dd3fc",
+  },
+  slate: {
+    container: "bg-slate-500/5 dark:bg-slate-500/10",
+    light: "#475569",
+    standard: "#94a3b8",
+    glass: "#cbd5e1",
+  },
+  orange: {
+    container: "bg-orange-500/5 dark:bg-orange-500/10",
+    light: "#f97316",
+    standard: "#fb923c",
+    glass: "#fdba74",
+  },
+};
+
+function GeometricCore({ lowEnd, standardColor, glassColor }: { lowEnd: boolean; standardColor: string; glassColor: string }) {
   const meshRef = React.useRef<THREE.Mesh>(null!)
   const speed = lowEnd ? 0.12 : 0.18
 
@@ -52,7 +130,7 @@ function GeometricCore({ lowEnd }: { lowEnd: boolean }) {
       {lowEnd ? (
         // Cheap physically-based material — zero FBO cost
         <meshStandardMaterial
-          color="#c0a8ff"
+          color={standardColor}
           metalness={0.6}
           roughness={0.2}
           envMapIntensity={1.5}
@@ -71,18 +149,19 @@ function GeometricCore({ lowEnd }: { lowEnd: boolean }) {
           distortion={0.15}
           distortionScale={0.2}
           temporalDistortion={0.05}
-          color="#e0d4ff"
+          color={glassColor}
         />
       )}
     </mesh>
   )
 }
 
-export function NoirHero3D({ className }: { className?: string }) {
+export function NoirHero3D({ className, color = "default" }: { className?: string; color?: NoirHero3DColor }) {
   const [lowEnd] = React.useState(detectLowEnd)
+  const palette = noirColorConfig[color] ?? noirColorConfig.default
 
   return (
-    <div className={className}>
+    <div className={[palette.container, className].filter(Boolean).join(" ")}>
       <Canvas
         camera={{ position: [0, 0, 8.5], fov: 45 }}
         gl={{
@@ -110,10 +189,10 @@ export function NoirHero3D({ className }: { className?: string }) {
           />
 
           <ambientLight intensity={lowEnd ? 0.5 : 0.2} />
-          <directionalLight position={[10, 10, 10]} intensity={lowEnd ? 1.2 : 2} color="#8b5cf6" />
+          <directionalLight position={[10, 10, 10]} intensity={lowEnd ? 1.2 : 2} color={palette.light} />
           {!lowEnd && <pointLight position={[-10, -10, -10]} intensity={1} color="#c6c6c6" />}
 
-          <GeometricCore lowEnd={lowEnd} />
+          <GeometricCore lowEnd={lowEnd} standardColor={palette.standard} glassColor={palette.glass} />
 
           {/* preset="dawn" is lighter than "city" — smaller env map */}
           <Environment preset="dawn" />

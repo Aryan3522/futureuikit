@@ -66,8 +66,8 @@ export const rawComponentsList: ComponentItem[] = [
  next:"import { ScifiHelmet } from \"@/components/ui/scifi-helmet\";\n\nexport default function Example() {\n return (\n <div className=\"w-full h-[500px]\">\n <ScifiHelmet autoRotate rotationSpeed={1} />\n </div>\n );\n}",
  },
  usage: [
-"Install: Run'npx futureuikit add scifi-helmet'.",
-"Import Bike3D from'@/components/ui/scifi-helmet'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
+"Import { ScifiHelmet } from '@/components/ui/scifi-helmet'.",
 "Drop into any container with a defined width and height.",
 "Control rotation via autoRotate and rotationSpeed props.",
 "Toggle controls with enableControls prop."
@@ -96,14 +96,14 @@ export default function Example() {
  return (
  <Terminal 
  variant="macos"
- commands={["npm install futureuikit","npx futureuikit add terminal"]} 
+ commands={["npm install futureuikit","npx futureuikit add navbar"]} 
  animated 
  />
  );
 }`,
  },
  usage: [
-"Install: Run'npx futureuikit add terminal'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Variants: Pass the'variant'prop with one of the 8 supported OS environments.",
 "Animation: Pass the'animated'prop to automatically type out the commands sequentially.",
 "Interactive: Pass'interactive={true}'and'onCommand={(cmd) => handleCommand(cmd)}'to let users type their own commands.",
@@ -129,7 +129,7 @@ export default function Example() {
  next:'import { NoirHero3D } from"@/components/ui/noir-hero-3d";\n\nexport default function Example() {\n return (\n <div className="w-full h-125">\n <NoirHero3D className="w-full h-full"/>\n </div>\n );\n}',
  },
  usage: [
-"Install: Run'npx futureuikit add noir-hero-3d'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Dependencies: Installs three, @react-three/fiber, and @react-three/drei automatically.",
 "Wrap it in a container with defined width and height.",
  ],
@@ -204,7 +204,7 @@ export default function Example() {
  next:'import { BrowserWindow } from"@/components/ui/browser-window";\n\nexport default function Example() {\n return (\n <BrowserWindow className="max-w-2xl aspect-video" variant="solid" color="slate" size="md" shape="default" spacing="default">\n <div className="flex items-center justify-center h-full">\n Your Content Here\n </div>\n </BrowserWindow>\n );\n}',
  },
  usage: [
-"Install: Run'npx futureuikit add browser-window'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Wrap any content in <BrowserWindow> to mock a browser view.",
 "Use'contentClassName'to style the internal canvas.",
 "Variants: Pass'variant=\"ghost\"' (default),'solid','outline', or'link'.",
@@ -232,14 +232,14 @@ export default function Example() {
 "Highly reusable and easy to integrate into any Next.js project.",
  ],
  codes: {
- next:'import { PrimaryButton } from"@/components/ui/primary-button";\n\nexport default function Example() {\n return (\n <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-2 gap-4">\n {/* Simple Variant usage */}\n <PrimaryButton variant="primary"type="submit">Submit Form</PrimaryButton>\n <PrimaryButton variant="success">Success Action</PrimaryButton>\n \n {/* Full accessibility & standard attributes support */}\n <PrimaryButton \n variant="danger"\n onFocus={() => console.log(\'Focused!\')}\n aria-label="Delete item"\n >\n Delete\n </PrimaryButton>\n\n {/* Styling modes */}\n <PrimaryButton variant="info"mode="minimal">Minimal Info</PrimaryButton>\n \n {/* Native disabled state */}\n <PrimaryButton disabled>Cannot Click</PrimaryButton>\n </form>\n );\n}',
+ next:'import { PrimaryButton } from"@/components/ui/primary-button";\n\nexport default function Example() {\n return (\n <form onSubmit={(e) => e.preventDefault()} className="grid grid-cols-2 gap-4">\n {/* Simple Variant usage */}\n <PrimaryButton variant="primary"type="submit">Submit Form</PrimaryButton>\n <PrimaryButton variant="success">Success Action</PrimaryButton>\n \n {/* Full accessibility & standard attributes support */}\n <PrimaryButton \n variant="danger"\n onFocus={() => console.log(\'Focused!\')}\n aria-label="Delete item"\n >\n Delete\n </PrimaryButton>\n\n {/* Styling modes */}\n <PrimaryButton variant="info" color="sky">Sky Info</PrimaryButton>\n \n {/* Native disabled state */}\n <PrimaryButton disabled>Cannot Click</PrimaryButton>\n </form>\n );\n}',
  },
  usage: [
 "Install: Run'npx futureuikit add primary'to download the component and dependencies.",
 "Import:'import { PrimaryButton } from \"@/components/ui/primary-button\";'",
 "Variants: Use the'variant'prop to switch between'primary','success','warning','danger','info', and'secondary'.",
-"Modes: Toggle the'mode'prop between'modern'(glass),'clean'(solid), and'minimal'(outline).",
-"Customization: Provide a'color'prop to override the default semantic styling with any valid CSS color.",
+"Colors: Pass any of the 10 named color keys ('default', 'blue', 'emerald', 'rose', 'amber', 'violet', 'indigo', 'sky', 'slate', 'orange') via 'color'.",
+"Shapes & Spacing: Customize corners with 'shape' ('default', 'square', 'rounded', 'sharp') and size with 'spacing' ('default', '2x', '4x', '6x', '8x').",
 "Standard Props: Supports all native HTML button attributes including'disabled','type', and'onClick'.",
  ],
  },
@@ -261,14 +261,14 @@ export default function Example() {
 "Full mobile support: animations are optimized for both hover and touch interactions.",
  ],
  codes: {
- next:'import { GlowyButton } from"@/components/ui/glowy-button";\nimport { Rocket, Zap } from"lucide-react";\n\nexport default function Example() {\n return (\n <div className="flex flex-wrap gap-4">\n {/* Semantic Variants */}\n <GlowyButton variant="primary">Launch</GlowyButton>\n <GlowyButton variant="success"icon={Rocket}>Success</GlowyButton>\n <GlowyButton variant="danger">Delete</GlowyButton>\n <GlowyButton variant="info">Info Action</GlowyButton>\n <GlowyButton variant="warning"icon={Zap}>Warning Action</GlowyButton>\n \n {/* Customization */}\n <GlowyButton \n color="#8b5cf6"\n glowColor="rgba(139, 92, 246, 0.5)"\n onClick={() => alert(\'Custom Glow!\')}\n >\n Purple Glow\n </GlowyButton>\n </div>\n );\n}',
+ next:'import { GlowyButton } from "@/components/ui/glowy-button";\nimport { Rocket, Zap } from "lucide-react";\n\nexport default function Example() {\n  return (\n    <div className="flex flex-wrap gap-4">\n      {/* Named Color Keys */}\n      <GlowyButton color="default">Launch</GlowyButton>\n      <GlowyButton color="emerald" icon={Rocket}>Success</GlowyButton>\n      <GlowyButton color="rose">Delete</GlowyButton>\n      <GlowyButton color="sky">Info Action</GlowyButton>\n      <GlowyButton color="amber" icon={Zap}>Warning Action</GlowyButton>\n\n      {/* Optional Custom Hex Override */}\n      <GlowyButton\n        color="violet"\n        customColor="#8b5cf6"\n        customGlowColor="rgba(139, 92, 246, 0.5)"\n        onClick={() => alert(\'Custom Glow!\')}\n      >\n        Violet Glow\n      </GlowyButton>\n    </div>\n  );\n}',
  },
  usage: [
 "Install: Run'npx futureuikit add glowy'to add the component and Lucide-React dependencies.",
 "Import:'import { GlowyButton } from \"@/components/ui/glowy-button\";'",
-"Variants: Set the'variant'prop to'primary','success','warning','danger','info', or'secondary'.",
+"Colors: Pass any of the 10 named color keys ('default', 'blue', 'emerald', 'rose', 'amber', 'violet', 'indigo', 'sky', 'slate', 'orange') via 'color'.",
 "Icons: Pass a Lucide icon component to the'icon'prop (defaults to ArrowRight).",
-"Advanced Styling: Use'color'for the button base and'glowColor'to customize the outer shadow intensity.",
+"Custom Override: Optionally pass 'customColor' and 'customGlowColor' for hex/rgba styling.",
 "Interaction: Perfect for high-impact CTAs that require interactive visual feedback.",
  ],
  },
@@ -289,13 +289,13 @@ export default function Example() {
 "Easily configurable stats and call-to-action buttons.",
  ],
  codes: {
- next:'import { BasicCard } from"@/components/ui/basic-card";\n\nexport default function Example() {\n return (\n <BasicCard \n variant="modern"\n color="#6366f1"\n name="Aryan Hooda"\n title="Full Stack Developer"\n />\n );\n}',
+ next:'import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/basic-card";\n\nexport default function Example() {\n  return (\n    <Card variant="elevated" color="indigo">\n      <CardHeader>\n        <CardTitle>Aryan Hooda</CardTitle>\n        <CardDescription>Full Stack Developer</CardDescription>\n      </CardHeader>\n      <CardContent>\n        <p className="text-sm text-muted-foreground">Building clean interfaces with Future UI.</p>\n      </CardContent>\n    </Card>\n  );\n}',
  },
  usage: [
 "Install: Run'npx futureuikit add basic-card'to download.",
-"Import:'import { BasicCard } from \"@/components/ui/basic-card\";'",
-"Variants: Choose between'modern'(glass effect),'clean'(solid background), and'minimal'(outline style).",
-"Customization: The'color'prop controls the theme accent (avatars, icons, and primary buttons).",
+"Import: 'import { Card, CardHeader, CardTitle, CardDescription, CardContent } from \"@/components/ui/basic-card\";'",
+"Variants: Choose 'default', 'elevated', 'interactive', 'feature', 'stats', 'content', 'compact', or 'media'.",
+"Colors: Pass any of the 10 named color keys ('default', 'blue', 'emerald', 'rose', 'amber', 'violet', 'indigo', 'sky', 'slate', 'orange') via 'color'.",
 "Data: Pass'name','title', and optionally'stats'(array of {label, value}) to populate the card.",
 "Actions: Use'onPrimaryClick'and'onSecondaryClick'props to handle user interactions.",
  ],
@@ -617,12 +617,12 @@ export default function Example() {
 "Lightweight and optimized for high-density information displays.",
  ],
  codes: {
- next:'import { Badge } from"@/components/ui/badge";\n\nexport default function Example() {\n return (\n <div className="flex gap-2">\n <Badge variant="default">New</Badge>\n <Badge variant="secondary">Feature</Badge>\n <Badge variant="destructive">Error</Badge>\n <Badge variant="outline">Draft</Badge>\n </div>\n );\n}',
+ next:'import { Badge } from "@/components/ui/badge";\n\nexport default function Example() {\n  return (\n    <div className="flex flex-wrap gap-2">\n      <Badge variant="solid" color="default">New</Badge>\n      <Badge variant="secondary" color="blue">Feature</Badge>\n      <Badge variant="solid" color="rose">Alert</Badge>\n      <Badge variant="outline" color="emerald">Ready</Badge>\n      <Badge variant="ghost" color="indigo">Beta</Badge>\n    </div>\n  );\n}',
  },
  usage: [
 "Install: Run'npx futureuikit add badge'.",
 "Import:'import { Badge } from \"@/components/ui/badge\";'",
-"Variants: Choose between'default'(premium glass),'secondary'(muted),'destructive'(error), or'outline'.",
+"Variants & Colors: Combine 'variant' ('solid', 'secondary', 'outline', 'ghost') with any of the 10 named 'color' keys.",
 "Styling: Use Tailwind classes in'className'for custom padding, colors, or rounded corners.",
 "Hierarchy: Best used for metadata, status updates, or categorical tags.",
  ],
@@ -645,12 +645,12 @@ export default function Example() {
 "Highly accessible with built-in focus states and disabled handling.",
  ],
  codes: {
- next:'import { Button } from"@/components/ui/button";\nimport { Mail } from"lucide-react";\n\nexport default function Example() {\n return (\n <div className="flex flex-wrap gap-4 items-center">\n <Button variant="default">Button</Button>\n <Button variant="secondary">Secondary</Button>\n <Button variant="outline"size="sm">Small Outline</Button>\n <Button variant="ghost"size="icon"><Mail /></Button>\n <Button asChild>\n <a href="/login">Login with Link</a>\n </Button>\n </div>\n );\n}',
+ next:'import { Button } from "@/components/ui/button";\nimport { Mail } from "lucide-react";\n\nexport default function Example() {\n  return (\n    <div className="flex flex-wrap gap-4 items-center">\n      <Button variant="solid" color="default">Button</Button>\n      <Button variant="solid" color="indigo">Indigo Solid</Button>\n      <Button variant="outline" color="emerald" size="sm">Small Outline</Button>\n      <Button variant="ghost" color="blue" size="icon"><Mail /></Button>\n      <Button variant="link" color="violet" asChild>\n        <a href="/login">Login with Link</a>\n      </Button>\n    </div>\n  );\n}',
  },
  usage: [
 "Install: Run'npx futureuikit add button'to install the component and Radix UI Slot dependency.",
 "Import:'import { Button } from \"@/components/ui/button\";'",
-"Variants: Pick the visual weight via'variant'('default','secondary','outline','ghost','destructive','link').",
+"Variants & Colors: Combine 'variant' ('solid', 'outline', 'ghost', 'link') with any of the 10 named 'color' keys.",
 "Sizes: Adjust scaling via'size'('default','sm','lg','icon').",
 "Polymorphism: Use'asChild'to render as a custom link component (like'next/link') while preserving styles.",
  ],
@@ -723,13 +723,13 @@ export default function Example() {
 "Smooth fading and movement for a premium ambient effect.",
  ],
  codes: {
- next:'import { Particles } from"@/components/ui/particles";\n\nexport default function Example() {\n return (\n <div className="relative w-full h-screen bg-black">\n <Particles \n className="absolute inset-0"\n quantity={150} \n color="#ffffff"\n />\n <div className="relative z-10 flex items-center justify-center h-full">\n <h1 className="text-white text-4xl">Interactive Particles</h1>\n </div>\n </div>\n );\n}',
+ next:'import { Particles } from "@/components/ui/particles";\n\nexport default function Example() {\n  return (\n    <div className="relative w-full h-screen bg-black">\n      <Particles\n        className="absolute inset-0"\n        quantity={150}\n        color="default"\n      />\n      <div className="relative z-10 flex items-center justify-center h-full">\n        <h1 className="text-white text-4xl">Interactive Particles</h1>\n      </div>\n    </div>\n  );\n}',
  },
  usage: [
-"Install: Run'npx futureuikit add particles'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Import:'import { Particles } from \"@/components/ui/particles\";'",
 "Setup: The parent container MUST have'relative'or'fixed'positioning and'overflow-hidden'.",
-"Props: Set'quantity'for density and'color'(hex) to match your theme.",
+"Props: Set 'quantity' for density and pass any of the 10 named color keys (or a hex string) to 'color'.",
 "Performance: Use'staticity'and'ease'props to fine-tune the mouse interaction responsiveness.",
  ],
  },
@@ -844,7 +844,7 @@ export default function Example() {
 "Perfect for blogs, documentation, and long-form articles.",
  ],
  codes: {
- next:'import { ScrollProgress } from"@/components/ui/scroll-progress";\n\nexport default function Layout({ children }) {\n return (\n <>\n <ScrollProgress />\n {children}\n </>\n );\n}',
+ next:'import { ScrollProgress } from"@/components/ui/ScrollProgress";\n\nexport default function Layout({ children }) {\n return (\n <>\n <ScrollProgress />\n {children}\n </>\n );\n}',
  },
  usage: [
 "Install: Run'npx futureuikit add scroll-progress'.",
@@ -898,14 +898,16 @@ export default function AdvancedSearch() {
  console.log("New Query State:", newData);
  }} 
  fields={myFields}
- variant="default"//"default","minimal","enterprise","compact","glass"
+ variant="solid"
+ theme="modern"
+ color="default"
  />
  </div>
  );
 }`
  },
  usage: [
-"Installation: Run'npx futureuikit add filter-builder'in your terminal.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Setup Fields: Define your schema using the'FilterField'type. Supported types include'text','number','date','select','boolean', etc.",
 "State Management: The component expects an'initialData'object of type'FilterGroup'. It emits changes via the'onChange'callback.",
 "Custom Operators: While it ships with default operators (Equals, Contains, GT, LT, etc.), you can override them by passing your own'operators'array.",
@@ -983,21 +985,20 @@ export default function AdvancedSearch() {
 "Dependency-free (uses native Date object) and fully responsive.",
  ],
   codes: {
-  next:'import { Calendar } from"@/components/ui/calendar";\nimport { CalendarSyncProvider } from"@/components/ui/calendar-context";\nimport { useState } from"react";\n\nexport default function Example() {\n const [date, setDate] = useState(new Date());\n \n const highlighted = [\n new Date(2025, 4, 15),\n new Date(2025, 4, 20),\n ];\n\n const filterDate = (d) => d.getDay() !== 0 && d.getDay() !== 6;\n\n return (\n <CalendarSyncProvider>\n <Calendar \n value={date}\n onChange={setDate}\n highlightedDates={highlighted}\n filterDate={filterDate}\n variant="modern"\n shadow="lg"\n syncGroup="booking"\n allowFutureDates={false}\n yearRange={{ start: 1950 }}\n />\n </CalendarSyncProvider>\n );\n}',
+  next:'import { Calendar } from"@/components/ui/calendar";\nimport { CalendarSyncProvider } from"@/components/internal/calendar-context";\nimport { useState } from"react";\n\nexport default function Example() {\n const [date, setDate] = useState(new Date());\n \n const highlighted = [\n new Date(2025, 4, 15),\n new Date(2025, 4, 20),\n ];\n\n const filterDate = (d) => d.getDay() !== 0 && d.getDay() !== 6;\n\n return (\n <CalendarSyncProvider>\n <Calendar \n value={date}\n onChange={setDate}\n highlightedDates={highlighted}\n filterDate={filterDate}\n variant="solid"\n theme="modern"\n color="default"\n syncGroup="booking"\n allowFutureDates={false}\n yearRange={{ start: 1950 }}\n />\n </CalendarSyncProvider>\n );\n}',
   },
   usage: [
-"Install: Run'npx futureuikit add calendar'to get the component and motion configurations.",
-"Import:'import { Calendar } from \"@/components/ui/calendar\";'",
-"State Management: Pass'value'(Date) and'onChange'(function) to track selection.",
-"Superpower: Use'highlightedDates'(Date[]) and'onHighlightToggle'to allow interactive date tagging/favoriting.",
-"Variants: Choose'modern'for premium glassmorphism,'clean'for structured solids, or'minimal'for zero-background integration.",
-"Restrictions: Use'filterDate'(fn: Date => boolean) to programmatically disable dates (like weekends or past dates).",
-"Shadow: Use the'shadow'prop —'none','xxs','xs','sm','md','lg','xl', or'xxl'. Defaults to theme shadows.",
-"Modes: Set'mode'to'picker'(default),'display'(read-only with highlighted dates), or'filter'(multi-select toggle).",
-"Cross-page sync: Wrap your app in'<CalendarSyncProvider>'and give calendars the same'syncGroup'to share dates across pages.",
-"API highlights: Pass dates via'apiHighlightedDates'(Date[]) to show external/API data as highlighted on the calendar.",
-"Future dates: By default future dates are disabled. Set'allowFutureDates={true}'to enable selection of future dates.",
-"Year range: Use'yearRange={{ start: 1950, end: 2030 }}'to customize the year selection range. Defaults to 1950 – current year.",
+"Install: Run 'npx futureuikit add calendar' to get the component and motion configurations.",
+"Import: 'import { Calendar } from \"@/components/ui/calendar\";'",
+"State Management: Pass 'value' (Date) and 'onChange' (function) to track selection.",
+"Superpower: Use 'highlightedDates' (Date[]) and 'onHighlightToggle' to allow interactive date tagging/favoriting.",
+"Variants & Themes: Pass 'variant' ('solid', 'outline', 'ghost', 'link'), 'theme' ('default', 'modern', 'clean', 'futuristic', 'brutal', 'halftone'), and any of the 10 named 'color' keys.",
+"Restrictions: Use 'filterDate' (fn: Date => boolean) to programmatically disable dates (like weekends or past dates).",
+"Modes: Set 'mode' to 'picker' (default), 'display' (read-only with highlighted dates), or 'filter' (multi-select toggle).",
+"Cross-page sync: Wrap your app in '<CalendarSyncProvider>' and give calendars the same 'syncGroup' to share dates across pages.",
+"API highlights: Pass dates via 'apiHighlightedDates' (Date[]) to show external/API data as highlighted on the calendar.",
+"Future dates: By default future dates are disabled. Set 'allowFutureDates={true}' to enable selection of future dates.",
+"Year range: Use 'yearRange={{ start: 1950, end: 2030 }}' to customize the year selection range. Defaults to 1950 – current year.",
   ],
  },
  {
@@ -1022,7 +1023,7 @@ export default function AdvancedSearch() {
  next:'import { Calculator } from"@/components/ui/calculator";\n\nexport default function Example() {\n return (\n <div className="flex items-center justify-center p-8 bg-black">\n <Calculator theme="futuristic" variant="solid" color="emerald"/>\n </div>\n );\n}',
  },
  usage: [
-"Install: Run'npx futureuikit add calculator'to download the component and its dependencies.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Import:'import { Calculator } from \"@/components/ui/calculator\";'",
 "Themes: Use the'theme'prop for distinct aesthetics ('modern', 'futuristic', 'brutal', etc.).",
 "Variants: Use the'variant'prop for layout structures ('solid', 'outline', 'ghost').",
@@ -1051,7 +1052,7 @@ export default function AdvancedSearch() {
  next:'import { CinematicError } from"@/components/ui/cinematic-error";\n\nexport default function NotFoundPage() {\n return (\n <CinematicError \n errorCode="404"\n title="Lost in the void"\n description="The reality you are looking for has collapsed."\n onBack={() => console.log("Go back")}\n />\n );\n}',
  },
  usage: [
-"Install: Run'npx futureuikit add cinematic-error'to download the component and dependencies.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Import:'import { CinematicError } from \"@/components/ui/cinematic-error\";'",
 "Deployment: Use this component inside your Next.js'not-found.tsx'or'error.tsx'files for a gorgeous fallback.",
 "Props: Customize the message via'errorCode','title', and'description'props.",
@@ -1150,7 +1151,7 @@ export default function AdvancedSearch() {
  next:'import { DynamicForm, FieldConfig } from"@/components/ui/dynamic-form";\nimport { Mail, Lock, User } from"lucide-react";\n\nconst fields: FieldConfig[] = [\n {\n name:"name",\n type:"text",\n label:"Full Name",\n placeholder:"Enter your full name",\n required: true,\n icon: User,\n colSpan: 1\n },\n {\n name:"email",\n type:"email",\n label:"Email Address",\n placeholder:"you@example.com",\n required: true,\n icon: Mail,\n colSpan: 1\n },\n {\n name:"password",\n type:"password",\n label:"Password",\n placeholder:"••••••••",\n required: true,\n icon: Lock,\n colSpan: 1\n },\n {\n name:"role",\n type:"select",\n label:"Role",\n required: true,\n options: [\n { label:"Developer", value:"dev"},\n { label:"Designer", value:"design"}\n ],\n colSpan: 1\n },\n {\n name:"notifications",\n type:"switch",\n label:"Enable push notifications",\n defaultValue: true,\n colSpan:"full"\n }\n];\n\nexport default function Example() {\n return (\n <div className="max-w-md w-full mx-auto p-6 bg-card border rounded-2xl shadow-sm">\n <h2 className="text-xl font-bold mb-4">Create Account</h2>\n <DynamicForm\n variant="modern"\n fields={fields}\n submitButtonText="Sign Up"\n onSubmit={(data) => console.log("Submitted:", data)}\n />\n </div>\n );\n}'
  },
  usage: [
-"Install: Run'npx futureuikit add dynamic-form'to add the form system component and its package dependencies.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Import:'import { DynamicForm, FieldConfig } from \"@/components/ui/dynamic-form\";'",
 "Fields Config: Define an array of'FieldConfig'objects specifying'name','type','label','required', and validation constraints.",
 "Variants: Toggle between'minimal','modern','glass','outline','elevated','dark', and'compact'to match your page aesthetics.",
@@ -1302,7 +1303,7 @@ export default function AdvancedSearch() {
  next:'import { \n CommandPalette, \n CommandInput, \n CommandList, \n CommandEmpty, \n CommandGroup, \n CommandItem, \n CommandSeparator, \n CommandShortcut \n} from"@/components/ui/command-palette";\nimport { Calculator, Calendar, CreditCard, Settings, Smile, User } from"lucide-react";\nimport React from"react";\n\nexport default function Example() {\n const [open, setOpen] = React.useState(false);\n\n React.useEffect(() => {\n const down = (e: KeyboardEvent) => {\n if (e.key ==="k"&& (e.metaKey || e.ctrlKey)) {\n e.preventDefault();\n setOpen((open) => !open);\n }\n };\n document.addEventListener("keydown", down);\n return () => document.removeEventListener("keydown", down);\n }, []);\n\n return (\n <CommandPalette open={open} onOpenChange={setOpen} variant="spotlight">\n <CommandInput placeholder="Type a command or search..."/>\n <CommandList>\n <CommandEmpty>No results found.</CommandEmpty>\n <CommandGroup heading="Suggestions">\n <CommandItem>\n <Calendar className="mr-2 h-4 w-4"/>\n <span>Calendar</span>\n </CommandItem>\n <CommandItem>\n <Smile className="mr-2 h-4 w-4"/>\n <span>Search Emoji</span>\n </CommandItem>\n <CommandItem>\n <Calculator className="mr-2 h-4 w-4"/>\n <span>Calculator</span>\n </CommandItem>\n </CommandGroup>\n <CommandSeparator />\n <CommandGroup heading="Settings">\n <CommandItem>\n <User className="mr-2 h-4 w-4"/>\n <span>Profile</span>\n <CommandShortcut>⌘P</CommandShortcut>\n </CommandItem>\n <CommandItem>\n <CreditCard className="mr-2 h-4 w-4"/>\n <span>Billing</span>\n <CommandShortcut>⌘B</CommandShortcut>\n </CommandItem>\n <CommandItem>\n <Settings className="mr-2 h-4 w-4"/>\n <span>Settings</span>\n <CommandShortcut>⌘S</CommandShortcut>\n </CommandItem>\n </CommandGroup>\n </CommandList>\n </CommandPalette>\n );\n}'
  },
   usage: [
-"Install: Run'npx futureuikit add command-palette'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Overview: Built on top of cmdk — the industry standard headless command menu library.",
 "Props: variant (default/compact/floating/glass/spotlight), color (10 themes), shape, spacing.",
 "Customize: Pass color, shape, and spacing to CommandPalette or standalone Command component.",
@@ -1347,14 +1348,14 @@ export default function AdvancedSearch() {
 "Smooth, physics-based state transitions powered by Framer Motion.",
  ],
  codes: {
- next:'import { FileUpload, UploadDropzone, UploadPreview, UploadProgress } from"@/components/ui/file-upload";\n\nexport default function Example() {\n return (\n <FileUpload\n variant="default"\n maxFiles={3}\n maxSize={5 * 1024 * 1024} // 5MB\n accept={{\n"image/*": [".png",".jpg",".jpeg"],\n }}\n onUpload={(files) => console.log("Uploading:", files)}\n >\n <UploadDropzone title="Drag images here"/>\n <UploadPreview />\n <UploadProgress />\n </FileUpload>\n );\n}'
+ next:'import { FileUpload, UploadDropzone, UploadPreview, UploadProgress } from "@/components/ui/file-upload";\n\nexport default function Example() {\n  return (\n    <FileUpload\n      variant="solid"\n      theme="modern"\n      color="default"\n      maxFiles={3}\n      maxSize={5 * 1024 * 1024} // 5MB\n      accept={{\n        "image/*": [".png", ".jpg", ".jpeg"],\n      }}\n      onUpload={(files) => console.log("Uploading:", files)}\n    >\n      <UploadDropzone title="Drag images here" />\n      <UploadPreview />\n      <UploadProgress />\n    </FileUpload>\n  );\n}'
  },
  usage: [
 "Overview: A powerful compound File Upload component allowing users to drag and drop or browse for files.",
 "Installation: Run'npx futureuikit add file-upload'to add it to your project.",
 "Validation: Pass'maxSize'(in bytes),'maxFiles', and an'accept'map to restrict uploads.",
 "Handling Uploads: Provide an'onUpload'callback which fires automatically with a list of valid files ready for submission.",
-"Variants: The <FileUpload> root accepts'variant'with values:'default','compact','card','glass','minimal'.",
+"Variants & Themes: Pass 'variant' ('solid', 'outline', 'ghost', 'link'), 'theme' ('default', 'modern', 'clean', 'futuristic', 'brutal', 'halftone'), and any of the 10 named 'color' keys.",
 "Progress: In a real app, update the internal progress state via the'onFilesChange'hook to visualize upload metrics.",
  ]
  },
@@ -1376,7 +1377,7 @@ export default function AdvancedSearch() {
  next:'import { AutomotiveCarousel } from"@/components/ui/automotive-carousel";\n\nexport default function Example() {\n const slides = [\n { id: 52, title:"EXTERIOR", description:"Sleek aerodynamic design.", annotations: [] },\n { id: 53, title:"INTERIOR", description:"Premium luxury dashboard.", annotations: [{ id:"gear", position: [0.1, 0.5, 0.2], label:"Gear Shift"}] },\n ];\n\n return (\n <div className="w-full h-screen">\n <AutomotiveCarousel slides={slides} />\n </div>\n );\n}',
  },
  usage: [
-"Install: Run \'npx futureuikit add automotive-carousel\'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Ensure your .glb models are in the /public/models/ folder.",
 "Import: \'import { AutomotiveCarousel } from \"@/components/ui/automotive-carousel\";\'",
 "Pass an array of slides with optional 3D annotation coordinates.",
@@ -1401,7 +1402,7 @@ export default function AdvancedSearch() {
  },
  usage: [
 "Overview: The FormBuilder allows generating complex, validated forms strictly from a JSON-like schema array.",
-"Installation: Run'npx futureuikit add form-builder'to add it to your project.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Schema Configuration: Pass an array of'SchemaField'objects to the'schema'prop.",
 "Validation: Zod schemas are automatically generated. Custom logic can be supplied via the'validation.custom'callback.",
 "Conditional Fields: Provide a'showIf: (values) => boolean'callback on any schema field to handle dynamic visibility.",
@@ -1416,7 +1417,7 @@ export default function AdvancedSearch() {
  type:"Board",
  slug:"kanban",
  category:"layout",
- description:"A highly performant, zero-dependency Native HTML5 drag-and-drop Kanban Board inspired by modern project management tools like Linear.",
+ description:"A highly performant, zero-dependency Native HTML5 drag-and-drop Kanban Board built for modern project management workflows.",
  details: [
 "Zero heavy dependencies, utilizes pure native HTML5 drag and drop events.",
 "Smooth drop-zone animations using framer-motion principles.",
@@ -1429,7 +1430,7 @@ export default function AdvancedSearch() {
  },
  usage: [
 "Overview: A powerful layout component for managing workflow states via drag and drop.",
-"Installation: Run'npx futureuikit add kanban'to add it to your project.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Drag and Drop: Listen to the'onDragEnd'event on the <KanbanBoard> to update your state.",
 "Cards: The <KanbanCard> supports rich meta like assignees, due dates, labels, and priority indicators.",
 "Columns: The <KanbanColumn> serves as both a droppable area for cards and a draggable entity itself.",
@@ -1441,7 +1442,7 @@ export default function AdvancedSearch() {
  type:'Board',
  slug:'workflow-builder',
  category:'data-display',
- description:'A fully reusable, highly customizable, production-ready Workflow Builder component inspired by n8n, Zapier, and Langflow. Features infinite canvas, zoom/pan, custom nodes, bezier edge rendering, and full drag-and-drop support out of the box with zero heavy third-party canvas dependencies.',
+ description:'A reusable, customizable, production-ready Workflow Builder component. Features infinite canvas, zoom/pan, custom nodes, bezier edge rendering, and full drag-and-drop support out of the box with zero heavy third-party canvas dependencies.',
  details: [
 'Bespoke Infinite Canvas with native Zoom and Pan controls via CSS transforms.',
 'SVG-based edge rendering using smooth bezier curves.',
@@ -1456,7 +1457,7 @@ export default function AdvancedSearch() {
  next:'import { WorkflowBuilder } from"@/components/ui/workflow-builder";\n\nexport default function Example() {\n return (\n <div className="w-full h-150">\n <WorkflowBuilder \n variant="enterprise"\n initialNodes={[\n { id:"1", type:"trigger", position: { x: 100, y: 200 }, data: { label:"Webhook"} },\n { id:"2", type:"agent", position: { x: 500, y: 200 }, data: { label:"AI Processor"} }\n ]}\n initialEdges={[\n { id:"e1-2", source:"1", target:"2", animated: true }\n ]}\n />\n </div>\n );\n}'
  },
  usage: [
-'Installation: Run npx futureuikit add workflow-builder',
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 'Context: Wrap your custom nodes inside the builder. It automatically provides the Context for Zooming and Panning.',
 'Custom Nodes: Pass an object mapping string types to React components via the nodeTypes prop.',
 'Variants: Toggle between enterprise, minimal, glass, etc., via the variant prop.'
@@ -1468,7 +1469,7 @@ export default function AdvancedSearch() {
  type:'Form',
  slug:'rich-text-editor',
  category:'data-input',
- description:'A fully reusable, highly customizable, production-ready Rich Text Editor component inspired by Notion and Linear. Features slash commands, markdown support, bubble menus, and rich formatting powered by Tiptap.',
+ description:'A reusable, customizable, production-ready Rich Text Editor component. Features slash commands, markdown support, bubble menus, and rich formatting powered by Tiptap.',
  details: [
 'Slash Commands (type"/"to open formatting menu).',
 'Bubble Menu for quick formatting of selected text.',
@@ -1481,7 +1482,7 @@ export default function AdvancedSearch() {
  next:'import { RichTextEditor } from"@/components/ui/rich-text-editor";\n\nexport default function Example() {\n return (\n <div className="w-full max-w-3xl mx-auto h-125">\n <RichTextEditor \n variant="default"\n content="<h1>Welcome</h1><p>Type / for commands</p>"\n />\n </div>\n );\n}'
  },
  usage: [
-'Installation: Run npx futureuikit add rich-text-editor',
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 'Usage: Use the <RichTextEditor /> component as a drop-in replacement for standard textareas.',
 'Customization: Pass custom Tiptap extensions via the extensions prop.'
  ]
@@ -1492,7 +1493,7 @@ export default function AdvancedSearch() {
  type:'Application',
  slug:'ai-chat',
  category:'application-ui',
- description:'A fully reusable, highly customizable AI Chat Interface inspired by ChatGPT, Claude, and Perplexity. Features streaming responses, markdown rendering, syntax highlighting, and multiple premium layouts.',
+ description:'A reusable, customizable AI Chat Interface component. Features streaming responses, markdown rendering, syntax highlighting, and multiple layouts.',
  details: [
 'Multi-modal support with file and image uploads.',
 'Supports streaming messages with typing indicators.',
@@ -1506,35 +1507,11 @@ export default function AdvancedSearch() {
  next:'import { AIChat, ChatMessages, ChatInput, ChatPromptSuggestions } from"@/components/ui/ai-chat";\n\nexport default function Example() {\n return (\n <AIChat messages={[]} input=""setInput={() => {}} onSubmit={() => {}}>\n <ChatMessages />\n <ChatPromptSuggestions suggestions={["Write a poem","Explain quantum computing"]} />\n <ChatInput />\n </AIChat>\n );\n}'
  },
  usage: [
-'Installation: Run npx futureuikit add ai-chat',
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 'Usage: Use the <AIChat /> context provider to wrap chat subcomponents like <ChatMessages /> and <ChatInput />.',
 'Customization: Switch layouts using the layout prop and input styles via inputVariant.'
  ]
- },
- {
- id: 54,
- title:"Header",
- type:"Navigation",
- slug:"header",
- category:"layout",
- isNew: true,
- description:"A premium, responsive navigation header built with Framer Motion, featuring a desktop navigation bar and a left-side sliding drawer for mobile devices.",
- details: [
-"Responsive design with a hidden mobile drawer.",
-"Backdrop blur and premium styling.",
-"Framer Motion animations for smooth transitions.",
-"Built-in theme toggle and search input."
- ],
- codes: {
- next:'import { Header } from"@/components/ui/header";\n\nexport default function Layout({ children }) {\n return (\n <>\n <Header />\n <main>{children}</main>\n </>\n );\n}',
- },
- usage: [
-"Install: Run'npx futureuikit add header'.",
-"Dependencies: Requires framer-motion, lucide-react, and existing button/search-input components.",
-"Usage: Place at the top of your layout for persistent navigation.",
- ],
- },
- {
+ }, {
  id: 55,
  title:"Search",
  type:"Forms",
@@ -1576,50 +1553,10 @@ export default function AdvancedSearch() {
  next:'import { OTPVerification } from"@/components/ui/otp-verification";\n\nexport default function Example() {\n return (\n <OTPVerification \n length={6} \n onVerify={(code) => console.log(code)} \n />\n );\n}',
  },
  usage: [
-"Install: Run'npx futureuikit add otp-verification'.",
+"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
 "Dependencies: Requires framer-motion and lucide-react.",
 "Usage: Drop into your verification or authentication flows.",
  ],
- },
- {
- id: 57,
- title:"Page Sidebar",
- type:"Navigation",
- slug:"component-page-sidebar",
- category:"ui",
- isNew: true,
- description:"A dedicated sidebar for component documentation.",
- details: ["Responsive sidebar nav"],
- codes: { next:""},
- usage: ["npx futureuikit add component-page-sidebar"]
- },
- {
- id: 58,
- title:"Breadcrumb",
- type:"Navigation",
- slug:"global-breadcrumb",
- category:"ui",
- isNew: true,
- description:"A global breadcrumb navigation component.",
-  details: [
-"Pathname based breadcrumbs.",
-"Supports 'ghost', 'solid', 'outline', and 'link' layout variants.",
-"Offers 'sm', 'md', and 'lg' text sizes.",
-"Adjustable gap spacing with 'default', '2x', '4x', '6x', and '8x'.",
-"Shape styling including 'square', 'rounded', 'sharp', and 'default'.",
-"Full 10-color palette support via the color prop.",
- ],
- codes: {
- next:'import { GlobalBreadcrumb } from"@/components/ui/global-breadcrumb";\n\nexport default function Example() {\n return <GlobalBreadcrumb variant="solid" color="emerald" size="md" shape="rounded" spacing="4x"/>;\n}',
- },
- usage: [
-"Install: Run'npx futureuikit add global-breadcrumb'.",
-"Variants: Pass'variant=\"ghost\"' (default),'solid','outline', or'link'.",
-"Size: Use the'size'prop ('sm','md','lg') to scale the text.",
-"Spacing: Use the'spacing'prop to adjust the gap between items.",
-"Shape: Use the'shape'prop ('square','rounded','sharp') to style the container or links.",
-"Color: Choose from 10 theme colors (default, blue, emerald, rose, amber, violet, indigo, sky, slate, orange).",
- ]
  },
  {
  id: 59,
@@ -1677,13 +1614,13 @@ export default function Example() {
 "Full accessibility and keyboard support."
  ],
  codes: {
- next: `import { SkeuomorphicButton } from "@/components/ui/skeuomorphic-button";
+ next: `import { SkeuomorphicButton } from "@/components/ui/SkeuomorphicButton";
 import { Play } from "lucide-react";
 
 export default function Example() {
  return (
  <SkeuomorphicButton 
- variant="primary" 
+ variant="solid" 
  color="blue" 
  size="lg" 
  icon={<Play className="w-4 h-4" />}
@@ -1695,7 +1632,7 @@ export default function Example() {
  },
  usage: [
 "Install: Run 'npx futureuikit add skeuomorphic-button'.",
-"Import: 'import { SkeuomorphicButton } from \"@/components/ui/skeuomorphic-button\";'",
+"Import: 'import { SkeuomorphicButton } from \"@/components/ui/SkeuomorphicButton\";'",
 "Props: Supports variant, color, size, shape, loading, icon, elevation, glow, and pressedEffect.",
 "Interaction: Full motion support via Framer Motion for tactile feedback."
  ]
@@ -1724,8 +1661,8 @@ export default function Example() {
  return (
  <ClayMorphButton 
  variant="soft" 
- color="purple" 
- size="lg" 
+ color="violet" 
+ shape="rounded" 
  icon={<Sparkles className="w-4 h-4" />}
  >
  Modern Clay
@@ -1747,7 +1684,7 @@ export default function Example() {
  slug:"minimal-button",
  category:"ui",
  isNew: true,
- description:"An ultra-clean, premium, modern button inspired by Vercel and Linear. Focuses on typography, precise spacing, and subtle interactions.",
+ description:"An ultra-clean, modern button focused on typography, precise spacing, and subtle interactions.",
  details: [
 "Ultra-clean minimalist aesthetic without heavy shadows.",
 "Extensive shape support including squircles, cut-corners, and stadiums.",
@@ -1764,9 +1701,9 @@ export default function Example() {
  return (
  <MinimalButton 
  variant="solid" 
- color="zinc" 
- size="md" 
- shape="squircle"
+ color="slate" 
+ shape="rounded" 
+ spacing="default"
  icon={<ArrowRight />}
  iconPosition="right"
  >
@@ -1947,12 +1884,12 @@ export default function Example() {
       "Leverages the Rough Notation library for a natural, sketched feel."
     ],
     codes: {
-      next: 'import { Highlighter } from "@/components/ui/highlighter";\n\nexport default function Example() {\n  return (\n    <p>\n      This is a <Highlighter type="highlight" color="#f9a825">highlighted</Highlighter> word.\n    </p>\n  );\n}'
+      next: 'import { Highlighter } from "@/components/ui/highlighter";\n\nexport default function Example() {\n  return (\n    <p>\n      This is a <Highlighter action="highlight" color="amber">highlighted</Highlighter> word.\n    </p>\n  );\n}'
     },
     usage: [
       "Install: Run 'npx futureuikit add highlighter'.",
       "Import: 'import { Highlighter } from \"@/components/ui/highlighter\";'",
-      "Usage: Wrap any inline text and set the type and color props for the desired annotation."
+      "Usage: Wrap any inline text and set 'action' ('highlight', 'underline', 'box', 'circle', 'strike-through', 'crossed-off', 'bracket') and a named 'color' key ('default', 'blue', 'emerald', 'rose', 'amber', 'violet', 'indigo', 'sky', 'slate', 'orange') or 'customColor'."
     ]
   },
   {
@@ -1992,7 +1929,7 @@ export default function Example() {
       next: 'import IconCloud from "@/components/ui/icon-cloud";\n\nexport default function Example() {\n  return <IconCloud images={["/icon1.svg", "/icon2.svg", "/icon3.svg"]} />;\n}'
     },
     usage: [
-      "Install: Run 'npx futureuikit add icon-cloud'.",
+      "Plan: Included in Future UI Monthly & Yearly Premium Plans.",
       "Import: 'import IconCloud from \"@/components/ui/icon-cloud\";'",
       "Usage: Pass an array of image URLs to the images prop to render a 3D icon globe."
     ]
@@ -2308,7 +2245,7 @@ export default function Example() {
       next: "import dynamic from 'next/dynamic';\nimport { useRef } from 'react';\nconst PuzzleVideo = dynamic(() => import('@/components/ui/puzzle-video').then(mod => mod.PuzzleVideo), { ssr: false });\n\nexport default function Example() {\n  const containerRef = useRef<HTMLDivElement>(null);\n  return (\n    <div ref={containerRef} className=\"h-screen overflow-y-auto overflow-x-hidden\">\n      <div style={{ marginTop: '100vh', paddingBottom: '100vh' }}>\n        <PuzzleVideo scrollContainer={containerRef} src=\"/videos/video.mp4\" rows={4} cols={3} />\n      </div>\n    </div>\n  );\n}"
     },
     usage: [
-      "Install: Run 'npx futureuikit add puzzle-video'.",
+      "Plan: Included in Future UI Monthly & Yearly Premium Plans.",
       "Import dynamically to bypass SSR issues: const PuzzleVideo = dynamic(() => import('@/components/ui/puzzle-video').then(mod => mod.PuzzleVideo), { ssr: false });",
       "Pass the 'src' prop with a valid video URL.",
       "Customize grid density using 'rows' and 'cols'."
@@ -2332,7 +2269,7 @@ export default function Example() {
       next: "import ProjectDeck from '@/components/ui/project-deck';\n\nexport default function Example() {\n  return <ProjectDeck projects={[]} />;\n}"
     },
     usage: [
-      "Install: Run 'npx futureuikit add project-deck'.",
+      "Plan: Included in Future UI Monthly & Yearly Premium Plans.",
       "Import: 'import ProjectDeck from \"@/components/ui/project-deck\";'",
       "Usage: Provide an array of Project objects to render the interactive deck."
     ]

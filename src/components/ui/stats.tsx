@@ -102,7 +102,7 @@ const Stats = React.forwardRef<HTMLDivElement, StatsProps>(
           transition={{ duration: 0.5, delay: i * 0.08, ease: "easeOut" }}
           className={cn(
             "flex flex-col items-center text-center gap-1.5",
-            variant === "card" && "rounded-2xl border border-border/60 bg-background p-8 hover:shadow-lg hover:shadow-black/5 transition-shadow duration-300",
+            variant === "card" && "rounded-2xl border border-border/60 bg-background p-8 transition-shadow duration-300",
             variant === "divided" && "py-6 sm:py-0 sm:px-8"
           )}
         >

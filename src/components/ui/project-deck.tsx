@@ -187,7 +187,7 @@ const ProjectDeck: React.FC<ProjectDeckProps> = ({
               Previous
             </span>
             <button onClick={prevCard}
-              className={cn("w-16 h-16 flex items-center justify-center hover:scale-110 transition-transform shadow-2xl z-20", getShapeClass(shape, "nav"), color === "default" ? "bg-white text-black" : cn(activeTheme.buttonBg, activeTheme.buttonText, activeTheme.buttonHover))}
+              className={cn("w-16 h-16 flex items-center justify-center hover:scale-110 transition-transform z-20", getShapeClass(shape, "nav"), color === "default" ? "bg-white text-black" : cn(activeTheme.buttonBg, activeTheme.buttonText, activeTheme.buttonHover))}
             >
               <ArrowLeft />
             </button>
@@ -277,7 +277,7 @@ const ProjectDeck: React.FC<ProjectDeckProps> = ({
                     }}
                   >
                     {/* Card Back (shown when face-down) */}
-                    <div className={cn("absolute inset-0 w-full h-full [backface-visibility:hidden] flex flex-col justify-center items-center shadow-2xl border overflow-hidden", activeTheme.bgBack, activeTheme.borderBack, getShapeClass(shape, "card"))}>
+                    <div className={cn("absolute inset-0 w-full h-full [backface-visibility:hidden] flex flex-col justify-center items-center border overflow-hidden", activeTheme.bgBack, activeTheme.borderBack, getShapeClass(shape, "card"))}>
                       <div className="absolute inset-0 opacity-10 bg-[linear-gradient(rgba(255,255,255,0.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:20px_20px]" />
                       <div className="relative z-10 text-center px-6">
                         <span className="text-muted-foreground font-mono text-[10px] uppercase tracking-[0.4em] mb-4 block">
@@ -293,7 +293,7 @@ const ProjectDeck: React.FC<ProjectDeckProps> = ({
                     </div>
 
                     {/* Card Front (revealed on flip) */}
-                    <div className={cn("absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] shadow-2xl border overflow-hidden flex flex-col", activeTheme.bgFront, activeTheme.borderBack, getShapeClass(shape, "card"))}>
+                    <div className={cn("absolute inset-0 w-full h-full [backface-visibility:hidden] [transform:rotateY(180deg)] border overflow-hidden flex flex-col", activeTheme.bgFront, activeTheme.borderBack, getShapeClass(shape, "card"))}>
                       {/* Media */}
                       <div className="relative h-1/2 w-full overflow-hidden bg-zinc-900/50">
                         {project.type === 'video' && isTop && flipped ? (
@@ -345,7 +345,7 @@ const ProjectDeck: React.FC<ProjectDeckProps> = ({
               Next Project
             </span>
             <button onClick={nextCard}
-              className={cn("w-16 h-16 flex items-center justify-center hover:scale-110 transition-transform shadow-2xl z-20", getShapeClass(shape, "nav"), color === "default" ? "bg-white text-black" : cn(activeTheme.buttonBg, activeTheme.buttonText, activeTheme.buttonHover))}
+              className={cn("w-16 h-16 flex items-center justify-center hover:scale-110 transition-transform z-20", getShapeClass(shape, "nav"), color === "default" ? "bg-white text-black" : cn(activeTheme.buttonBg, activeTheme.buttonText, activeTheme.buttonHover))}
             >
               <ArrowRight />
             </button>
@@ -354,10 +354,10 @@ const ProjectDeck: React.FC<ProjectDeckProps> = ({
           {/* Mobile nav */}
           <div className="absolute bottom-[20px] w-full flex justify-center gap-4 md:hidden z-20">
             <button onClick={prevCard}
-              className={cn("w-12 h-12 flex items-center justify-center shadow-2xl", getShapeClass(shape, "nav"), color === "default" ? "bg-black text-white" : cn(activeTheme.buttonBg, activeTheme.buttonText))}
+              className={cn("w-12 h-12 flex items-center justify-center", getShapeClass(shape, "nav"), color === "default" ? "bg-black text-white" : cn(activeTheme.buttonBg, activeTheme.buttonText))}
             ><ArrowLeft size={16} /></button>
             <button onClick={nextCard}
-              className={cn("px-6 py-3 text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-2 shadow-2xl", getShapeClass(shape, "nav"), color === "default" ? "bg-black text-white" : cn(activeTheme.buttonBg, activeTheme.buttonText))}
+              className={cn("px-6 py-3 text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-2", getShapeClass(shape, "nav"), color === "default" ? "bg-black text-white" : cn(activeTheme.buttonBg, activeTheme.buttonText))}
             >Next <ArrowRight size={14} /></button>
           </div>
         </div>

@@ -82,16 +82,16 @@ export const useKanban = () => {
 };
 
 const colorThemeMap: Record<KanbanColor, { bgIndicator: string; hoverBorder: string; textIndicator: string; focusRing: string; bgSoft: string; borderIndicator: string }> = {
-  default: { bgIndicator: "bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]", hoverBorder: "hover:border-primary/50", textIndicator: "text-primary", focusRing: "focus:ring-primary/50", bgSoft: "bg-primary/5", borderIndicator: "border-primary/40 hover:border-l-primary" },
-  blue: { bgIndicator: "bg-blue-600 dark:bg-blue-500 shadow-[0_0_8px_rgba(37,99,235,0.5)] dark:shadow-[0_0_8px_rgba(59,130,246,0.5)]", hoverBorder: "hover:border-blue-600/50 dark:hover:border-blue-500/50", textIndicator: "text-blue-600 dark:text-blue-500", focusRing: "focus:ring-blue-600/50 dark:focus:ring-blue-500/50", bgSoft: "bg-blue-600/5 dark:bg-blue-500/5", borderIndicator: "border-blue-600/40 dark:border-blue-500/40 hover:border-l-blue-600 dark:hover:border-l-blue-500" },
-  emerald: { bgIndicator: "bg-emerald-600 dark:bg-emerald-500 shadow-[0_0_8px_rgba(22,163,74,0.5)] dark:shadow-[0_0_8px_rgba(34,197,94,0.5)]", hoverBorder: "hover:border-emerald-600/50 dark:hover:border-emerald-500/50", textIndicator: "text-emerald-600 dark:text-emerald-500", focusRing: "focus:ring-emerald-600/50 dark:focus:ring-emerald-500/50", bgSoft: "bg-emerald-600/5 dark:bg-emerald-500/5", borderIndicator: "border-emerald-600/40 dark:border-emerald-500/40 hover:border-l-emerald-600 dark:hover:border-l-emerald-500" },
-  rose: { bgIndicator: "bg-rose-600 dark:bg-rose-500 shadow-[0_0_8px_rgba(225,29,72,0.5)] dark:shadow-[0_0_8px_rgba(244,63,94,0.5)]", hoverBorder: "hover:border-rose-600/50 dark:hover:border-rose-500/50", textIndicator: "text-rose-600 dark:text-rose-500", focusRing: "focus:ring-rose-600/50 dark:focus:ring-rose-500/50", bgSoft: "bg-rose-600/5 dark:bg-rose-500/5", borderIndicator: "border-rose-600/40 dark:border-rose-500/40 hover:border-l-rose-600 dark:hover:border-l-rose-500" },
-  amber: { bgIndicator: "bg-amber-600 dark:bg-amber-500 shadow-[0_0_8px_rgba(217,119,6,0.5)] dark:shadow-[0_0_8px_rgba(245,158,11,0.5)]", hoverBorder: "hover:border-amber-600/50 dark:hover:border-amber-500/50", textIndicator: "text-amber-600 dark:text-amber-500", focusRing: "focus:ring-amber-600/50 dark:focus:ring-amber-500/50", bgSoft: "bg-amber-600/5 dark:bg-amber-500/5", borderIndicator: "border-amber-600/40 dark:border-amber-500/40 hover:border-l-amber-600 dark:hover:border-l-amber-500" },
-  violet: { bgIndicator: "bg-violet-600 dark:bg-violet-500 shadow-[0_0_8px_rgba(124,58,237,0.5)] dark:shadow-[0_0_8px_rgba(139,92,246,0.5)]", hoverBorder: "hover:border-violet-600/50 dark:hover:border-violet-500/50", textIndicator: "text-violet-600 dark:text-violet-500", focusRing: "focus:ring-violet-600/50 dark:focus:ring-violet-500/50", bgSoft: "bg-violet-600/5 dark:bg-violet-500/5", borderIndicator: "border-violet-600/40 dark:border-violet-500/40 hover:border-l-violet-600 dark:hover:border-l-violet-500" },
-  indigo: { bgIndicator: "bg-indigo-600 dark:bg-indigo-500 shadow-[0_0_8px_rgba(79,70,229,0.5)] dark:shadow-[0_0_8px_rgba(99,102,241,0.5)]", hoverBorder: "hover:border-indigo-600/50 dark:hover:border-indigo-500/50", textIndicator: "text-indigo-600 dark:text-indigo-500", focusRing: "focus:ring-indigo-600/50 dark:focus:ring-indigo-500/50", bgSoft: "bg-indigo-600/5 dark:bg-indigo-500/5", borderIndicator: "border-indigo-600/40 dark:border-indigo-500/40 hover:border-l-indigo-600 dark:hover:border-l-indigo-500" },
-  sky: { bgIndicator: "bg-sky-600 dark:bg-sky-500 shadow-[0_0_8px_rgba(2,132,199,0.5)] dark:shadow-[0_0_8px_rgba(14,165,233,0.5)]", hoverBorder: "hover:border-sky-600/50 dark:hover:border-sky-500/50", textIndicator: "text-sky-600 dark:text-sky-500", focusRing: "focus:ring-sky-600/50 dark:focus:ring-sky-500/50", bgSoft: "bg-sky-600/5 dark:bg-sky-500/5", borderIndicator: "border-sky-600/40 dark:border-sky-500/40 hover:border-l-sky-600 dark:hover:border-l-sky-500" },
-  slate: { bgIndicator: "bg-slate-600 dark:bg-slate-500 shadow-[0_0_8px_rgba(71,85,105,0.5)] dark:shadow-[0_0_8px_rgba(100,116,139,0.5)]", hoverBorder: "hover:border-slate-600/50 dark:hover:border-slate-500/50", textIndicator: "text-slate-600 dark:text-slate-500", focusRing: "focus:ring-slate-600/50 dark:focus:ring-slate-500/50", bgSoft: "bg-slate-600/5 dark:bg-slate-500/5", borderIndicator: "border-slate-600/40 dark:border-slate-500/40 hover:border-l-slate-600 dark:hover:border-l-slate-500" },
-  orange: { bgIndicator: "bg-orange-600 dark:bg-orange-500 shadow-[0_0_8px_rgba(234,88,12,0.5)] dark:shadow-[0_0_8px_rgba(249,115,22,0.5)]", hoverBorder: "hover:border-orange-600/50 dark:hover:border-orange-500/50", textIndicator: "text-orange-600 dark:text-orange-500", focusRing: "focus:ring-orange-600/50 dark:focus:ring-orange-500/50", bgSoft: "bg-orange-600/5 dark:bg-orange-500/5", borderIndicator: "border-orange-600/40 dark:border-orange-500/40 hover:border-l-orange-600 dark:hover:border-l-orange-500" },
+  default: { bgIndicator: "bg-primary", hoverBorder: "hover:border-primary/50", textIndicator: "text-primary", focusRing: "focus:ring-primary/50", bgSoft: "bg-primary/5", borderIndicator: "border-primary/40 hover:border-l-primary" },
+  blue: { bgIndicator: "bg-blue-600 dark:bg-blue-500", hoverBorder: "hover:border-blue-600/50 dark:hover:border-blue-500/50", textIndicator: "text-blue-600 dark:text-blue-500", focusRing: "focus:ring-blue-600/50 dark:focus:ring-blue-500/50", bgSoft: "bg-blue-600/5 dark:bg-blue-500/5", borderIndicator: "border-blue-600/40 dark:border-blue-500/40 hover:border-l-blue-600 dark:hover:border-l-blue-500" },
+  emerald: { bgIndicator: "bg-emerald-600 dark:bg-emerald-500", hoverBorder: "hover:border-emerald-600/50 dark:hover:border-emerald-500/50", textIndicator: "text-emerald-600 dark:text-emerald-500", focusRing: "focus:ring-emerald-600/50 dark:focus:ring-emerald-500/50", bgSoft: "bg-emerald-600/5 dark:bg-emerald-500/5", borderIndicator: "border-emerald-600/40 dark:border-emerald-500/40 hover:border-l-emerald-600 dark:hover:border-l-emerald-500" },
+  rose: { bgIndicator: "bg-rose-600 dark:bg-rose-500", hoverBorder: "hover:border-rose-600/50 dark:hover:border-rose-500/50", textIndicator: "text-rose-600 dark:text-rose-500", focusRing: "focus:ring-rose-600/50 dark:focus:ring-rose-500/50", bgSoft: "bg-rose-600/5 dark:bg-rose-500/5", borderIndicator: "border-rose-600/40 dark:border-rose-500/40 hover:border-l-rose-600 dark:hover:border-l-rose-500" },
+  amber: { bgIndicator: "bg-amber-600 dark:bg-amber-500", hoverBorder: "hover:border-amber-600/50 dark:hover:border-amber-500/50", textIndicator: "text-amber-600 dark:text-amber-500", focusRing: "focus:ring-amber-600/50 dark:focus:ring-amber-500/50", bgSoft: "bg-amber-600/5 dark:bg-amber-500/5", borderIndicator: "border-amber-600/40 dark:border-amber-500/40 hover:border-l-amber-600 dark:hover:border-l-amber-500" },
+  violet: { bgIndicator: "bg-violet-600 dark:bg-violet-500", hoverBorder: "hover:border-violet-600/50 dark:hover:border-violet-500/50", textIndicator: "text-violet-600 dark:text-violet-500", focusRing: "focus:ring-violet-600/50 dark:focus:ring-violet-500/50", bgSoft: "bg-violet-600/5 dark:bg-violet-500/5", borderIndicator: "border-violet-600/40 dark:border-violet-500/40 hover:border-l-violet-600 dark:hover:border-l-violet-500" },
+  indigo: { bgIndicator: "bg-indigo-600 dark:bg-indigo-500", hoverBorder: "hover:border-indigo-600/50 dark:hover:border-indigo-500/50", textIndicator: "text-indigo-600 dark:text-indigo-500", focusRing: "focus:ring-indigo-600/50 dark:focus:ring-indigo-500/50", bgSoft: "bg-indigo-600/5 dark:bg-indigo-500/5", borderIndicator: "border-indigo-600/40 dark:border-indigo-500/40 hover:border-l-indigo-600 dark:hover:border-l-indigo-500" },
+  sky: { bgIndicator: "bg-sky-600 dark:bg-sky-500", hoverBorder: "hover:border-sky-600/50 dark:hover:border-sky-500/50", textIndicator: "text-sky-600 dark:text-sky-500", focusRing: "focus:ring-sky-600/50 dark:focus:ring-sky-500/50", bgSoft: "bg-sky-600/5 dark:bg-sky-500/5", borderIndicator: "border-sky-600/40 dark:border-sky-500/40 hover:border-l-sky-600 dark:hover:border-l-sky-500" },
+  slate: { bgIndicator: "bg-slate-600 dark:bg-slate-500", hoverBorder: "hover:border-slate-600/50 dark:hover:border-slate-500/50", textIndicator: "text-slate-600 dark:text-slate-500", focusRing: "focus:ring-slate-600/50 dark:focus:ring-slate-500/50", bgSoft: "bg-slate-600/5 dark:bg-slate-500/5", borderIndicator: "border-slate-600/40 dark:border-slate-500/40 hover:border-l-slate-600 dark:hover:border-l-slate-500" },
+  orange: { bgIndicator: "bg-orange-600 dark:bg-orange-500", hoverBorder: "hover:border-orange-600/50 dark:hover:border-orange-500/50", textIndicator: "text-orange-600 dark:text-orange-500", focusRing: "focus:ring-orange-600/50 dark:focus:ring-orange-500/50", bgSoft: "bg-orange-600/5 dark:bg-orange-500/5", borderIndicator: "border-orange-600/40 dark:border-orange-500/40 hover:border-l-orange-600 dark:hover:border-l-orange-500" },
 };
 
 const getShapeClass = (shape: KanbanShape, isCard?: boolean) => {
@@ -114,13 +114,13 @@ const getShapeClass = (shape: KanbanShape, isCard?: boolean) => {
 const getThemeClass = (theme: KanbanTheme) => {
   switch (theme) {
     case "modern": 
-      return "p-5 gap-4 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-background/90 to-muted/40 shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgb(255,255,255,0.03)] border border-foreground/5 hover:border-foreground/30 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ease-out";
+      return "p-5 gap-4 rounded-3xl backdrop-blur-2xl bg-gradient-to-br from-background/90 to-muted/40 border border-foreground/5 hover:border-foreground/30 hover:-translate-y-1 transition-all duration-300 ease-out";
     case "clean": 
-      return "p-2 gap-1 rounded-sm bg-transparent border-foreground/10 hover:border-foreground/40 hover:bg-foreground/5 shadow-none transition-all duration-500 hover:scale-[1.01]";
+      return "p-2 gap-1 rounded-sm bg-transparent border-foreground/10 hover:border-foreground/40 hover:bg-foreground/5 transition-all duration-500 hover:scale-[1.01]";
     case "futuristic": 
-      return "p-6 gap-5 rounded-tl-3xl rounded-br-3xl rounded-tr-md rounded-bl-md bg-background/80 backdrop-blur-3xl shadow-[0_0_15px_rgba(var(--primary),0.15)] border-l-4 border-primary/30 hover:shadow-[0_0_30px_rgba(var(--primary),0.3)] hover:bg-primary/5 hover:border-primary/60 transition-all duration-300 uppercase tracking-wider";
+      return "p-6 gap-5 rounded-tl-3xl rounded-br-3xl rounded-tr-md rounded-bl-md bg-background/80 backdrop-blur-3xl border-l-4 border-primary/30 hover:bg-primary/5 hover:border-primary/60 transition-all duration-300 uppercase tracking-wider";
     case "brutal": 
-      return "p-4 gap-3 border-4 border-foreground shadow-[6px_6px_0_0_rgba(0,0,0,1)] dark:shadow-[6px_6px_0_0_rgba(255,255,255,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0px_rgba(255,255,255,1)] transition-all rounded-none font-mono";
+      return "p-4 gap-3 border-4 border-foreground hover:translate-x-[2px] hover:translate-y-[2px] transition-all rounded-none font-mono";
     case "halftone": 
       return "p-4 gap-3 rounded-xl bg-[radial-gradient(circle_at_center,var(--primary)_1.5px,transparent_1.5px)] bg-[size:6px_6px] bg-background/90 hover:bg-background/60 transition-all duration-300";
     default: 
@@ -536,7 +536,7 @@ export const KanbanColumn = React.memo(function KanbanColumn({ id, title, count,
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: -5 }}
                 transition={{ duration: 0.1 }}
-                className={cn("absolute right-0 top-full mt-1 w-36 bg-background border border-border shadow-lg overflow-hidden flex flex-col z-50", shapeClass)}
+                className={cn("absolute right-0 top-full mt-1 w-36 bg-background border border-border overflow-hidden flex flex-col z-50", shapeClass)}
               >
                 <button 
                   onClick={() => { setIsDropdownOpen(false); openModal("add", id); }}
@@ -685,12 +685,12 @@ export const KanbanCard = React.memo(function KanbanCard(props: KanbanCardProps)
           themeClass,
           layout === "compact" && "p-2 text-sm",
           layout === "minimal" && "rounded-none",
-          variant === "solid" && cn("bg-background border shadow-sm hover:shadow-md", activeTheme.borderIndicator, activeTheme.hoverBorder),
+          variant === "solid" && cn("bg-background border", activeTheme.borderIndicator, activeTheme.hoverBorder),
           variant === "outline" && cn("bg-transparent border hover:bg-muted/10", activeTheme.borderIndicator, activeTheme.bgSoft),
           variant === "ghost" && cn("bg-transparent border-transparent hover:bg-muted/20", activeTheme.hoverBorder),
           variant === "link" && cn("bg-transparent border-transparent hover:bg-muted/10", activeTheme.textIndicator),
           (layout === "enterprise" || layout === "minimal") && activeTheme.borderIndicator,
-          isDragging && "opacity-40 scale-95 shadow-xl rotate-1 z-50",
+          isDragging && "opacity-40 scale-95 rotate-1 z-50",
           className
         )}
       >
@@ -711,7 +711,7 @@ export const KanbanCard = React.memo(function KanbanCard(props: KanbanCardProps)
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: -5 }}
                 transition={{ duration: 0.1 }}
-                className={cn("absolute right-0 top-full mt-1 w-32 bg-background border border-border shadow-lg overflow-hidden flex flex-col z-50", modalShapeClass)}
+                className={cn("absolute right-0 top-full mt-1 w-32 bg-background border border-border overflow-hidden flex flex-col z-50", modalShapeClass)}
               >
                 <button 
                   onClick={(e) => { e.stopPropagation(); setIsDropdownOpen(false); openModal("edit", columnId, props); }}
@@ -854,7 +854,7 @@ function KanbanModal({
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className={cn("relative w-full max-w-lg bg-background border border-border shadow-2xl p-6 flex flex-col gap-6", shapeClass, getThemeClass(useKanban().theme))}
+        className={cn("relative w-full max-w-lg bg-background border border-border p-6 flex flex-col gap-6", shapeClass, getThemeClass(useKanban().theme))}
       >
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold tracking-tight">

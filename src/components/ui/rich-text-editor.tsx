@@ -332,7 +332,7 @@ const CommandList = forwardRef((props: any, ref) => {
   }
 
   return (
-    <div className="bg-popover text-popover-foreground rounded-lg shadow-xl border border-border/50 p-2 w-72 flex flex-col gap-1 max-h-[300px] overflow-y-auto z-50">
+    <div className="bg-popover text-popover-foreground rounded-lg border border-border/50 p-2 w-72 flex flex-col gap-1 max-h-[300px] overflow-y-auto z-50">
       <div className="px-2 py-1 text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Commands</div>
       {props.items.map((item: any, index: number) => {
         const Icon = item.icon;
@@ -346,7 +346,7 @@ const CommandList = forwardRef((props: any, ref) => {
             key={index}
             onClick={() => selectItem(index)}
           >
-            <div className="w-8 h-8 flex items-center justify-center bg-background rounded border shadow-sm shrink-0">
+            <div className="w-8 h-8 flex items-center justify-center bg-background rounded border shrink-0">
               <Icon className="w-4 h-4 text-muted-foreground" />
             </div>
             <div className="flex flex-col flex-1 truncate">
@@ -423,7 +423,7 @@ export const RichTextEditor = React.memo(function RichTextEditor({
         HTMLAttributes: { class: "flex items-start gap-2 my-1" },
       }),
       Image.configure({
-        HTMLAttributes: { class: "rounded-lg border max-w-full h-auto my-4 shadow-sm" },
+        HTMLAttributes: { class: "rounded-lg border max-w-full h-auto my-4" },
       }),
       Table.configure({
         resizable: true,
@@ -460,7 +460,7 @@ export const RichTextEditor = React.memo(function RichTextEditor({
           "prose-a:no-underline hover:prose-a:underline",
           activeTheme.proseClass,
           "prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded-md prose-code:text-sm prose-code:before:content-none prose-code:after:content-none",
-          "prose-img:rounded-xl prose-img:shadow-md",
+          "prose-img:rounded-xl",
           "prose-hr:border-border",
           "[&_.is-editor-empty:before]:content-[attr(data-placeholder)] [&_.is-editor-empty:before]:text-muted-foreground [&_.is-editor-empty:before]:float-left [&_.is-editor-empty:before]:pointer-events-none"
         ),
@@ -476,11 +476,11 @@ export const RichTextEditor = React.memo(function RichTextEditor({
       <div className={cn(
         "w-full h-full min-h-[400px] flex flex-col focus-within:ring-2 transition-all",
         getShapeClass(shape, "container"),
-        variant === "default" && "bg-background border shadow-sm",
+        variant === "default" && "bg-background border",
         variant === "minimal" && "bg-transparent border-none",
         variant === "writing" && "bg-background w-full max-w-[900px] mx-auto border-none",
-        variant === "enterprise" && "bg-card border border-border shadow-sm",
-        variant === "glass" && "bg-background/40 backdrop-blur-xl border border-border/50 shadow-lg",
+        variant === "enterprise" && "bg-card border border-border",
+        variant === "glass" && "bg-background/40 backdrop-blur-xl border border-border/50",
         variant !== "minimal" && variant !== "writing" && activeTheme.ring,
         className
       )}>
@@ -712,7 +712,7 @@ export const EditorBubbleMenu = React.memo(function EditorBubbleMenu() {
   if (!editor) return null;
 
   return (
-    <TiptapBubbleMenu editor={editor} className={cn("flex overflow-hidden items-center bg-popover text-popover-foreground border shadow-xl z-50", getShapeClass(shape, "container"))}>
+    <TiptapBubbleMenu editor={editor} className={cn("flex overflow-hidden items-center bg-popover text-popover-foreground border z-50", getShapeClass(shape, "container"))}>
       <BubbleButton
         onClick={() => editor.chain().focus().toggleBold().run()}
         isActive={editor.isActive("bold")}

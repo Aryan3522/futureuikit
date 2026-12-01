@@ -28,9 +28,9 @@ const sliderTrackVariants = cva(
         solid: "",
         outline: "bg-transparent border-2 border-muted",
         ghost: "bg-muted/50",
-        glass: "bg-white/10 dark:bg-black/20 backdrop-blur-md shadow-inner border border-white/10",
-        elevated: "shadow-[inset_0_1px_4px_rgba(0,0,0,0.1)]",
-        soft: "shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] bg-muted/50",
+        glass: "bg-white/10 dark:bg-black/20 backdrop-blur-md border border-white/10",
+        elevated: "",
+        soft: "bg-muted/50",
       },
       shape: {
         default: "rounded-full",
@@ -63,7 +63,7 @@ const sliderRangeVariants = cva(
         outline: "bg-transparent border-y-2 border-l-2",
         ghost: "opacity-80",
         glass: "opacity-80 backdrop-blur-md mix-blend-overlay",
-        elevated: "shadow-md",
+        elevated: "",
         soft: "",
       },
       color: {
@@ -105,10 +105,10 @@ const sliderThumbVariants = cva(
       variant: {
         solid: "border-2",
         outline: "border-2",
-        ghost: "border-2 shadow-none",
-        glass: "bg-white/50 dark:bg-white/10 backdrop-blur-md border border-white/50 shadow-sm",
-        elevated: "shadow-[0_2px_8px_rgba(0,0,0,0.3)] border-0",
-        soft: "shadow-[0_2px_10px_rgba(0,0,0,0.1)] border-0 bg-background",
+        ghost: "border-2",
+        glass: "bg-white/50 dark:bg-white/10 backdrop-blur-md border border-white/50",
+        elevated: "border-0",
+        soft: "border-0 bg-background",
       },
       color: {
         default: "border-foreground focus-visible:ring-ring/50",

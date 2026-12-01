@@ -42,31 +42,31 @@ export interface ContextMenuProps extends React.ComponentPropsWithoutRef<typeof 
 
 const variantMap: Record<ContextMenuVariant, { content: string; item: string; checkboxItem: string; separator: string; }> = {
   default: {
-    content: "border border-border bg-background shadow-md",
+    content: "border border-border bg-background",
     item: "",
     checkboxItem: "",
     separator: "bg-border",
   },
   elevated: {
-    content: "border-0 bg-background shadow-xl shadow-black/10 dark:shadow-black/30 backdrop-blur-xl",
+    content: "border-0 bg-background backdrop-blur-xl",
     item: "",
     checkboxItem: "",
     separator: "bg-border/50",
   },
   bordered: {
-    content: "border-2 border-border bg-background shadow-none",
+    content: "border-2 border-border bg-background",
     item: "",
     checkboxItem: "",
     separator: "bg-border/60",
   },
   minimal: {
-    content: "border-0 shadow-none bg-background/95",
+    content: "border-0 bg-background/95",
     item: "",
     checkboxItem: "",
     separator: "bg-border/30",
   },
   premium: {
-    content: "border border-white/20 dark:border-white/10 bg-background/80 backdrop-blur-2xl shadow-2xl shadow-black/5 dark:shadow-black/20",
+    content: "border border-white/20 dark:border-white/10 bg-background/80 backdrop-blur-2xl",
     item: "",
     checkboxItem: "",
     separator: "bg-border/40",
@@ -144,7 +144,7 @@ const ContextMenuSubContent = React.forwardRef<
     <ContextMenuPrimitive.SubContent
       ref={ref}
       className={cn(
-        "z-50 min-w-[8rem] overflow-hidden p-1 text-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-context-menu-content-transform-origin]",
+        "z-50 min-w-[8rem] overflow-hidden p-1 text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 origin-[--radix-context-menu-content-transform-origin]",
         variantMap[variant].content,
         shape === "square" ? "rounded-none" : shape === "rounded" ? "rounded-2xl" : shape === "sharp" ? "rounded-[2px]" : "rounded-xl",
         className

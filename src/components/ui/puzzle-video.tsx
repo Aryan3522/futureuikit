@@ -333,7 +333,7 @@ const PuzzlePiece = ({
     >
       <canvas
         ref={setCanvasRef}
-        className="absolute drop-shadow-xl"
+        className="absolute"
         style={{
           width: `calc(100% + ${piece.paddingPercents.left + piece.paddingPercents.right}%)`,
           height: `calc(100% + ${piece.paddingPercents.top + piece.paddingPercents.bottom}%)`,
@@ -593,7 +593,7 @@ export const PuzzleVideo: React.FC<PuzzleVideoProps> = ({
         <motion.div
           animate={{ opacity: isVideoVisible ? 1 : 0, scale: isVideoVisible ? 1 : 0.95 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
-          className={cn("absolute inset-0 w-full h-full overflow-hidden shadow-[0_40px_100px_rgba(0,0,0,0.8)] border bg-black/50 backdrop-blur-3xl z-10", shapeClass, activeTheme.border)}
+          className={cn("absolute inset-0 w-full h-full overflow-hidden border bg-black/50 backdrop-blur-3xl z-10", shapeClass, activeTheme.border)}
           style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4), 0 40px 100px rgba(0,0,0,0.8)' }}
         >
           <video

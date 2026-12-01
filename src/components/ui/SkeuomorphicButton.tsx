@@ -32,13 +32,13 @@ const skeuomorphicButtonVariants = cva(
   {
     variants: {
       variant: {
-        solid: "bg-gradient-to-b shadow-[0_4px_0_0_rgba(0,0,0,0.2),0_8px_16px_-4px_rgba(0,0,0,0.3)] active:shadow-[0_2px_0_0_rgba(0,0,0,0.2),0_4px_8px_-2px_rgba(0,0,0,0.3)]",
-        outline: "bg-transparent border-2 shadow-[0_2px_0_0_rgba(0,0,0,0.05)] active:shadow-none hover:bg-accent/10",
-        ghost: "bg-transparent border-none shadow-none hover:bg-accent/10",
-        link: "bg-transparent border-none shadow-none hover:underline underline-offset-4 border-t-0 border-l-0",
-        glass: "backdrop-blur-md border border-white/20 shadow-[0_4px_30px_rgba(0,0,0,0.1),inset_0_0_0_1px_rgba(255,255,255,0.1)] hover:brightness-110",
-        elevated: "shadow-[0_10px_20px_-5px_rgba(0,0,0,0.2),0_6px_6px_-3px_rgba(0,0,0,0.1),inset_0_2px_0_0_rgba(255,255,255,0.5)] dark:shadow-[0_10px_20px_-5px_rgba(0,0,0,0.5),0_6px_6px_-3px_rgba(0,0,0,0.3),inset_0_1px_0_0_rgba(255,255,255,0.1)] hover:-translate-y-1 active:translate-y-0",
-        soft: "shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)] hover:shadow-[inset_0_2px_4px_rgba(0,0,0,0.1)] active:shadow-[inset_0_4px_8px_rgba(0,0,0,0.15)]",
+        solid: "bg-gradient-to-b",
+        outline: "bg-transparent border-2 hover:bg-accent/10",
+        ghost: "bg-transparent border-none hover:bg-accent/10",
+        link: "bg-transparent border-none hover:underline underline-offset-4 border-t-0 border-l-0",
+        glass: "backdrop-blur-md border border-white/20 hover:brightness-110",
+        elevated: "hover:-translate-y-1 active:translate-y-0",
+        soft: "",
       },
       color: {
         default: "",
@@ -75,16 +75,16 @@ const skeuomorphicButtonVariants = cva(
     },
     compoundVariants: [
       // SOLID
-      { variant: "solid", color: "default", className: "from-foreground/80 to-foreground shadow-black/40 dark:from-background dark:to-background/80 dark:shadow-white/20 dark:text-foreground text-background" },
-      { variant: "solid", color: "blue", className: "from-blue-500 to-blue-600 shadow-blue-900/40 text-white" },
-      { variant: "solid", color: "emerald", className: "from-emerald-500 to-emerald-600 shadow-emerald-900/40 text-white" },
-      { variant: "solid", color: "rose", className: "from-rose-500 to-rose-600 shadow-rose-900/40 text-white" },
-      { variant: "solid", color: "amber", className: "from-amber-400 to-amber-500 shadow-amber-900/40 text-amber-950" },
-      { variant: "solid", color: "violet", className: "from-violet-500 to-violet-600 shadow-violet-900/40 text-white" },
-      { variant: "solid", color: "indigo", className: "from-indigo-500 to-indigo-600 shadow-indigo-900/40 text-white" },
-      { variant: "solid", color: "sky", className: "from-sky-400 to-sky-500 shadow-sky-900/40 text-sky-950" },
-      { variant: "solid", color: "slate", className: "from-slate-500 to-slate-600 shadow-slate-900/40 text-white" },
-      { variant: "solid", color: "orange", className: "from-orange-500 to-orange-600 shadow-orange-900/40 text-white" },
+      { variant: "solid", color: "default", className: "from-foreground/80 to-foreground dark:from-background dark:to-background/80 dark:text-foreground text-background" },
+      { variant: "solid", color: "blue", className: "from-blue-500 to-blue-600 text-white" },
+      { variant: "solid", color: "emerald", className: "from-emerald-500 to-emerald-600 text-white" },
+      { variant: "solid", color: "rose", className: "from-rose-500 to-rose-600 text-white" },
+      { variant: "solid", color: "amber", className: "from-amber-400 to-amber-500 text-amber-950" },
+      { variant: "solid", color: "violet", className: "from-violet-500 to-violet-600 text-white" },
+      { variant: "solid", color: "indigo", className: "from-indigo-500 to-indigo-600 text-white" },
+      { variant: "solid", color: "sky", className: "from-sky-400 to-sky-500 text-sky-950" },
+      { variant: "solid", color: "slate", className: "from-slate-500 to-slate-600 text-white" },
+      { variant: "solid", color: "orange", className: "from-orange-500 to-orange-600 text-white" },
       
       // OUTLINE
       { variant: "outline", color: "default", className: "border-border text-foreground" },
@@ -124,15 +124,15 @@ const skeuomorphicButtonVariants = cva(
 
       // ELEVATED
       { variant: "elevated", color: "default", className: "bg-background text-foreground" },
-      { variant: "elevated", color: "blue", className: "bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 shadow-blue-500/20" },
-      { variant: "elevated", color: "emerald", className: "bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 shadow-emerald-500/20" },
-      { variant: "elevated", color: "rose", className: "bg-rose-50 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 shadow-rose-500/20" },
-      { variant: "elevated", color: "amber", className: "bg-amber-50 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 shadow-amber-500/20" },
-      { variant: "elevated", color: "violet", className: "bg-violet-50 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 shadow-violet-500/20" },
-      { variant: "elevated", color: "indigo", className: "bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 shadow-indigo-500/20" },
-      { variant: "elevated", color: "sky", className: "bg-sky-50 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 shadow-sky-500/20" },
-      { variant: "elevated", color: "slate", className: "bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300 shadow-slate-500/20" },
-      { variant: "elevated", color: "orange", className: "bg-orange-50 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300 shadow-orange-500/20" },
+      { variant: "elevated", color: "blue", className: "bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300" },
+      { variant: "elevated", color: "emerald", className: "bg-emerald-50 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300" },
+      { variant: "elevated", color: "rose", className: "bg-rose-50 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300" },
+      { variant: "elevated", color: "amber", className: "bg-amber-50 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300" },
+      { variant: "elevated", color: "violet", className: "bg-violet-50 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300" },
+      { variant: "elevated", color: "indigo", className: "bg-indigo-50 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300" },
+      { variant: "elevated", color: "sky", className: "bg-sky-50 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300" },
+      { variant: "elevated", color: "slate", className: "bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-300" },
+      { variant: "elevated", color: "orange", className: "bg-orange-50 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300" },
 
       // SOFT
       { variant: "soft", color: "default", className: "bg-muted text-foreground" },

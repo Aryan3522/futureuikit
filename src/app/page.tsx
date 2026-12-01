@@ -10,52 +10,49 @@ import { ComponentsMarquee } from "@/components/home/components-marquee";
 import { LazyShowcase } from "@/components/home/lazy-showcase";
 import { JourneyChapter, JourneyProgress } from "@/components/home/journey-chapter";
 import { TiltPanel } from "@/components/home/tilt-panel";
-import { Stats } from "@/components/ui/stats";
+import { RegistryStatsSection } from "@/components/home/registry-stats";
 import { FAQ } from "@/components/ui/faq";
-import { registryMeta } from "@/data/registryMeta";
+import { getFaqItems } from "@/data/faq-data";
+import { getRegistryStats } from "@/lib/registry-stats";
+import { DISCORD_URL } from "@/lib/site-config";
 import { Agentation } from "agentation";
 
 // Resolved at build time on the server — never shipped to the client.
-const COMPONENT_COUNT = Object.keys(registryMeta).length;
+const registryStats = getRegistryStats();
+const FAQ_ITEMS = getFaqItems(registryStats);
 
-const FAQ_ITEMS = [
-  {
-    question: "What exactly is Future UI?",
-    answer:
-      "A component universe for Next.js and React 19. Instead of installing a package, the CLI copies each component's full source into your project — you own every line and can change anything.",
-  },
-  {
-    question: "Can I really build a whole website with it?",
-    answer:
-      "Yes. Beyond primitives (inputs, tables, tabs, dialogs) it ships complete sections — navbars, pricing, bento grids, stats, testimonials, FAQs, CTAs — plus dashboards pieces like sidebars, steppers and date pickers, and 300+ animated icons.",
-  },
-  {
-    question: "How do I install a component?",
-    answer:
-      "Run `npx futureuikit init` once to set up the theme, then `npx futureuikit add <name>` for any component. Dependencies are detected and installed automatically.",
-  },
-  {
-    question: "Will it slow my site down?",
-    answer:
-      "No — you only ever ship the components you actually add. There is no runtime library; the source lives in your repo and is tree-shaken and bundled by your own build.",
-  },
-  {
-    question: "Is it free?",
-    answer: "MIT licensed. Free for personal and commercial use, no attribution required.",
-  },
-];
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  })),
+};
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground font-body-md overflow-clip selection:bg-secondary/30 relative">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
       {process.env.NODE_ENV === "development" && <Agentation />}
       <JourneyProgress />
       <main className="relative z-10">
         {/* 00 — ARRIVAL */}
-        <HeroSection componentCount={COMPONENT_COUNT} />
+        <HeroSection
+          registryCount={registryStats.registryCount}
+          totalLibraryCount={registryStats.totalLibraryCount}
+          iconsCount={registryStats.iconsCount}
+        />
 
         {/* 01 — THE RITUAL: one command */}
-        <section data-journey="ritual" className="py-32 px-6 relative bg-foreground/2 border-y border-border">
+        <section data-journey="ritual" className="py-32 px-6 relative bg-muted/40 dark:bg-foreground/2 border-y border-border">
           <div className="max-w-5xl mx-auto">
             <JourneyChapter
               number="01"
@@ -98,19 +95,11 @@ export default function Home() {
           <JourneyChapter
             number="03"
             eyebrow="The Numbers"
-            title={<>BUILT TO <span className="text-primary">SCALE.</span></>}
+            title={<>LIVE FROM THE <span className="text-primary">REGISTRY.</span></>}
+            description={`Fetched directly from the Future UI registry — ${registryStats.registryCount} free downloadable components, ${registryStats.totalLibraryCount}+ total library items, and ${registryStats.iconsCount}+ animated icons ready to drop into your app.`}
             align="center"
           />
-          <Stats
-            color="violet"
-            variant="divided"
-            items={[
-              { label: "Components", value: COMPONENT_COUNT, suffix: "+" },
-              { label: "Animated icons", value: 300, suffix: "+" },
-              { label: "Color themes", value: 10 },
-              { label: "Runtime deps shipped", value: 0 },
-            ]}
-          />
+          <RegistryStatsSection initialStats={registryStats} />
         </section>
 
         {/* 04 — THE CRAFT (Bento Grid) */}
@@ -122,39 +111,40 @@ export default function Home() {
           />
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-            {/* Large Card: Refractive Interface */}
+            {/* Large Card: 10+ Color Themes */}
             <TiltPanel className="md:col-span-8 rounded-2xl"><GlassPanel variant="heavy" className="h-full p-10 flex flex-col justify-between group overflow-hidden relative min-h-100">
               <div className="space-y-4 relative z-10">
                 <Sparkles className="w-8 h-8 text-secondary" />
-                <h3 className="font-display text-2xl">Premium Aesthetics</h3>
+                <h3 className="font-display text-2xl">10+ Color Themes on Every Component</h3>
                 <p className="font-display text-muted-foreground max-w-md">
-                  Every Future UI component is meticulously crafted with high-end glassmorphism, dynamic glowing effects, and seamless micro-animations.
+                  Every Future UI component — free and premium alike — supports 10+ built-in color themes across light and dark modes, so you can drop them straight into any colored website or software.
                 </p>
               </div>
 
               <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-secondary/10 rounded-full blur-3xl group-hover:bg-secondary/20 transition-all duration-1000"></div>
 
               <div className="relative z-10 mt-12 flex gap-2">
-                <span className="font-mono-label text-[10px] border border-white/10 px-2 py-1 rounded text-muted-foreground">TAILWIND_V4</span>
-                <span className="font-mono-label text-[10px] border border-white/10 px-2 py-1 rounded text-muted-foreground">FRAMER_MOTION</span>
+                <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-2 py-1 rounded text-muted-foreground">TAILWIND_V4</span>
+                <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-2 py-1 rounded text-muted-foreground">FRAMER_MOTION</span>
+                <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-2 py-1 rounded text-muted-foreground">10+_THEMES</span>
               </div>
             </GlassPanel></TiltPanel>
 
-            {/* Small Card 1: Neural Core */}
+            {/* Small Card 1: Ready-to-Use Pages */}
             <TiltPanel className="md:col-span-4 rounded-2xl"><GlassPanel variant="heavy" className="h-full p-10 space-y-6 hover:border-secondary/50 transition-colors duration-500 min-h-100 flex flex-col justify-center">
               <Cpu className="w-8 h-8 text-primary" />
-              <h3 className="font-display text-2xl">React 19 Ready</h3>
+              <h3 className="font-display text-2xl">Ready-to-Use Pages</h3>
               <p className="font-display text-muted-foreground">
-                Built for the future. Fully compatible with Next.js App Router, Server Components, and React 19 concurrent features.
+                Built for React 19 and Next.js App Router. Ship full sections, dashboards, and interactive pages as easily as cutting a cake.
               </p>
             </GlassPanel></TiltPanel>
 
-            {/* Small Card 2: Encrypted Flow */}
+            {/* Small Card 2: Accessible & Affordable */}
             <TiltPanel className="md:col-span-4 rounded-2xl"><GlassPanel variant="heavy" className="h-full p-10 space-y-6 hover:border-secondary/50 transition-colors duration-500 min-h-100 flex flex-col justify-center">
               <Shield className="w-8 h-8 text-primary" />
-              <h3 className="font-display text-2xl">Accessible Foundation</h3>
+              <h3 className="font-display text-2xl">Free Core &amp; Affordable Pro</h3>
               <p className="font-display text-muted-foreground">
-                Built on top of Radix UI primitives. Ensures your application is fully accessible, keyboard navigable, and perfectly structured.
+                Built on Radix UI primitives. Use {registryStats.registryCount} components free under MIT, or unlock flagship paid components with an affordable monthly or yearly plan.
               </p>
             </GlassPanel></TiltPanel>
 
@@ -167,12 +157,12 @@ export default function Home() {
                   No bloated npm packages. Install exactly what you need directly into your codebase using the custom futureuikit CLI.
                 </p>
                 <Link href="/components" className="inline-block mt-4">
-                  <span className="text-xs font-label-caps text-primary border-b border-white/10 pb-1 hover:border-primary transition-all tracking-widest uppercase">
+                  <span className="text-xs font-label-caps text-primary border-b border-border pb-1 hover:border-primary transition-all tracking-widest uppercase">
                     VIEW COMPONENTS
                   </span>
                 </Link>
               </div>
-              <div className="w-full md:w-64 h-40 glass-mantle rounded-xl flex items-center justify-center overflow-hidden border border-white/5">
+              <div className="w-full md:w-64 h-40 glass-mantle rounded-xl flex items-center justify-center overflow-hidden border border-border">
                 <div className="w-full h-full opacity-30 flex items-end gap-1 px-4 py-4">
                   <div className="bg-primary w-full h-[20%] rounded-t-sm animate-pulse"></div>
                   <div className="bg-secondary w-full h-[60%] rounded-t-sm"></div>
@@ -211,10 +201,10 @@ export default function Home() {
 
         {/* 07 — THE BEGINNING */}
         <section data-journey="beginning" className="py-40 px-6 text-center relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-secondary/10 blur-[150px] rounded-full pointer-events-none mix-blend-screen"></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-secondary/10 blur-[150px] rounded-full pointer-events-none dark:mix-blend-screen"></div>
 
           <div className="relative z-10 max-w-2xl mx-auto space-y-10">
-            <span className="font-mono-label text-xs uppercase tracking-[0.3em] text-violet-400">07 — The Beginning</span>
+            <span className="font-mono-label text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">07 — The Beginning</span>
             <h2 className="font-display text-4xl md:text-5xl font-light text-foreground">
               READY TO BUILD THE{" "}
               <InteractiveFuture />
@@ -223,12 +213,20 @@ export default function Home() {
             <p className="font-display text-lg text-muted-foreground max-w-xl mx-auto">
               Stop building boring websites. Start using Future UI to create stunning, interactive, and highly performant web applications today.
             </p>
-            <div className="pt-8">
+            <div className="pt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/components" className="w-full sm:w-auto">
-                <GlowyButton asDiv className="h-16 px-12 text-sm font-label-caps tracking-[0.2em] luminous-glow">
+                <GlowyButton asDiv className="h-16 px-12 text-sm font-label-caps tracking-[0.2em] luminous-glow w-full">
                   GET STARTED
                 </GlowyButton>
               </Link>
+              <a
+                href={DISCORD_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-16 w-full sm:w-auto inline-flex items-center justify-center px-10 rounded-full border border-border bg-background/60 hover:bg-foreground hover:text-background font-label-caps text-sm tracking-[0.2em] transition-all duration-300"
+              >
+                JOIN DISCORD
+              </a>
             </div>
           </div>
         </section>

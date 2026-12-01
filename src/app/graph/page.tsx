@@ -1,4 +1,4 @@
-import { Graphify } from"@/components/ui/Graphify";
+import { Graphify } from "@/components/internal/Graphify";
 
 export default function GraphPage() {
  return (

@@ -46,7 +46,7 @@ export function JourneyChapter({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-15%" }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="relative font-mono-label text-xs uppercase tracking-[0.3em] text-violet-400"
+        className="relative font-mono-label text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400"
       >
         {number} — {eyebrow}
       </motion.span>

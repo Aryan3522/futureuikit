@@ -50,7 +50,7 @@ const TestimonialCard = ({
 }) => (
   <figure
     className={cn(
-      "flex w-80 shrink-0 flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 transition-shadow duration-300 hover:shadow-lg hover:shadow-black/5",
+      "flex w-80 shrink-0 flex-col gap-4 rounded-2xl border border-border/60 bg-background p-6 transition-shadow duration-300",
       className
     )}
   >

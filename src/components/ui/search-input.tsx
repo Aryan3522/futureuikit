@@ -22,9 +22,9 @@ const searchInputVariants = cva(
     variants: {
       variant: {
         default: "bg-background border border-border hover:border-foreground/20 transition-colors",
-        minimal: "bg-transparent border-b border-border rounded-none bg-transparent shadow-none",
-        glass: "bg-background/30 backdrop-blur-md border border-border/50 shadow-sm",
-        pill: "bg-background border border-border shadow-sm",
+        minimal: "bg-transparent border-b border-border rounded-none bg-transparent",
+        glass: "bg-background/30 backdrop-blur-md border border-border/50",
+        pill: "bg-background border border-border",
       },
       color: {
         default: "focus:border-foreground focus:ring-1 focus:ring-foreground/20",
@@ -79,10 +79,10 @@ const dropdownVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-background border border-border rounded-2xl shadow-xl mt-2",
-        minimal: "bg-background border border-border rounded-none shadow-md mt-1",
-        glass: "bg-background/40 backdrop-blur-2xl border border-border/50 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.1)] mt-2",
-        pill: "bg-background border border-border rounded-[2rem] shadow-xl mt-2 p-1",
+        default: "bg-background border border-border rounded-2xl mt-2",
+        minimal: "bg-background border border-border rounded-none mt-1",
+        glass: "bg-background/40 backdrop-blur-2xl border border-border/50 rounded-2xl mt-2",
+        pill: "bg-background border border-border rounded-[2rem] mt-2 p-1",
       },
     },
     defaultVariants: {
@@ -293,7 +293,7 @@ export const SearchInput: React.FC<SearchInputProps> = React.memo(({
                                 onItemSelect(item);
                               } else {
                                 router.push(
-                                  `/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`,
+                                  `/components/${item.slug}`,
                                 );
                               }
                               setIsOpen(false);

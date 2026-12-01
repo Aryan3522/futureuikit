@@ -1,0 +1,49 @@
+import pkg from "../../package.json";
+
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_APP_URL || "https://futureuikit.vercel.app"
+).replace(/\/+$/, "");
+
+export const SITE_NAME = "Future UI";
+export const PACKAGE_NAME = pkg.name;
+export const PACKAGE_VERSION = pkg.version;
+
+export const GITHUB_URL = "https://github.com/Aryan3522/future-ui";
+export const NPM_URL = "https://www.npmjs.com/package/futureuikit";
+export const LICENSE_URL =
+  "https://github.com/Aryan3522/future-ui/blob/main/LICENSE";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/aryan-hooda-code/";
+export const DISCORD_URL = "https://discord.gg/ExeYKeQNNn";
+
+/**
+ * Keep in parity with PREMIUM_SLUGS in bin/sync.mjs.
+ * These flagship components belong to Future UI's monthly/yearly Premium plans
+ * and are intentionally excluded from the free public CLI/API registry.
+ */
+export const PREMIUM_SLUGS: ReadonlySet<string> = new Set([
+  "ai-chat",
+  "automotive-carousel",
+  "bmw-m4",
+  "browser-window",
+  "calculator",
+  "cinematic-error",
+  "command-palette",
+  "dynamic-form",
+  "filter-builder",
+  "form-builder",
+  "icon-cloud",
+  "kanban",
+  "noir-hero-3d",
+  "otp-verification",
+  "particles",
+  "project-deck",
+  "puzzle-video",
+  "rich-text-editor",
+  "scifi-helmet",
+  "terminal",
+  "workflow-builder",
+]);
+
+export function isPremiumSlug(slug: string): boolean {
+  return PREMIUM_SLUGS.has(slug);
+}

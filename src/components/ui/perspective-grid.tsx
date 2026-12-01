@@ -134,7 +134,7 @@ const getVariantStyles = (variant: PerspectiveGridVariant, color: PerspectiveGri
         wrapperClass: "", 
         gridClass: cn(
           neonGradientMap[color],
-          "drop-shadow-[0_0_8px_rgba(255,255,255,0.3)] dark:drop-shadow-[0_0_12px_rgba(255,255,255,0.4)]"
+          ""
         )
       };
     case "retro":

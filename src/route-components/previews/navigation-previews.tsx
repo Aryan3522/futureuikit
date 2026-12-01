@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Header } from "@/components/ui/header";
+import { Header } from "@/components/internal/header";
 import { NavMenu } from "@/components/ui/nav-menu";
 import { SidebarButton } from "@/components/ui/sidebar-button";
 import { Accordion } from "@/components/ui/accordion";
@@ -17,8 +17,8 @@ import {
   CommandSeparator, 
   CommandShortcut 
 } from "@/components/ui/command-palette";
-import { GlobalBreadcrumb } from "@/components/ui/global-breadcrumb";
-import ComponentPageSidebar from "@/components/ui/ComponentPageSidebar";
+import { GlobalBreadcrumb } from "@/components/internal/global-breadcrumb";
+import ComponentPageSidebar from "@/components/internal/ComponentPageSidebar";
 import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewContainer";
 import { Home, User, Settings, Mail, Bell, Search, Monitor, Plus, Filter, MessageSquare, Compass } from "lucide-react";
 
@@ -121,7 +121,7 @@ export const NavMenuPreview: React.FC = () => {
       }
       const baseItems = [
         { title: "Home", icon: <Home className="w-5 h-5" /> },
-        { title: "User", image: "https://github.com/shadcn.png" },
+        { title: "User", image: "/developer-avatar.png" },
         { title: "Settings", icon: <Settings className="w-5 h-5" /> },
         { title: "Messages", icon: <Mail className="w-5 h-5" /> },
         { title: "Notifications", icon: <Bell className="w-5 h-5" /> },
