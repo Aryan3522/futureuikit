@@ -40,7 +40,7 @@ const navbarVariants = cva(
       variant: {
         glass: "bg-background/70 backdrop-blur-xl border-b border-border/40 supports-[backdrop-filter]:bg-background/50",
         solid: "bg-background border-b border-border",
-        floating: "mx-auto mt-4 max-w-6xl rounded-2xl border border-border/50 bg-background/70 backdrop-blur-xl shadow-lg shadow-black/5",
+        floating: "mx-auto mt-4 max-w-6xl rounded-2xl border border-border/50 bg-background/70 backdrop-blur-xl",
         minimal: "bg-transparent",
       },
       size: {
@@ -95,7 +95,7 @@ const Navbar = React.forwardRef<HTMLElement, NavbarProps>(
           transition={{ duration: 0.4, ease: "easeOut" }}
           className={cn(
             navbarVariants({ variant, size }),
-            scrolled && elevateOnScroll && "shadow-md shadow-black/5",
+            scrolled && elevateOnScroll && "",
             className
           )}
           {...(props as React.ComponentProps<typeof motion.nav>)}

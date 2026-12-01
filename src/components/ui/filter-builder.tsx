@@ -160,20 +160,20 @@ const getSpacingClass = (spacing: FilterBuilderSpacing, size: FilterBuilderSize,
 };
 
 const getThemeClasses = (theme: FilterBuilderTheme, colorInfo: any, layout: FilterBuilderLayout) => {
-  if (layout === "minimal") return `bg-transparent border-none shadow-none ${theme === "futuristic" ? "text-white" : ""}`;
+  if (layout === "minimal") return `bg-transparent border-none${theme === "futuristic" ? "text-white" : ""}`;
   switch (theme) {
-    case "modern": return `backdrop-blur-md bg-muted/30 border border-border/50 shadow-xl ${colorInfo.text}`;
-    case "clean": return `bg-transparent border border-transparent shadow-none`;
-    case "futuristic": return `bg-black/80 backdrop-blur-md border ${colorInfo.border} shadow-[0_0_15px_rgba(255,255,255,0.05)] text-white`;
-    case "brutal": return `bg-background border-4 ${colorInfo.border} shadow-[4px_4px_0px_0px_currentColor]`;
+    case "modern": return `backdrop-blur-md bg-muted/30 border border-border/50${colorInfo.text}`;
+    case "clean": return `bg-transparent border border-transparent`;
+    case "futuristic": return `bg-black/80 backdrop-blur-md border ${colorInfo.border}text-white`;
+    case "brutal": return `bg-background border-4 ${colorInfo.border}`;
     case "halftone": return `bg-[radial-gradient(circle,rgba(0,0,0,0.1)_1px,transparent_1px)] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:16px_16px] border-2 border-dashed ${colorInfo.border}`;
-    default: return layout === "card" ? "bg-card border border-border shadow-sm" : "bg-background border border-border/60 shadow-sm";
+    default: return layout === "card" ? "bg-card border border-border" : "bg-background border border-border/60";
   }
 };
 
 const getRuleVariantClasses = (variant: FilterBuilderVariant, theme: FilterBuilderTheme, colorInfo: any) => {
   if (theme === "futuristic") return "bg-white/5 border border-white/10 hover:bg-white/10";
-  if (theme === "brutal") return `bg-background border-2 ${colorInfo.border} shadow-[2px_2px_0px_0px_currentColor]`;
+  if (theme === "brutal") return `bg-background border-2 ${colorInfo.border}`;
   if (theme === "modern") return "bg-background/20 backdrop-blur-sm border border-border/40 hover:bg-background/40";
   
   switch (variant) {
@@ -438,7 +438,7 @@ function FilterGroupComponent({ group, isRoot }: { group: FilterGroup; isRoot?: 
               getSpacingClass(spacing, size, "button"),
               getShapeClass(shape, "button"),
               group.logicalOperator === "AND" 
-                ? cn("bg-background shadow-sm font-bold", theme === "futuristic" ? "bg-white/20 text-white" : activeTheme.text) 
+                ? cn("bg-background font-bold", theme === "futuristic" ? "bg-white/20 text-white" : activeTheme.text) 
                 : cn("font-semibold hover:text-foreground", theme === "futuristic" ? "text-white/50 hover:text-white" : "text-muted-foreground")
             )}
           >
@@ -451,7 +451,7 @@ function FilterGroupComponent({ group, isRoot }: { group: FilterGroup; isRoot?: 
               getSpacingClass(spacing, size, "button"),
               getShapeClass(shape, "button"),
               group.logicalOperator === "OR" 
-                ? cn("bg-background shadow-sm font-bold", theme === "futuristic" ? "bg-white/20 text-white" : activeTheme.text) 
+                ? cn("bg-background font-bold", theme === "futuristic" ? "bg-white/20 text-white" : activeTheme.text) 
                 : cn("font-semibold hover:text-foreground", theme === "futuristic" ? "text-white/50 hover:text-white" : "text-muted-foreground")
             )}
           >
@@ -669,9 +669,9 @@ function ValueRenderer({ rule, field, onUpdate }: { rule: FilterRule, field: Fil
     getShapeClass(shape, "input"),
     getSpacingClass(spacing, size, "input"),
     theme === "futuristic" ? cn("bg-black/40 border border-white/10 text-white focus:border-white/30 placeholder:text-white/30", activeTheme.ring) :
-    theme === "brutal" ? cn("bg-background border-2 border-foreground shadow-[2px_2px_0px_0px_currentColor]", activeTheme.ring) :
+    theme === "brutal" ? cn("bg-background border-2 border-foreground", activeTheme.ring) :
     layout === "minimal" ? "bg-transparent border-b border-border hover:border-foreground/50 focus:border-primary rounded-none px-0 py-1" :
-    cn("bg-background border border-border/60 hover:border-border focus:ring-2", activeTheme.ring, theme === "modern" && "shadow-inner")
+    cn("bg-background border border-border/60 hover:border-border focus:ring-2", activeTheme.ring, theme === "modern" && "")
   );
 
   if (field.type === "select" || field.type === "boolean") {
@@ -769,9 +769,9 @@ function CustomSelect({
           getSpacingClass(spacing, size, "input"),
           activeTheme.ring,
           theme === "futuristic" ? "bg-black/40 border border-white/10 text-white hover:bg-white/5" :
-          theme === "brutal" ? "bg-background border-2 border-foreground shadow-[2px_2px_0px_0px_currentColor] hover:bg-muted/50" :
+          theme === "brutal" ? "bg-background border-2 border-foreground hover:bg-muted/50" :
           layout === "minimal" ? "bg-transparent border-b border-border hover:border-foreground/50 rounded-none px-0 py-1" :
-          "bg-background border border-border/60 hover:bg-muted/50 shadow-sm"
+          "bg-background border border-border/60 hover:bg-muted/50"
         )}
       >
         <span className="truncate pr-2">{selectedOption ? selectedOption.label : <span className={cn(theme === "futuristic" ? "text-white/40" : "text-muted-foreground")}>{placeholder}</span>}</span>
@@ -786,11 +786,11 @@ function CustomSelect({
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.15, ease: "easeOut" }}
             className={cn(
-              "absolute z-50 mt-1 w-full min-w-[160px] border shadow-lg overflow-hidden py-1 max-h-[280px] overflow-y-auto",
+              "absolute z-50 mt-1 w-full min-w-[160px] border overflow-hidden py-1 max-h-[280px] overflow-y-auto",
               getShapeClass(shape, "container"),
-              theme === "futuristic" ? "bg-black/90 border-white/10 text-white backdrop-blur-xl shadow-[0_0_20px_rgba(255,255,255,0.1)]" :
-              theme === "brutal" ? "bg-background border-2 border-foreground shadow-[4px_4px_0px_0px_currentColor]" :
-              theme === "modern" ? "backdrop-blur-xl bg-background/90 border-border/50 shadow-xl" :
+              theme === "futuristic" ? "bg-black/90 border-white/10 text-white backdrop-blur-xl" :
+              theme === "brutal" ? "bg-background border-2 border-foreground" :
+              theme === "modern" ? "backdrop-blur-xl bg-background/90 border-border/50" :
               "bg-popover text-popover-foreground border-border rounded-xl"
             )}
           >

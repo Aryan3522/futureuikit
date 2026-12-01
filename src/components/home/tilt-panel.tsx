@@ -28,7 +28,7 @@ export function TiltPanel({
   const glareX = useTransform(sx, [0, 1], ["20%", "80%"]);
   const glareY = useTransform(sy, [0, 1], ["20%", "80%"]);
   const glare = useTransform([glareX, glareY], ([x, y]) =>
-    `radial-gradient(circle at ${x} ${y}, rgba(255,255,255,0.08), transparent 55%)`
+    `radial-gradient(circle at ${x} ${y}, hsl(var(--foreground) / 0.06), transparent 55%)`
   );
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {

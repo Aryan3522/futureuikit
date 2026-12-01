@@ -240,7 +240,7 @@ export const OTPVerification = React.memo(function OTPVerification({
       >
         {otp.map((digit, index) => {
           const isActive = activeIndex === index && status === "idle";
-          const neonGlow = isActive && isNeon ? "drop-shadow-[0_0_8px_var(--primary)]" : "";
+          const neonGlow = isActive && isNeon ? "" : "";
 
           return (
             <motion.div
@@ -296,7 +296,7 @@ export const OTPVerification = React.memo(function OTPVerification({
                   // Base Styles based on variant
                   (!isGlass && !isSolid) && "bg-background",
                   isSolid && "bg-muted border-transparent",
-                  isGlass && "bg-background/40 backdrop-blur-md border-foreground/10 text-foreground shadow-sm",
+                  isGlass && "bg-background/40 backdrop-blur-md border-foreground/10 text-foreground",
                   (!isGlass && !isSolid) && "border-2",
                   isSolid && "border-2",
                   isGlass && "border",
@@ -308,7 +308,7 @@ export const OTPVerification = React.memo(function OTPVerification({
                     : `border-border text-foreground ${focusBorderMap[color]}`,
                   
                   // State Styles
-                  status !== "idle" && "opacity-90 shadow-xl pointer-events-none bg-muted",
+                  status !== "idle" && "opacity-90 pointer-events-none bg-muted",
                   status === "success" && "border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10",
                   status === "error" && "border-red-500/50 bg-red-50 dark:bg-red-500/10"
                 )}
@@ -326,7 +326,7 @@ export const OTPVerification = React.memo(function OTPVerification({
               transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.4 }}
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none"
             >
-              <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.4)] border-4 border-background">
+              <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center border-4 border-background">
                 <motion.div
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}
@@ -352,7 +352,7 @@ export const OTPVerification = React.memo(function OTPVerification({
               transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none"
             >
-               <div className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(239,68,68,0.4)] border-4 border-background">
+               <div className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center border-4 border-background">
                  <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}

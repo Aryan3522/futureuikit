@@ -112,7 +112,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-accent text-foreground",
       lightBg: "bg-zinc-100 dark:bg-white/10",
       lightBorder: "border-zinc-200 dark:border-white/20",
-      glow: "shadow-[0_0_15px_rgba(0,0,0,0.1)] dark:shadow-[0_0_15px_rgba(255,255,255,0.1)]",
+      glow: "",
       text: "text-zinc-900 dark:text-zinc-100"
     },
     blue: { 
@@ -120,7 +120,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-700 dark:text-blue-300",
       lightBg: "bg-blue-50 dark:bg-blue-900/10",
       lightBorder: "border-blue-200 dark:border-blue-500/30",
-      glow: "shadow-[0_0_15px_rgba(37,99,235,0.15)]",
+      glow: "",
       text: "text-blue-900 dark:text-blue-50"
     },
     emerald: { 
@@ -128,7 +128,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-emerald-50 dark:hover:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300",
       lightBg: "bg-emerald-50 dark:bg-emerald-900/10",
       lightBorder: "border-emerald-200 dark:border-emerald-500/30",
-      glow: "shadow-[0_0_15px_rgba(16,185,129,0.15)]",
+      glow: "",
       text: "text-emerald-900 dark:text-emerald-50"
     },
     rose: { 
@@ -136,7 +136,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-rose-50 dark:hover:bg-rose-900/20 text-rose-700 dark:text-rose-300",
       lightBg: "bg-rose-50 dark:bg-rose-900/10",
       lightBorder: "border-rose-200 dark:border-rose-500/30",
-      glow: "shadow-[0_0_15px_rgba(244,63,94,0.15)]",
+      glow: "",
       text: "text-rose-900 dark:text-rose-50"
     },
     amber: { 
@@ -144,7 +144,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-amber-50 dark:hover:bg-amber-900/20 text-amber-700 dark:text-amber-300",
       lightBg: "bg-amber-50 dark:bg-amber-900/10",
       lightBorder: "border-amber-200 dark:border-amber-500/30",
-      glow: "shadow-[0_0_15px_rgba(245,158,11,0.15)]",
+      glow: "",
       text: "text-amber-900 dark:text-amber-50"
     },
     violet: { 
@@ -152,7 +152,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-violet-50 dark:hover:bg-violet-900/20 text-violet-700 dark:text-violet-300",
       lightBg: "bg-violet-50 dark:bg-violet-900/10",
       lightBorder: "border-violet-200 dark:border-violet-500/30",
-      glow: "shadow-[0_0_15px_rgba(124,58,237,0.15)]",
+      glow: "",
       text: "text-violet-900 dark:text-violet-50"
     },
     indigo: { 
@@ -160,7 +160,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-indigo-50 dark:hover:bg-indigo-900/20 text-indigo-700 dark:text-indigo-300",
       lightBg: "bg-indigo-50 dark:bg-indigo-900/10",
       lightBorder: "border-indigo-200 dark:border-indigo-500/30",
-      glow: "shadow-[0_0_15px_rgba(79,70,229,0.15)]",
+      glow: "",
       text: "text-indigo-900 dark:text-indigo-50"
     },
     sky: { 
@@ -168,7 +168,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-sky-50 dark:hover:bg-sky-900/20 text-sky-700 dark:text-sky-300",
       lightBg: "bg-sky-50 dark:bg-sky-900/10",
       lightBorder: "border-sky-200 dark:border-sky-500/30",
-      glow: "shadow-[0_0_15px_rgba(14,165,233,0.15)]",
+      glow: "",
       text: "text-sky-900 dark:text-sky-50"
     },
     slate: { 
@@ -176,7 +176,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-slate-50 dark:hover:bg-slate-900/20 text-slate-700 dark:text-slate-300",
       lightBg: "bg-slate-50 dark:bg-slate-900/10",
       lightBorder: "border-slate-200 dark:border-slate-500/30",
-      glow: "shadow-[0_0_15px_rgba(71,85,105,0.15)]",
+      glow: "",
       text: "text-slate-900 dark:text-slate-50"
     },
     orange: { 
@@ -184,7 +184,7 @@ const getColorMap = (color: PremiumUploadColor) => {
       idleHover: "hover:bg-orange-50 dark:hover:bg-orange-900/20 text-orange-700 dark:text-orange-300",
       lightBg: "bg-orange-50 dark:bg-orange-900/10",
       lightBorder: "border-orange-200 dark:border-orange-500/30",
-      glow: "shadow-[0_0_15px_rgba(249,115,22,0.15)]",
+      glow: "",
       text: "text-orange-900 dark:text-orange-50"
     },
   };
@@ -433,7 +433,7 @@ export function PremiumUploadButton({
 
   const variantConfig = {
     modern: {
-      container: "bg-white dark:bg-black/40 backdrop-blur-xl border border-zinc-200 dark:border-white/10 shadow-sm dark:shadow-lg",
+      container: "bg-white dark:bg-black/40 backdrop-blur-xl border border-zinc-200 dark:border-white/10",
       actionBg: activeColorSet.action,
       idleBg: `bg-muted ${activeColorSet.idleHover}`,
       iconBg: "bg-muted",
@@ -443,7 +443,7 @@ export function PremiumUploadButton({
       icon: <Upload size={18} />
     },
     minimal: {
-      container: "bg-transparent border border-zinc-200 dark:border-white/20 shadow-none",
+      container: "bg-transparent border border-zinc-200 dark:border-white/20",
       actionBg: activeColorSet.action,
       idleBg: `bg-transparent ${activeColorSet.idleHover}`,
       iconBg: "bg-transparent",
@@ -463,7 +463,7 @@ export function PremiumUploadButton({
       icon: <CloudUpload size={18} />
     },
     enterprise: {
-      container: "bg-background border border-border shadow-sm",
+      container: "bg-background border border-border",
       actionBg: activeColorSet.action,
       idleBg: `bg-muted ${activeColorSet.idleHover}`,
       iconBg: "bg-muted",
@@ -473,7 +473,7 @@ export function PremiumUploadButton({
       icon: <Upload size={18} />
     },
     apple: {
-      container: "bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-3xl border border-black/[0.04] dark:border-white/[0.04] shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.3)]",
+      container: "bg-white/70 dark:bg-[#1c1c1e]/70 backdrop-blur-3xl border border-black/[0.04] dark:border-white/[0.04]",
       actionBg: activeColorSet.action,
       idleBg: `bg-[#F2F2F7] dark:bg-[#2C2C2E] ${activeColorSet.idleHover}`,
       iconBg: "bg-[#F2F2F7] dark:bg-[#2C2C2E]",
@@ -483,7 +483,7 @@ export function PremiumUploadButton({
       icon: <Upload size={18} />
     },
     windows: {
-      container: "bg-white/80 dark:bg-black/60 backdrop-blur-2xl border border-zinc-200 dark:border-white/20 shadow-sm",
+      container: "bg-white/80 dark:bg-black/60 backdrop-blur-2xl border border-zinc-200 dark:border-white/20",
       actionBg: activeColorSet.action,
       idleBg: `bg-zinc-100 dark:bg-white/10 ${activeColorSet.idleHover}`,
       iconBg: "bg-zinc-100 dark:bg-white/10",
@@ -493,7 +493,7 @@ export function PremiumUploadButton({
       icon: <FileIcon size={18} />
     },
     clean: {
-      container: "bg-background border border-border shadow-sm",
+      container: "bg-background border border-border",
       actionBg: activeColorSet.action,
       idleBg: `bg-muted ${activeColorSet.idleHover} border border-border`,
       iconBg: "bg-muted border border-border",

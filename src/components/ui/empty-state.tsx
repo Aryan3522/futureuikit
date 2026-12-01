@@ -35,7 +35,7 @@ const emptyStateVariants = cva("flex w-full flex-col items-center justify-center
     variant: {
       plain: "",
       dashed: "rounded-2xl border-2 border-dashed border-border/70 bg-muted/20",
-      card: "rounded-2xl border border-border/60 bg-background shadow-sm",
+      card: "rounded-2xl border border-border/60 bg-background",
     },
     size: {
       sm: "gap-2 p-6",

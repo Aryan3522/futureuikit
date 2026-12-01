@@ -31,7 +31,6 @@
     "glassmorphism",
     "dark-mode",
     "dark-theme",
-    "shadcn",
     "radix-ui",
     "lucide",
     "typescript",
@@ -67,12 +66,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "sync": "node ./bin/sync.mjs && node ./bin/generate-readme.mjs",
+    "sync": "node ./bin/sync.mjs && node ./bin/generate-readme.mjs && node ./bin/generate-llms.mjs",
     "generate-readme": "node ./bin/generate-readme.mjs",
+    "generate-llms": "node ./bin/generate-llms.mjs",
     "add-docblocks": "node ./add-docblocks.mjs",
     "lint": "eslint",
     "cli:version": "node ./bin/cli.mjs --version",
     "build:icons": "tsup && tsc --project tsconfig.icons.json",
+    "test:registry": "node ./bin/test-registry.mjs",
     "prepack": "npm run build:icons && npm run generate-readme"
   },
   "peerDependencies": {

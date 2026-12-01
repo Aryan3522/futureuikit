@@ -34,10 +34,10 @@ const toastVariants = cva(
       variant: {
         solid: "!border-transparent",
         outline: "!bg-background !border-2",
-        ghost: "!bg-background !border-transparent !shadow-none",
-        glass: "!backdrop-blur-xl !bg-white/10 dark:!bg-black/20 !border !shadow-[0_8px_30px_rgb(0,0,0,0.12)]",
-        elevated: "!bg-background !border-border !shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] dark:!shadow-[0_10px_40px_-10px_rgba(0,0,0,0.7)]",
-        soft: "!border-transparent !shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]",
+        ghost: "!bg-background !border-transparent",
+        glass: "!backdrop-blur-xl !bg-white/10 dark:!bg-black/20 !border",
+        elevated: "!bg-background !border-border",
+        soft: "!border-transparent",
       },
       color: {
         default: "",

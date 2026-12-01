@@ -25,11 +25,11 @@ export function CopyCommand({ command = "npx futureuikit init", className }: { c
       onClick={copy}
       aria-label={`Copy command: ${command}`}
       className={cn(
-        "group inline-flex items-center gap-3 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm px-5 py-2.5 font-mono text-xs sm:text-sm text-foreground/80 transition-all duration-300 hover:border-white/25 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        "group inline-flex items-center gap-3 rounded-full border border-border bg-muted/50 backdrop-blur-sm px-5 py-2.5 font-mono text-xs sm:text-sm text-foreground/85 transition-all duration-300 hover:border-foreground/25 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
         className
       )}
     >
-      <Terminal className="size-3.5 text-violet-400" aria-hidden="true" />
+      <Terminal className="size-3.5 text-violet-600 dark:text-violet-400" aria-hidden="true" />
       <span className="select-all">{command}</span>
       <span className="relative flex size-4 items-center justify-center text-muted-foreground group-hover:text-foreground transition-colors">
         <AnimatePresence mode="wait" initial={false}>
@@ -39,7 +39,7 @@ export function CopyCommand({ command = "npx futureuikit init", className }: { c
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.5, opacity: 0 }}
-              className="text-emerald-400"
+              className="text-emerald-600 dark:text-emerald-400"
             >
               <Check className="size-3.5" />
             </motion.span>

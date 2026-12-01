@@ -75,7 +75,7 @@ const BentoItem = React.forwardRef<HTMLDivElement, BentoItemProps>(
         viewport={{ once: true, margin: "-10%" }}
         transition={{ duration: 0.5, ease: "easeOut" }}
         className={cn(
-          "group relative flex flex-col justify-end overflow-hidden rounded-2xl border border-border/60 bg-background p-6 transition-all duration-300 hover:border-border hover:shadow-lg hover:shadow-black/5",
+          "group relative flex flex-col justify-end overflow-hidden rounded-2xl border border-border/60 bg-background p-6 transition-all duration-300 hover:border-border",
           colSpan === 2 && "sm:col-span-2",
           colSpan === 3 && "sm:col-span-2 lg:col-span-3",
           rowSpan === 2 && "row-span-2",

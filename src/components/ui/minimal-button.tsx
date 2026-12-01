@@ -8,7 +8,7 @@ import { Loader2 } from "lucide-react";
 /**
  * @registry-slug minimal-button
  * @registry-name Minimal Button
- * @registry-description An ultra-clean, premium, modern button inspired by Vercel, Linear, and Stripe. Focuses on typography, precise spacing, and subtle interactions.
+ * @registry-description An ultra-clean, modern button focused on typography, precise spacing, and subtle interactions.
  * @registry-category ui
  * @registry-type components:ui
  */
@@ -109,15 +109,15 @@ export const MinimalButton = React.forwardRef<HTMLButtonElement, MinimalButtonPr
     const getThemeClass = (currentTheme: MinimalButtonTheme) => {
       switch (currentTheme) {
         case "modern": 
-          return "shadow-xl shadow-black/10 dark:shadow-white/5 backdrop-blur-md hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300";
+          return "backdrop-blur-md hover:-translate-y-0.5 transition-all duration-300";
         case "clean": 
-          return "shadow-none border-transparent hover:border-foreground/10 hover:bg-muted/50 rounded-none font-medium transition-colors duration-500";
+          return "border-transparent hover:border-foreground/10 hover:bg-muted/50 rounded-none font-medium transition-colors duration-500";
         case "futuristic": 
-          return "uppercase tracking-widest rounded-tl-xl rounded-br-xl rounded-tr-sm rounded-bl-sm hover:shadow-[0_0_20px_rgba(var(--primary),0.3)] transition-all duration-300";
+          return "uppercase tracking-widest rounded-tl-xl rounded-br-xl rounded-tr-sm rounded-bl-sm transition-all duration-300";
         case "brutal": 
-          return "border-2 border-foreground shadow-[4px_4px_0_0_rgba(0,0,0,1)] dark:shadow-[4px_4px_0_0_rgba(255,255,255,1)] rounded-none font-mono hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_0_rgba(0,0,0,1)] dark:hover:shadow-[2px_2px_0_0_rgba(255,255,255,1)] transition-all";
+          return "border-2 border-foreground rounded-none font-mono hover:translate-x-[2px] hover:translate-y-[2px] transition-all";
         case "halftone": 
-          return "bg-[radial-gradient(circle_at_center,var(--primary)_1.5px,transparent_1.5px)] bg-[size:6px_6px] bg-background/90 hover:bg-background/95 shadow-sm";
+          return "bg-[radial-gradient(circle_at_center,var(--primary)_1.5px,transparent_1.5px)] bg-[size:6px_6px] bg-background/90 hover:bg-background/95";
         default: 
           return "";
       }

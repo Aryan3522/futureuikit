@@ -1,35 +1,69 @@
-import { MetadataRoute } from'next'
-import { componentsList } from'@/data/component-library-data'
+import { MetadataRoute } from "next";
+import { registryMeta } from "@/data/registryMeta";
+import { compsCategory } from "@/route-components/componentsCategoryData";
+import { SITE_URL } from "@/lib/site-config";
 
 export default function sitemap(): MetadataRoute.Sitemap {
- const baseUrl = process.env.NEXT_PUBLIC_APP_URL ||'https://futureuikit.vercel.app'
+  const now = new Date();
+  const componentSlugs = new Set(Object.keys(registryMeta));
 
- const components = componentsList.map((component) => ({
- url: `${baseUrl}/components/${component.type.toLowerCase()}/${component.slug}/${component.id}`,
- lastModified: new Date(),
- changeFrequency:'weekly'as const,
- priority: 0.7,
- }))
+  const publicComponents: MetadataRoute.Sitemap = [
+    ...Array.from(componentSlugs).sort(),
+    "icons",
+  ].map((slug) => ({
+    url: `${SITE_URL}/components/${encodeURIComponent(slug)}`,
+    lastModified: now,
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
 
- return [
- {
- url: baseUrl,
- lastModified: new Date(),
- changeFrequency:'monthly',
- priority: 1,
- },
- {
- url: `${baseUrl}/components`,
- lastModified: new Date(),
- changeFrequency:'weekly',
- priority: 0.8,
- },
- {
- url: `${baseUrl}/docs`,
- lastModified: new Date(),
- changeFrequency:'monthly',
- priority: 0.8,
- },
- ...components,
- ]
+  const categoryPages: MetadataRoute.Sitemap = compsCategory
+    .filter((cat) => !componentSlugs.has(cat.slug))
+    .map((cat) => ({
+      url: `${SITE_URL}/components/${encodeURIComponent(cat.slug)}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
+
+  return [
+    {
+      url: SITE_URL,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${SITE_URL}/components`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}/docs`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/graph`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/privacy`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${SITE_URL}/terms`,
+      lastModified: now,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    ...categoryPages,
+    ...publicComponents,
+  ];
 }

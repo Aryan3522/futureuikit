@@ -98,17 +98,25 @@ export const PreviewContainer: React.FC<PreviewContainerProps> = ({
             {colors.map((c) => (
               <button
                 key={c.name}
+                type="button"
                 onClick={() => onColorChange(c.name)}
                 className={cn(
-                  "w-6 h-6 rounded-full transition-all duration-300 relative",
-                  c.class,
+                  "inline-flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-mono transition-all duration-200 border",
                   activeColor === c.name
-                    ? "ring-2 ring-offset-2 ring-background scale-110"
-                    : "opacity-50 hover:opacity-100 hover:scale-105",
-                  c.name === "default" && "border border-border bg-foreground"
+                    ? "bg-background text-foreground border-border font-semibold"
+                    : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50"
                 )}
-                title={c.name}
-              />
+                title={`color="${c.name}"`}
+              >
+                <span
+                  className={cn(
+                    "w-3.5 h-3.5 rounded-full shrink-0",
+                    c.class,
+                    c.name === "default" && "border border-border bg-foreground"
+                  )}
+                />
+                <span>{c.name}</span>
+              </button>
             ))}
           </div>
         </div>

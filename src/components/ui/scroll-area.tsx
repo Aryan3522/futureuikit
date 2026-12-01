@@ -96,9 +96,9 @@ const ScrollBar = React.forwardRef<
   const getVariantThumbClasses = () => {
     let base = getThumbColorClasses();
     switch (variant) {
-      case "glass": return cn(base, "border border-white/20 shadow-sm backdrop-blur-md opacity-80 hover:opacity-100");
+      case "glass": return cn(base, "border border-white/20 backdrop-blur-md opacity-80 hover:opacity-100");
       case "minimal": return cn(base, "opacity-40 hover:opacity-80");
-      case "glow": return cn(base, "shadow-[0_0_8px_currentColor] opacity-60 hover:opacity-100 border border-current/20");
+      case "glow": return cn(base, "opacity-60 hover:opacity-100 border border-current/20");
       default: return base;
     }
   };

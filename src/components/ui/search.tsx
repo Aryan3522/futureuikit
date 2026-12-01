@@ -21,7 +21,7 @@ const searchVariants = cva(
       variant: {
         standard: "bg-background border border-border",
         compact: "bg-muted border border-transparent focus-within:bg-background focus-within:border-border",
-        floating: "bg-background/60 backdrop-blur-xl border border-border/40 shadow-lg hover:shadow-xl",
+        floating: "bg-background/60 backdrop-blur-xl border border-border/40",
         command: "bg-muted/50 border-b border-border/50 focus-within:bg-background",
         icon: "bg-transparent hover:bg-muted",
       },
@@ -271,8 +271,8 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(
                 >
                   <div className={cn(
                     searchVariants({ variant: inputVariant, size: "xl", color, shape, fullWidth: true }),
-                    inputVariant === "floating" && "shadow-2xl",
-                    inputVariant === "command" && "border rounded-xl shadow-2xl overflow-hidden focus-within:ring-0", // Command palette style has its own focus
+                    inputVariant === "floating" && "",
+                    inputVariant === "command" && "border rounded-xl overflow-hidden focus-within:ring-0", // Command palette style has its own focus
                   )}>
                     <div className={cn(iconWrapperVariants({ size: "xl" }), "text-muted-foreground")}>
                        {loading ? <Loader2 className="animate-spin" size={20} /> : (icon || <SearchIcon size={20} />)}

@@ -1,0 +1,37 @@
+import type { RegistryStats } from "@/types";
+
+export interface FaqEntry {
+  question: string;
+  answer: string;
+}
+
+/**
+ * Single source of truth for homepage FAQs (rendered UI + FAQPage JSON-LD).
+ */
+export function getFaqItems(stats: RegistryStats): FaqEntry[] {
+  return [
+    {
+      question: "What exactly is Future UI?",
+      answer:
+        "A ready-to-use component and page library for Next.js and React 19. Instead of locking you into a rigid package, the CLI copies clean source files straight into your project — so building modern interfaces feels as easy as cutting a cake.",
+    },
+    {
+      question: "Can I really build a whole website with it?",
+      answer: `Yes. Beyond ${stats.registryCount} free registry primitives and complete page sections (navbars, pricing, bento grids, stats, testimonials, FAQs, CTAs, sidebars), it ships ${stats.iconsCount}+ animated icons and ${stats.colorThemesCount}+ built-in color themes on every UI component so everything matches any website or software.`,
+    },
+    {
+      question: "How do I install a component?",
+      answer:
+        "Run `npx futureuikit init` once to set up the theme, then run the single command shown on any component page (`npx futureuikit add <slug>`). Dependencies are detected and installed automatically.",
+    },
+    {
+      question: "Will it slow my site down?",
+      answer:
+        "No — you only ever ship the components you actually add. There is no runtime library; the source lives in your repo and is tree-shaken and bundled by your own build.",
+    },
+    {
+      question: "Is it free, and what are the Premium plans?",
+      answer: `All ${stats.registryCount} registry components and ${stats.iconsCount}+ animated icons are 100% free and MIT licensed for personal and commercial use. Affordable monthly and yearly Premium plans unlock our flagship paid components — engineered for high stability and full ${stats.colorThemesCount}+ color theme compatibility.`,
+    },
+  ];
+}

@@ -284,7 +284,7 @@ export const ChatMessages = React.memo(function ChatMessages({ className }: { cl
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.9 }}
             onClick={scrollToBottom}
-            className="absolute bottom-4 right-4 md:bottom-6 md:right-8 p-2 bg-background/80 backdrop-blur-md border border-border/50 rounded-full shadow-lg text-foreground hover:bg-muted hover:shadow-xl transition-all z-10"
+            className="absolute bottom-4 right-4 md:bottom-6 md:right-8 p-2 bg-background/80 backdrop-blur-md border border-border/50 rounded-full text-foreground hover:bg-muted transition-all z-10"
             title="Scroll to bottom"
           >
             <ArrowDown className="w-4 h-4" />
@@ -336,13 +336,13 @@ const bubbleVariants = cva("relative flex flex-col min-w-0", {
     },
   },
   compoundVariants: [
-    { layout: "chatgpt", role: "user", className: "bg-muted text-foreground shadow-sm border border-border/50" },
+    { layout: "chatgpt", role: "user", className: "bg-muted text-foreground border border-border/50" },
     { layout: "chatgpt", role: "assistant", className: "bg-transparent text-foreground" },
-    { layout: "compact", role: "assistant", className: "bg-muted border border-border/50 text-foreground mr-auto shadow-sm" },
-    { layout: "claude", role: "user", className: "bg-muted/50 border border-border/50 text-foreground px-4 py-2.5 shadow-sm" },
-    { layout: "perplexity", role: "user", className: "bg-muted/50 border border-border/50 text-foreground px-4 py-2.5 shadow-sm" },
-    { layout: "minimal", role: "user", className: "bg-muted/50 border border-border/50 text-foreground px-4 py-2.5 shadow-sm" },
-    { layout: "enterprise", role: "assistant", className: "bg-muted/50 border border-border/50 text-foreground shadow-sm" },
+    { layout: "compact", role: "assistant", className: "bg-muted border border-border/50 text-foreground mr-auto" },
+    { layout: "claude", role: "user", className: "bg-muted/50 border border-border/50 text-foreground px-4 py-2.5" },
+    { layout: "perplexity", role: "user", className: "bg-muted/50 border border-border/50 text-foreground px-4 py-2.5" },
+    { layout: "minimal", role: "user", className: "bg-muted/50 border border-border/50 text-foreground px-4 py-2.5" },
+    { layout: "enterprise", role: "assistant", className: "bg-muted/50 border border-border/50 text-foreground" },
   ],
 });
 
@@ -373,7 +373,7 @@ export const ChatMessage = React.memo(function ChatMessage({ message }: { messag
   // Determine dynamic classes that rely on color mapping
   const getDynamicUserClasses = () => {
     if (!isUser) return "";
-    if (layout === "compact" || layout === "enterprise") return activeTheme.bg + " ml-auto shadow-sm";
+    if (layout === "compact" || layout === "enterprise") return activeTheme.bg + "ml-auto";
     if (layout === "chatgpt" && color !== "default") return activeTheme.bg;
     return "";
   };
@@ -556,7 +556,7 @@ const inputContainerVariants = cva("relative w-full transition-all duration-300"
   variants: {
     variant: {
       standard: "border-t bg-background px-4 py-4",
-      floating: "bg-background border shadow-xl px-4 py-4",
+      floating: "bg-background border px-4 py-4",
       command: "border-t bg-background px-4 py-4",
       multiline: "border-t bg-muted/20 px-4 py-4",
       workspace: "border border-border/60 bg-card m-4 p-4",
@@ -684,7 +684,7 @@ export const ChatInput = React.memo(function ChatInput({ onFileUpload, onImageUp
       className={cn(
         inputContainerVariants({ variant: inputVariant }),
         (inputVariant === "floating" || inputVariant === "workspace") && shapeClass,
-        !hasMessages && "max-w-2xl mx-auto border-transparent shadow-none bg-transparent",
+        !hasMessages && "max-w-2xl mx-auto border-transparent bg-transparent",
         hasMessages && inputVariant === "floating" && "absolute bottom-4 left-4 right-4 md:left-1/2 md:-translate-x-1/2 md:w-full md:max-w-3xl z-10"
       )}
     >
@@ -728,7 +728,7 @@ export const ChatInput = React.memo(function ChatInput({ onFileUpload, onImageUp
           activeTheme.ring,
           getInputShape(),
           getInputSpacing(),
-          isRounded ? "focus-within:ring-2 shadow-sm" : "focus-within:ring-1 shadow-sm"
+          isRounded ? "focus-within:ring-2" : "focus-within:ring-1"
         )}
       >
         {/* Attachment dropdown */}
@@ -751,7 +751,7 @@ export const ChatInput = React.memo(function ChatInput({ onFileUpload, onImageUp
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.92, y: 6 }}
                 transition={{ duration: 0.15 }}
-                className="absolute bottom-full left-0 mb-2 w-48 rounded-xl border border-border/60 bg-background shadow-xl overflow-hidden z-50"
+                className="absolute bottom-full left-0 mb-2 w-48 rounded-xl border border-border/60 bg-background overflow-hidden z-50"
               >
                 <button
                   type="button"
@@ -877,7 +877,7 @@ export const ChatPromptSuggestions = React.memo(function ChatPromptSuggestions({
           onClick={() => {
             setInput(prompt);
           }}
-          className={cn("text-sm px-4 py-2 border border-border/60 bg-background/50 hover:bg-muted transition-colors text-muted-foreground hover:text-foreground shadow-sm",
+          className={cn("text-sm px-4 py-2 border border-border/60 bg-background/50 hover:bg-muted transition-colors text-muted-foreground hover:text-foreground",
             btnShapeClass === "rounded-md" ? "rounded-xl" : btnShapeClass === "rounded-none" ? "rounded-none" : "rounded-2xl"
           )}
         >

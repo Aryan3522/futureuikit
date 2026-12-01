@@ -241,7 +241,7 @@ const CollapsibleRoot = React.forwardRef<HTMLDivElement, CollapsibleRootProps>(
           onOpenChange={actualOnOpenChange}
           className={cn(
             layout === "contained" && cn("border", theme.border, theme.bg, shapeClass),
-            layout === "card" && cn("border", theme.border, theme.bg, "shadow-sm hover:shadow-md transition-shadow duration-300", shapeClass),
+            layout === "card" && cn("border", theme.border, theme.bg, "transition-shadow duration-300", shapeClass),
             className
           )}
           {...props}

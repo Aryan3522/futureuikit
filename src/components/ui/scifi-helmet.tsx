@@ -31,8 +31,74 @@ function detectLowEnd(): boolean {
   return false;
 }
 
+export type ScifiHelmetColor =
+  | "default"
+  | "blue"
+  | "emerald"
+  | "rose"
+  | "amber"
+  | "violet"
+  | "indigo"
+  | "sky"
+  | "slate"
+  | "orange";
+
+const scifiHelmetColors: Record<ScifiHelmetColor, { container: string; spinner: string; light: string }> = {
+  default: {
+    container: "bg-transparent",
+    spinner: "border-t-primary",
+    light: "#aaccff",
+  },
+  blue: {
+    container: "bg-blue-500/5 border border-blue-600/20 dark:bg-blue-500/10 dark:border-blue-500/25",
+    spinner: "border-t-blue-600 dark:border-t-blue-500",
+    light: "#60a5fa",
+  },
+  emerald: {
+    container: "bg-emerald-500/5 border border-emerald-500/20 dark:bg-emerald-500/10 dark:border-emerald-500/25",
+    spinner: "border-t-emerald-500",
+    light: "#34d399",
+  },
+  rose: {
+    container: "bg-rose-500/5 border border-rose-500/20 dark:bg-rose-500/10 dark:border-rose-500/25",
+    spinner: "border-t-rose-500",
+    light: "#fb7185",
+  },
+  amber: {
+    container: "bg-amber-500/5 border border-amber-500/20 dark:bg-amber-500/10 dark:border-amber-500/25",
+    spinner: "border-t-amber-500",
+    light: "#fbbf24",
+  },
+  violet: {
+    container: "bg-violet-500/5 border border-violet-600/20 dark:bg-violet-500/10 dark:border-violet-500/25",
+    spinner: "border-t-violet-600 dark:border-t-violet-500",
+    light: "#a78bfa",
+  },
+  indigo: {
+    container: "bg-indigo-500/5 border border-indigo-600/20 dark:bg-indigo-500/10 dark:border-indigo-500/25",
+    spinner: "border-t-indigo-600 dark:border-t-indigo-500",
+    light: "#818cf8",
+  },
+  sky: {
+    container: "bg-sky-500/5 border border-sky-500/20 dark:bg-sky-500/10 dark:border-sky-500/25",
+    spinner: "border-t-sky-500",
+    light: "#38bdf8",
+  },
+  slate: {
+    container: "bg-slate-500/5 border border-slate-600/20 dark:bg-slate-500/10 dark:border-slate-500/25",
+    spinner: "border-t-slate-600 dark:border-t-slate-400",
+    light: "#94a3b8",
+  },
+  orange: {
+    container: "bg-orange-500/5 border border-orange-500/20 dark:bg-orange-500/10 dark:border-orange-500/25",
+    spinner: "border-t-orange-500",
+    light: "#fb923c",
+  },
+};
+
 interface ModelProps {
   className?: string;
+  color?: ScifiHelmetColor;
   autoRotate?: boolean;
   rotationSpeed?: number;
   enableControls?: boolean;
@@ -105,11 +171,11 @@ const AutoFitModel = React.memo(function AutoFitModel({
   );
 });
 
-function CanvasLoader() {
+function CanvasLoader({ spinnerClass }: { spinnerClass: string }) {
   return (
     <Html center>
       <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 rounded-full border-4 border-muted-foreground/20 border-t-primary animate-spin" />
+        <div className={cn("w-8 h-8 rounded-full border-4 border-muted-foreground/20 animate-spin", spinnerClass)} />
       </div>
     </Html>
   );
@@ -117,6 +183,7 @@ function CanvasLoader() {
 
 export function ScifiHelmet({
   className,
+  color = "default",
   autoRotate = true,
   rotationSpeed = 1,
   enableControls = true,
@@ -127,9 +194,10 @@ export function ScifiHelmet({
   animation = true,
 }: ModelProps) {
   const [lowEnd] = useState(detectLowEnd);
+  const palette = scifiHelmetColors[color] ?? scifiHelmetColors.default;
 
   return (
-    <div className={cn("relative w-full h-full", className)}>
+    <div className={cn("relative w-full h-full", palette.container, className)}>
       <Canvas
         dpr={lowEnd ? 1 : [1, 1.5]}
         gl={{
@@ -149,13 +217,13 @@ export function ScifiHelmet({
       >
         <ambientLight intensity={lowEnd ? 0.9 : 0.7} />
         <directionalLight position={[10, 15, 10]} intensity={lowEnd ? 1.5 : 2.0} castShadow={shadows && !lowEnd} />
-        {!lowEnd && <directionalLight position={[-10, 8, -10]} intensity={0.8} color="#aaccff" />}
+        {!lowEnd && <directionalLight position={[-10, 8, -10]} intensity={0.8} color={palette.light} />}
         {!lowEnd && <directionalLight position={[0, -10, 5]} intensity={0.4} color="#ffffff" />}
 
         {/* Lightweight env on low-end — no background rendering */}
         <Environment preset={lowEnd ? "sunset" : undefined} files={lowEnd ? undefined : "/hdr/kloppenheim_06_1k.hdr"} background={false} />
 
-        <Suspense fallback={<CanvasLoader />}>
+        <Suspense fallback={<CanvasLoader spinnerClass={palette.spinner} />}>
           <AutoFitModel url="/models/bike.glb" scaleMultiplier={scale} animation={animation} />
         </Suspense>
 

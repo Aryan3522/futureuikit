@@ -1,0 +1,1880 @@
+{
+  "name": "futureuikit",
+  "homepage": "https://futureuikit.vercel.app",
+  "total": 91,
+  "installCommand": "npx futureuikit add <name>",
+  "itemEndpoint": "https://futureuikit.vercel.app/api/registry/{name}",
+  "items": [
+    {
+      "name": "GutterLines",
+      "title": "GutterLines",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard GutterLines component.",
+      "install": "npx futureuikit add GutterLines",
+      "docsUrl": "https://futureuikit.vercel.app/components/GutterLines",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/GutterLines",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/GutterLines.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "title": "Accordion",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Accordion component.",
+      "install": "npx futureuikit add accordion",
+      "docsUrl": "https://futureuikit.vercel.app/components/accordion",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/accordion",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "futureuikit",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "title": "Alert",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "Inline alert banners with solid, soft, and outline styles, icons, and dismissal.",
+      "isNew": true,
+      "install": "npx futureuikit add alert",
+      "docsUrl": "https://futureuikit.vercel.app/components/alert",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/alert",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "title": "Alert Dialog",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Alert Dialog component.",
+      "install": "npx futureuikit add alert-dialog",
+      "docsUrl": "https://futureuikit.vercel.app/components/alert-dialog",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/alert-dialog",
+      "dependencies": [
+        "@radix-ui/react-alert-dialog",
+        "@radix-ui/react-slot",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/alert-dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "title": "Aspect Ratio",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Aspect Ratio component.",
+      "install": "npx futureuikit add aspect-ratio",
+      "docsUrl": "https://futureuikit.vercel.app/components/aspect-ratio",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/aspect-ratio",
+      "dependencies": [
+        "@radix-ui/react-aspect-ratio"
+      ],
+      "files": [
+        {
+          "path": "components/ui/aspect-ratio.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "avatar",
+      "title": "Avatar",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "An avatar with image fallback, status dot, colors, sizes, and stackable groups.",
+      "isNew": true,
+      "install": "npx futureuikit add avatar",
+      "docsUrl": "https://futureuikit.vercel.app/components/avatar",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/avatar",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "badge",
+      "title": "Badge",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A small status descriptor for UI elements.",
+      "install": "npx futureuikit add badge",
+      "docsUrl": "https://futureuikit.vercel.app/components/badge",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/badge",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/badge.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "basic-card",
+      "title": "Basic Card",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Basic Card component.",
+      "install": "npx futureuikit add basic-card",
+      "docsUrl": "https://futureuikit.vercel.app/components/basic-card",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/basic-card",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/basic-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "basic-loader",
+      "title": "Basic Loader",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A modern, animated loading indicator with multiple visual styles.",
+      "install": "npx futureuikit add basic-loader",
+      "docsUrl": "https://futureuikit.vercel.app/components/basic-loader",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/basic-loader",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/basic-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "bento-grid",
+      "title": "Bento Grid",
+      "type": "registry:ui",
+      "category": "layout",
+      "description": "A responsive bento feature grid with spanning tiles, hover glow, and staggered reveals.",
+      "isNew": true,
+      "install": "npx futureuikit add bento-grid",
+      "docsUrl": "https://futureuikit.vercel.app/components/bento-grid",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/bento-grid",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/bento-grid.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "boxy-bounce",
+      "title": "Bouncy Loader",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Bouncy Loader component.",
+      "install": "npx futureuikit add boxy-bounce",
+      "docsUrl": "https://futureuikit.vercel.app/components/boxy-bounce",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/boxy-bounce",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/boxy-bounce-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "boxy-rotate",
+      "title": "Rotating Loader",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Rotating Loader component.",
+      "install": "npx futureuikit add boxy-rotate",
+      "docsUrl": "https://futureuikit.vercel.app/components/boxy-rotate",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/boxy-rotate",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/boxy-rotate-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "boxy-shift",
+      "title": "Boxy Loader",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Boxy Loader component.",
+      "install": "npx futureuikit add boxy-shift",
+      "docsUrl": "https://futureuikit.vercel.app/components/boxy-shift",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/boxy-shift",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/boxy-shift-loader.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "title": "Breadcrumb",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standalone breadcrumb trail with separators, colors, and collapse support.",
+      "isNew": true,
+      "install": "npx futureuikit add breadcrumb",
+      "docsUrl": "https://futureuikit.vercel.app/components/breadcrumb",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/breadcrumb",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "button",
+      "title": "Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Button component.",
+      "install": "npx futureuikit add button",
+      "docsUrl": "https://futureuikit.vercel.app/components/button",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/button",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "calendar",
+      "title": "Calendar",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Calendar component.",
+      "install": "npx futureuikit add calendar",
+      "docsUrl": "https://futureuikit.vercel.app/components/calendar",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/calendar",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/internal/calendar-context.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "title": "Card",
+      "type": "registry:ui",
+      "category": "layout",
+      "description": "A set of modular card components including Header, Title, Description, Content, and Footer.",
+      "install": "npx futureuikit add card",
+      "docsUrl": "https://futureuikit.vercel.app/components/card",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/card",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "title": "Checkbox",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "An animated checkbox with a spring check mark, colors, shapes, and label support.",
+      "isNew": true,
+      "install": "npx futureuikit add checkbox",
+      "docsUrl": "https://futureuikit.vercel.app/components/checkbox",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/checkbox",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "clay-morph-button",
+      "title": "Clay Morphism Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A premium, modern Claymorphism button with soft 3D extrusion, inner highlights, and tactile press effects.",
+      "install": "npx futureuikit add clay-morph-button",
+      "docsUrl": "https://futureuikit.vercel.app/components/clay-morph-button",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/clay-morph-button",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/clay-morph-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "title": "Collapsible",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Collapsible component with layout variants, color themes, and cinematic animations.",
+      "install": "npx futureuikit add collapsible",
+      "docsUrl": "https://futureuikit.vercel.app/components/collapsible",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/collapsible",
+      "dependencies": [
+        "@radix-ui/react-collapsible",
+        "class-variance-authority",
+        "framer-motion",
+        "futureuikit"
+      ],
+      "files": [
+        {
+          "path": "components/ui/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "title": "Context Menu",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Context Menu component with layout variants, color themes, and premium styling.",
+      "install": "npx futureuikit add context-menu",
+      "docsUrl": "https://futureuikit.vercel.app/components/context-menu",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/context-menu",
+      "dependencies": [
+        "@radix-ui/react-context-menu",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cta-banner",
+      "title": "CTA Banner",
+      "type": "registry:ui",
+      "category": "layout",
+      "description": "A call-to-action section with gradient, glass, and outline styles plus animated entrance.",
+      "isNew": true,
+      "install": "npx futureuikit add cta-banner",
+      "docsUrl": "https://futureuikit.vercel.app/components/cta-banner",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/cta-banner",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/cta-banner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "cursor-glow-button",
+      "title": "Cursor Glow Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Cursor Glow Button component with layout variants, color themes, and spacing options.",
+      "install": "npx futureuikit add cursor-glow-button",
+      "docsUrl": "https://futureuikit.vercel.app/components/cursor-glow-button",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/cursor-glow-button",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/cursor-glow-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "title": "Date Picker",
+      "type": "registry:ui",
+      "category": "form",
+      "description": "A self-contained date picker with an animated popover calendar, month navigation, and colors.",
+      "isNew": true,
+      "install": "npx futureuikit add date-picker",
+      "docsUrl": "https://futureuikit.vercel.app/components/date-picker",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/date-picker",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/date-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dock",
+      "title": "Dock",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Dock component.",
+      "install": "npx futureuikit add dock",
+      "docsUrl": "https://futureuikit.vercel.app/components/dock",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/dock",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dock.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dot-background",
+      "title": "Dot Background",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Dot Background component.",
+      "install": "npx futureuikit add dot-background",
+      "docsUrl": "https://futureuikit.vercel.app/components/dot-background",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/dot-background",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/ui/dot-background.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "title": "Drawer",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Drawer component.",
+      "install": "npx futureuikit add drawer",
+      "docsUrl": "https://futureuikit.vercel.app/components/drawer",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/drawer",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/drawer.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "title": "Dropdown Menu",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Dropdown Menu component with uniquely distinct premium variants and animations.",
+      "install": "npx futureuikit add dropdown-menu",
+      "docsUrl": "https://futureuikit.vercel.app/components/dropdown-menu",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/dropdown-menu",
+      "dependencies": [
+        "@radix-ui/react-dropdown-menu",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/dropdown-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "empty-state",
+      "title": "Empty State",
+      "type": "registry:ui",
+      "category": "feedback",
+      "description": "A polished empty-state placeholder with icon, copy, and action slots.",
+      "isNew": true,
+      "install": "npx futureuikit add empty-state",
+      "docsUrl": "https://futureuikit.vercel.app/components/empty-state",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/empty-state",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/empty-state.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "error-page",
+      "title": "Error Page",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Error Page component.",
+      "install": "npx futureuikit add error-page",
+      "docsUrl": "https://futureuikit.vercel.app/components/error-page",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/error-page",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/error-page.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "expanding-card",
+      "title": "Expanding Flex Card",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Expanding Flex Card component.",
+      "install": "npx futureuikit add expanding-card",
+      "docsUrl": "https://futureuikit.vercel.app/components/expanding-card",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/expanding-card",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/expanding-flex-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "faq",
+      "title": "FAQ",
+      "type": "registry:ui",
+      "category": "layout",
+      "description": "A frequently-asked-questions section with smooth height animation and accessible disclosure.",
+      "isNew": true,
+      "install": "npx futureuikit add faq",
+      "docsUrl": "https://futureuikit.vercel.app/components/faq",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/faq",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/faq.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "file-upload",
+      "title": "FileUpload",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI FileUpload component.",
+      "install": "npx futureuikit add file-upload",
+      "docsUrl": "https://futureuikit.vercel.app/components/file-upload",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/file-upload",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/file-upload.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "footer",
+      "title": "Footer",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A minimal, modern footer component with branding, navigation links, and external social links.",
+      "install": "npx futureuikit add footer",
+      "docsUrl": "https://futureuikit.vercel.app/components/footer",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/footer",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/ui/footer.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glass-panel",
+      "title": "Glass Panel",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Glass Panel component.",
+      "install": "npx futureuikit add glass-panel",
+      "docsUrl": "https://futureuikit.vercel.app/components/glass-panel",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/glass-panel",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/glass-panel.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "glowy",
+      "title": "Glowy Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Glowy Button component.",
+      "install": "npx futureuikit add glowy",
+      "docsUrl": "https://futureuikit.vercel.app/components/glowy",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/glowy",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/glowy-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "highlighter",
+      "title": "Highlighter",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Highlighter component.",
+      "install": "npx futureuikit add highlighter",
+      "docsUrl": "https://futureuikit.vercel.app/components/highlighter",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/highlighter",
+      "dependencies": [
+        "motion",
+        "rough-notation"
+      ],
+      "files": [
+        {
+          "path": "components/ui/highlighter.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-card",
+      "title": "Hover Card",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Hover Card component.",
+      "install": "npx futureuikit add hover-card",
+      "docsUrl": "https://futureuikit.vercel.app/components/hover-card",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/hover-card",
+      "dependencies": [
+        "@radix-ui/react-hover-card"
+      ],
+      "files": [
+        {
+          "path": "components/ui/hover-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "hover-glare-card",
+      "title": "Hover Glare Card",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Hover Glare Card component.",
+      "install": "npx futureuikit add hover-glare-card",
+      "docsUrl": "https://futureuikit.vercel.app/components/hover-glare-card",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/hover-glare-card",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/hover-glare-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "infinite-slider",
+      "title": "Infinite Carousel Slider",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Infinite Carousel Slider component.",
+      "install": "npx futureuikit add infinite-slider",
+      "docsUrl": "https://futureuikit.vercel.app/components/infinite-slider",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/infinite-slider",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/carousel-slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "title": "Input",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A premium text input with variants, colors, sizes, and icon slots.",
+      "isNew": true,
+      "install": "npx futureuikit add input",
+      "docsUrl": "https://futureuikit.vercel.app/components/input",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/input",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "input-otp",
+      "title": "Input Otp",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Input Otp component.",
+      "install": "npx futureuikit add input-otp",
+      "docsUrl": "https://futureuikit.vercel.app/components/input-otp",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/input-otp",
+      "dependencies": [
+        "class-variance-authority",
+        "input-otp",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/input-otp.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "kbd",
+      "title": "Kbd",
+      "type": "registry:ui",
+      "category": "utility",
+      "description": "A keyboard-key chip for shortcuts, with sizes and key-combo grouping.",
+      "isNew": true,
+      "install": "npx futureuikit add kbd",
+      "docsUrl": "https://futureuikit.vercel.app/components/kbd",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/kbd",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "label",
+      "title": "Label",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A form label with size and color variants, plus required-field indicator.",
+      "isNew": true,
+      "install": "npx futureuikit add label",
+      "docsUrl": "https://futureuikit.vercel.app/components/label",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/label",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "title": "Circle Navigation Menu",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Circle Navigation Menu component.",
+      "install": "npx futureuikit add menu",
+      "docsUrl": "https://futureuikit.vercel.app/components/menu",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/menu",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/nav-menu.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "menubar",
+      "title": "Menubar",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Menubar component.",
+      "install": "npx futureuikit add menubar",
+      "docsUrl": "https://futureuikit.vercel.app/components/menubar",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/menubar",
+      "dependencies": [
+        "@radix-ui/react-menubar",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/menubar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "minimal-button",
+      "title": "Minimal Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "An ultra-clean, modern button focused on typography, precise spacing, and subtle interactions.",
+      "install": "npx futureuikit add minimal-button",
+      "docsUrl": "https://futureuikit.vercel.app/components/minimal-button",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/minimal-button",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/minimal-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "modal",
+      "title": "Modal",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Modal component.",
+      "install": "npx futureuikit add modal",
+      "docsUrl": "https://futureuikit.vercel.app/components/modal",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/modal",
+      "dependencies": [
+        "@radix-ui/react-dialog",
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/modal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "navbar",
+      "title": "Navbar",
+      "type": "registry:ui",
+      "category": "navigation",
+      "description": "A standalone responsive navbar with glass blur, scroll elevation, and an animated mobile menu.",
+      "isNew": true,
+      "install": "npx futureuikit add navbar",
+      "docsUrl": "https://futureuikit.vercel.app/components/navbar",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/navbar",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/navbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "nexus-card",
+      "title": "Nexus Card",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Nexus Card component.",
+      "install": "npx futureuikit add nexus-card",
+      "docsUrl": "https://futureuikit.vercel.app/components/nexus-card",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/nexus-card",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/nexus-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "otp-input",
+      "title": "Premium OTP Input",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A highly polished OTP verification component with persistent glowing borders, spring-powered overlapping transitions, and in-box icon morphing.",
+      "install": "npx futureuikit add otp-input",
+      "docsUrl": "https://futureuikit.vercel.app/components/otp-input",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/otp-input",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/otp-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "title": "Pagination",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Pagination component.",
+      "install": "npx futureuikit add pagination",
+      "docsUrl": "https://futureuikit.vercel.app/components/pagination",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/pagination",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pagination.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "perspective-grid",
+      "title": "Perspective Grid",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Perspective Grid component.",
+      "install": "npx futureuikit add perspective-grid",
+      "docsUrl": "https://futureuikit.vercel.app/components/perspective-grid",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/perspective-grid",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/ui/perspective-grid.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "point-cursor",
+      "title": "Point Cursor",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Point Cursor component.",
+      "install": "npx futureuikit add point-cursor",
+      "docsUrl": "https://futureuikit.vercel.app/components/point-cursor",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/point-cursor",
+      "dependencies": [
+        "clsx",
+        "framer-motion",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "components/ui/PointCursor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "title": "Popover",
+      "type": "registry:ui",
+      "category": "overlay",
+      "description": "A dependency-free popover primitive with spring entrance, side/align placement, and outside-click dismissal.",
+      "isNew": true,
+      "install": "npx futureuikit add popover",
+      "docsUrl": "https://futureuikit.vercel.app/components/popover",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/popover",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/popover.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "premium-upload-button",
+      "title": "Premium Upload Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A premium, highly interactive file upload button with various design variants, success states, and robust error handling.",
+      "install": "npx futureuikit add premium-upload-button",
+      "docsUrl": "https://futureuikit.vercel.app/components/premium-upload-button",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/premium-upload-button",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/premium-upload-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "pricing",
+      "title": "Pricing",
+      "type": "registry:ui",
+      "category": "layout",
+      "description": "A premium pricing section with tier cards, a monthly/yearly toggle, and a highlighted plan.",
+      "isNew": true,
+      "install": "npx futureuikit add pricing",
+      "docsUrl": "https://futureuikit.vercel.app/components/pricing",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/pricing",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/pricing.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "primary",
+      "title": "Primary Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Primary Button component.",
+      "install": "npx futureuikit add primary",
+      "docsUrl": "https://futureuikit.vercel.app/components/primary",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/primary",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/primary-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "Animated linear and circular progress indicators with colors and sizes.",
+      "isNew": true,
+      "install": "npx futureuikit add progress",
+      "docsUrl": "https://futureuikit.vercel.app/components/progress",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/progress",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "title": "Radio Group",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Radio Group component.",
+      "install": "npx futureuikit add radio-group",
+      "docsUrl": "https://futureuikit.vercel.app/components/radio-group",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/radio-group",
+      "dependencies": [
+        "@radix-ui/react-radio-group",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "title": "Resizable",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Resizable component.",
+      "install": "npx futureuikit add resizable",
+      "docsUrl": "https://futureuikit.vercel.app/components/resizable",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/resizable",
+      "dependencies": [
+        "lucide-react",
+        "react-resizable-panels@^2.1.9"
+      ],
+      "files": [
+        {
+          "path": "components/ui/resizable.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "title": "Scroll Area",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Scroll Area component.",
+      "install": "npx futureuikit add scroll-area",
+      "docsUrl": "https://futureuikit.vercel.app/components/scroll-area",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/scroll-area",
+      "dependencies": [
+        "@radix-ui/react-scroll-area"
+      ],
+      "files": [
+        {
+          "path": "components/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-progress",
+      "title": "Scroll Progress",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A high-performance scroll progress indicator with smooth spring-based animations powered by Framer Motion.",
+      "install": "npx futureuikit add scroll-progress",
+      "docsUrl": "https://futureuikit.vercel.app/components/scroll-progress",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/scroll-progress",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/ScrollProgress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "scroll-text-reveal",
+      "title": "Scroll Text Reveal",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A text reveal animation on scroll.",
+      "install": "npx futureuikit add scroll-text-reveal",
+      "docsUrl": "https://futureuikit.vercel.app/components/scroll-text-reveal",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/scroll-text-reveal",
+      "dependencies": [
+        "clsx",
+        "framer-motion",
+        "tailwind-merge"
+      ],
+      "files": [
+        {
+          "path": "components/ui/scroll-text-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "title": "Search",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Search component.",
+      "install": "npx futureuikit add search",
+      "docsUrl": "https://futureuikit.vercel.app/components/search",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/search",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/search.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "search-input",
+      "title": "Search Input",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Search Input component.",
+      "install": "npx futureuikit add search-input",
+      "docsUrl": "https://futureuikit.vercel.app/components/search-input",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/search-input",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/search-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "title": "Select",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Select component.",
+      "install": "npx futureuikit add select",
+      "docsUrl": "https://futureuikit.vercel.app/components/select",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/select",
+      "dependencies": [
+        "@radix-ui/react-popover",
+        "@radix-ui/react-slot",
+        "@tanstack/react-virtual",
+        "class-variance-authority",
+        "cmdk",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/select.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "title": "Separator",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "Horizontal and vertical dividers with solid, dashed, and gradient styles plus inline labels.",
+      "isNew": true,
+      "install": "npx futureuikit add separator",
+      "docsUrl": "https://futureuikit.vercel.app/components/separator",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/separator",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "title": "Sidebar",
+      "type": "registry:ui",
+      "category": "navigation",
+      "description": "A collapsible app-shell sidebar with animated width, grouped nav items, and badges.",
+      "isNew": true,
+      "install": "npx futureuikit add sidebar",
+      "docsUrl": "https://futureuikit.vercel.app/components/sidebar",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/sidebar",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sidebar-button",
+      "title": "Sidebar Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Sidebar Button component.",
+      "install": "npx futureuikit add sidebar-button",
+      "docsUrl": "https://futureuikit.vercel.app/components/sidebar-button",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/sidebar-button",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sidebar-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "title": "Skeleton",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Skeleton component.",
+      "install": "npx futureuikit add skeleton",
+      "docsUrl": "https://futureuikit.vercel.app/components/skeleton",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/skeleton",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "components/ui/skeleton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "skeuomorphic-button",
+      "title": "Skeuomorphic Button",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A premium, production-ready skeuomorphic button with realistic depth, tactile interactions, and modern aesthetics.",
+      "install": "npx futureuikit add skeuomorphic-button",
+      "docsUrl": "https://futureuikit.vercel.app/components/skeuomorphic-button",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/skeuomorphic-button",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/SkeuomorphicButton.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slide-up-reveal",
+      "title": "Slide Up Reveal",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A premium futuristic reveal component that feels like physically lifting a landscape cloth to reveal an OS underneath.",
+      "install": "npx futureuikit add slide-up-reveal",
+      "docsUrl": "https://futureuikit.vercel.app/components/slide-up-reveal",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/slide-up-reveal",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slide-up-reveal.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "slider",
+      "title": "Slider",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Slider component.",
+      "install": "npx futureuikit add slider",
+      "docsUrl": "https://futureuikit.vercel.app/components/slider",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/slider",
+      "dependencies": [
+        "@radix-ui/react-slider",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "sonner",
+      "title": "Sonner",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Sonner component.",
+      "install": "npx futureuikit add sonner",
+      "docsUrl": "https://futureuikit.vercel.app/components/sonner",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/sonner",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react",
+        "next-themes",
+        "sonner"
+      ],
+      "files": [
+        {
+          "path": "components/ui/sonner.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stats",
+      "title": "Stats",
+      "type": "registry:ui",
+      "category": "layout",
+      "description": "A stats section with spring count-up numbers that animate when scrolled into view.",
+      "isNew": true,
+      "install": "npx futureuikit add stats",
+      "docsUrl": "https://futureuikit.vercel.app/components/stats",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/stats",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stats.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "stepper",
+      "title": "Stepper",
+      "type": "registry:ui",
+      "category": "navigation",
+      "description": "A multi-step progress indicator with animated connectors, spring check marks, and vertical mode.",
+      "isNew": true,
+      "install": "npx futureuikit add stepper",
+      "docsUrl": "https://futureuikit.vercel.app/components/stepper",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/stepper",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/stepper.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "title": "Switch",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A spring-animated toggle switch with colors, sizes, shapes, and label support.",
+      "isNew": true,
+      "install": "npx futureuikit add switch",
+      "docsUrl": "https://futureuikit.vercel.app/components/switch",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/switch",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "Clean, composable table primitives with striped, bordered, and hoverable styles.",
+      "isNew": true,
+      "install": "npx futureuikit add table",
+      "docsUrl": "https://futureuikit.vercel.app/components/table",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/table",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tabs",
+      "title": "Tabs",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "Animated tabs with a sliding indicator, multiple variants, colors, and shapes.",
+      "isNew": true,
+      "install": "npx futureuikit add tabs",
+      "docsUrl": "https://futureuikit.vercel.app/components/tabs",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/tabs",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "testimonials",
+      "title": "Testimonials",
+      "type": "registry:ui",
+      "category": "layout",
+      "description": "A testimonial section with star ratings, shown as an infinite marquee or a static grid.",
+      "isNew": true,
+      "install": "npx futureuikit add testimonials",
+      "docsUrl": "https://futureuikit.vercel.app/components/testimonials",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/testimonials",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/testimonials.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-3d-flip",
+      "title": "Text 3d Flip",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Text 3d Flip component.",
+      "install": "npx futureuikit add text-3d-flip",
+      "docsUrl": "https://futureuikit.vercel.app/components/text-3d-flip",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/text-3d-flip",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/text-3d-flip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-system",
+      "title": "Typography System",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Typography System component.",
+      "install": "npx futureuikit add text-system",
+      "docsUrl": "https://futureuikit.vercel.app/components/text-system",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/text-system",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/typography.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "textarea",
+      "title": "Textarea",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A premium textarea with variants, colors, and optional auto-resize.",
+      "isNew": true,
+      "install": "npx futureuikit add textarea",
+      "docsUrl": "https://futureuikit.vercel.app/components/textarea",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/textarea",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/textarea.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "theme-toggle",
+      "title": "Theme Toggle",
+      "type": "registry:ui",
+      "category": "utility",
+      "description": "An animated dark/light mode toggle that flips the `dark` class and persists the choice.",
+      "isNew": true,
+      "install": "npx futureuikit add theme-toggle",
+      "docsUrl": "https://futureuikit.vercel.app/components/theme-toggle",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/theme-toggle",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/theme-toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toast",
+      "title": "Toast Notification",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Toast Notification component.",
+      "install": "npx futureuikit add toast",
+      "docsUrl": "https://futureuikit.vercel.app/components/toast",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/toast",
+      "dependencies": [
+        "@radix-ui/react-toast",
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/toast.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/internal/toaster.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "hooks/use-toast.ts",
+          "type": "registry:hook"
+        }
+      ]
+    },
+    {
+      "name": "toggle",
+      "title": "Toggle",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A Future UI Premium Toggle component (Switch) with CVA architecture.",
+      "install": "npx futureuikit add toggle",
+      "docsUrl": "https://futureuikit.vercel.app/components/toggle",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/toggle",
+      "dependencies": [
+        "class-variance-authority",
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/toggle.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "title": "Toggle Group",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A premium Toggle Group component with dynamic colors and variants.",
+      "install": "npx futureuikit add toggle-group",
+      "docsUrl": "https://futureuikit.vercel.app/components/toggle-group",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/toggle-group",
+      "dependencies": [
+        "@radix-ui/react-toggle-group",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "components/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tooltip",
+      "title": "Tooltip",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Tooltip component.",
+      "install": "npx futureuikit add tooltip",
+      "docsUrl": "https://futureuikit.vercel.app/components/tooltip",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/tooltip",
+      "dependencies": [
+        "@radix-ui/react-tooltip"
+      ],
+      "files": [
+        {
+          "path": "components/ui/tooltip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "typing-animation",
+      "title": "Typing Animation",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A standard Typing Animation component.",
+      "install": "npx futureuikit add typing-animation",
+      "docsUrl": "https://futureuikit.vercel.app/components/typing-animation",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/typing-animation",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/typing-animation.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "velocity-marquee",
+      "title": "Velocity Marquee",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "An interactive marquee grid of glowing cards.",
+      "install": "npx futureuikit add velocity-marquee",
+      "docsUrl": "https://futureuikit.vercel.app/components/velocity-marquee",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/velocity-marquee",
+      "dependencies": [
+        "framer-motion"
+      ],
+      "files": [
+        {
+          "path": "components/ui/velocity-marquee.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "components/internal/marquee-track.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    }
+  ]
+}

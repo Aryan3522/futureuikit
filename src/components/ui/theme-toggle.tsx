@@ -34,20 +34,32 @@ const toggleVariants = cva(
         rounded: "rounded-full",
         sharp: "rounded-[2px]",
       },
+      color: {
+        default: "border-border/60 text-foreground hover:bg-muted/60",
+        blue: "border-blue-600/40 text-blue-600 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-400 dark:hover:bg-blue-950/40",
+        emerald: "border-emerald-500/40 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-500/40 dark:text-emerald-400 dark:hover:bg-emerald-950/40",
+        rose: "border-rose-500/40 text-rose-600 hover:bg-rose-50 dark:border-rose-500/40 dark:text-rose-400 dark:hover:bg-rose-950/40",
+        amber: "border-amber-500/40 text-amber-600 hover:bg-amber-50 dark:border-amber-500/40 dark:text-amber-400 dark:hover:bg-amber-950/40",
+        violet: "border-violet-600/40 text-violet-600 hover:bg-violet-50 dark:border-violet-500/40 dark:text-violet-400 dark:hover:bg-violet-950/40",
+        indigo: "border-indigo-600/40 text-indigo-600 hover:bg-indigo-50 dark:border-indigo-500/40 dark:text-indigo-400 dark:hover:bg-indigo-950/40",
+        sky: "border-sky-500/40 text-sky-600 hover:bg-sky-50 dark:border-sky-500/40 dark:text-sky-400 dark:hover:bg-sky-950/40",
+        slate: "border-slate-600/40 text-slate-600 hover:bg-slate-100 dark:border-slate-500/40 dark:text-slate-400 dark:hover:bg-slate-900/50",
+        orange: "border-orange-500/40 text-orange-600 hover:bg-orange-50 dark:border-orange-500/40 dark:text-orange-400 dark:hover:bg-orange-950/40",
+      },
     },
-    defaultVariants: { size: "md", shape: "default" },
+    defaultVariants: { size: "md", shape: "default", color: "default" },
   }
 );
 
 export interface ThemeToggleProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "color">,
     VariantProps<typeof toggleVariants> {
   /** Called after the theme changes with the new mode. */
   onThemeChange?: (theme: "light" | "dark") => void;
 }
 
 const ThemeToggle = React.forwardRef<HTMLButtonElement, ThemeToggleProps>(
-  ({ className, size, shape, onThemeChange, onClick, ...props }, ref) => {
+  ({ className, size, shape, color = "default", onThemeChange, onClick, ...props }, ref) => {
     const [mounted, setMounted] = React.useState(false);
     const [isDark, setIsDark] = React.useState(false);
 
@@ -75,7 +87,7 @@ const ThemeToggle = React.forwardRef<HTMLButtonElement, ThemeToggleProps>(
         type="button"
         aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
         onClick={toggle}
-        className={cn(toggleVariants({ size, shape }), className)}
+        className={cn(toggleVariants({ size, shape, color }), className)}
         {...props}
       >
         <AnimatePresence mode="wait" initial={false}>

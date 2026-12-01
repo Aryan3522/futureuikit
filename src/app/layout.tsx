@@ -3,11 +3,22 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import AppProviders from "@/next/AppProviders";
 import { Footer } from "@/components/ui/footer";
-import { Header } from "@/components/ui/header";
+import { Header } from "@/components/internal/header";
 import Script from "next/script";
 import React from "react";
 import { Metadata, Viewport } from "next";
 import { Agentation } from "agentation";
+import { getRegistryStats } from "@/lib/registry-stats";
+import {
+  DISCORD_URL,
+  GITHUB_URL,
+  LICENSE_URL,
+  LINKEDIN_URL,
+  NPM_URL,
+  PACKAGE_VERSION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site-config";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -15,43 +26,41 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const BASE_URL = "https://futureuikit.vercel.app/";
+const registryStats = getRegistryStats();
+const BASE_URL = `${SITE_URL}/`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
 
   // ─── Primary Meta ───────────────────────────────────────────────────────────
   title: {
-    default: "Future UI — React 19 Component Library with Tailwind CSS 4 & Framer Motion",
-    template: "%s | Future UI",
+    default: `${SITE_NAME} — React 19 Component Library with Tailwind CSS 4 & Framer Motion`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Future UI is a free, open-source React 19 component library built with Tailwind CSS 4 and Framer Motion. Ship stunning, accessible, high-performance UIs in seconds. The best React UI library for modern web apps.",
+  description: `Future UI is a React 19 & Next.js component library built with Tailwind CSS 4 and Framer Motion. Install ${registryStats.registryCount} free registry components (${registryStats.totalLibraryCount}+ total), ${registryStats.iconsCount}+ animated icons, and ${registryStats.colorThemesCount}+ color themes with a single CLI command.`,
 
   // ─── Keywords ───────────────────────────────────────────────────────────────
   keywords: [
     "React 19 component library",
     "React UI library",
     "Next.js component library",
-    "Tailwind CSS UI components",
+    "Tailwind CSS 4 UI components",
     "Framer Motion components",
     "Future UI",
+    "futureuikit",
     "open source React components",
     "accessible UI components",
     "modern UI library",
     "React design system",
     "animated React components",
     "UI kit React",
-    "headless UI React",
-    "beautiful React components",
-    "free React UI library",
     "TypeScript UI components",
   ],
 
   // ─── Authorship & Canonical ──────────────────────────────────────────────────
-  authors: [{ name: "Future UI Team", url: BASE_URL }],
-  creator: "Future UI",
-  publisher: "Future UI",
+  authors: [{ name: "Aryan Hooda", url: GITHUB_URL }],
+  creator: "Aryan Hooda",
+  publisher: SITE_NAME,
   category: "Technology",
   alternates: {
     canonical: "/",
@@ -62,16 +71,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: BASE_URL,
-    siteName: "Future UI",
-    title: "Future UI — React 19 Component Library with Tailwind CSS 4 & Framer Motion",
-    description:
-      "Elevate your web apps with Future UI. A high-performance, accessible, and visually stunning React 19 component library powered by Tailwind CSS 4 and Framer Motion. Build faster, design better.",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} — React 19 Component Library with Tailwind CSS 4 & Framer Motion`,
+    description: `Ready-to-use React 19 & Tailwind CSS 4 components and full pages. ${registryStats.registryCount} free CLI components, ${registryStats.iconsCount}+ animated icons, and ${registryStats.colorThemesCount}+ color themes.`,
     images: [
       {
-        url: "/og-image.png", // 🔁 Create a 1200×630px OG image and place it in /public
+        url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Future UI — React 19 Component Library",
+        alt: `${SITE_NAME} — React 19 Component Library`,
         type: "image/png",
       },
     ],
@@ -80,11 +88,8 @@ export const metadata: Metadata = {
   // ─── Twitter / X Card ───────────────────────────────────────────────────────
   twitter: {
     card: "summary_large_image",
-    site: "@futureuikit", // 🔁 Replace with your Twitter/X handle
-    creator: "@futureui",
-    title: "Future UI — React 19 Component Library",
-    description:
-      "Ship stunning UIs in seconds. Free, open-source React 19 component library with Tailwind CSS 4 + Framer Motion.",
+    title: `${SITE_NAME} — React 19 Component Library`,
+    description: `Ship stunning UIs in seconds. ${registryStats.registryCount} free React 19 components + ${registryStats.iconsCount}+ animated icons with Tailwind CSS 4 & Framer Motion.`,
     images: ["/og-image.png"],
   },
 
@@ -93,15 +98,15 @@ export const metadata: Metadata = {
     icon: [
       { url: "/FUI.ico", sizes: "any" },
       { url: "/FUI.webp", type: "image/webp" },
-      { url: "/icon-192.webp", sizes: "192x192", type: "image/png" }, // 🔁 Add if available
-      { url: "/icon-512.webp", sizes: "512x512", type: "image/png" }, // 🔁 Add if available
+      { url: "/icon-192.webp", sizes: "192x192", type: "image/webp" },
+      { url: "/icon-512.webp", sizes: "512x512", type: "image/webp" },
     ],
     shortcut: "/FUI.webp",
     apple: "/FUI.webp",
   },
 
   // ─── Manifest ───────────────────────────────────────────────────────────────
-  manifest: "/site.webmanifest", // 🔁 Create /public/site.webmanifest (see note below)
+  manifest: "/site.webmanifest",
 
   // ─── Robots ─────────────────────────────────────────────────────────────────
   robots: {
@@ -121,12 +126,10 @@ export const metadata: Metadata = {
   // ─── Verification ───────────────────────────────────────────────────────────
   verification: {
     google: "PrvjZ6MJSP4TCXj26hfV4wj7yqaQZLfk-DUaL8VE3Ok",
-    // yandex: "your-yandex-token",   // 🔁 Add if targeting Russian market
-    // bing: "your-bing-token",        // 🔁 Add for Bing Webmaster Tools
   },
 
   // ─── App Links & Classification ─────────────────────────────────────────────
-  applicationName: "Future UI",
+  applicationName: SITE_NAME,
   referrer: "origin-when-cross-origin",
   formatDetection: {
     email: false,
@@ -138,9 +141,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 5, // ⚠️ Changed from 1 — Google penalizes user-scalable=no for accessibility
+  maximumScale: 5,
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },   // 🔁 Match your dark bg
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
   ],
 };
@@ -149,12 +152,21 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "Future UI",
+  name: SITE_NAME,
+  alternateName: "futureuikit",
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Web",
-  url: BASE_URL,
-  description:
-    "Future UI is a free, open-source React 19 component library built with Tailwind CSS 4 and Framer Motion for building stunning, accessible web interfaces.",
+  url: SITE_URL,
+  codeRepository: GITHUB_URL,
+  sameAs: [GITHUB_URL, NPM_URL, DISCORD_URL, LINKEDIN_URL],
+  description: `Future UI is a React 19 & Next.js component library built with Tailwind CSS 4 and Framer Motion, featuring ${registryStats.registryCount} free CLI components, ${registryStats.totalLibraryCount}+ total components, ${registryStats.iconsCount}+ animated icons, and ${registryStats.colorThemesCount}+ color themes.`,
+  featureList: [
+    `${registryStats.registryCount} free CLI-installable React 19 components`,
+    `${registryStats.totalLibraryCount}+ total components and page sections`,
+    `${registryStats.iconsCount}+ built-in animated icons via futureuikit/icons`,
+    `${registryStats.colorThemesCount}+ built-in color themes across light and dark modes`,
+    "Tailwind CSS 4 and Framer Motion native",
+  ],
   offers: {
     "@type": "Offer",
     price: "0",
@@ -162,13 +174,14 @@ const jsonLd = {
   },
   author: {
     "@type": "Organization",
-    name: "Future UI",
-    url: BASE_URL,
+    name: SITE_NAME,
+    url: SITE_URL,
+    sameAs: [GITHUB_URL, NPM_URL, DISCORD_URL, LINKEDIN_URL],
   },
   keywords:
-    "React component library, React 19, Tailwind CSS, Framer Motion, UI components, open source",
-  softwareVersion: "0.2.5", // 🔁 Keep updated with your actual version
-  license: "https://github.com/Aryan3522/future-ui/blob/main/LICENSE", // 🔁 Update if different
+    "React component library, React 19, Tailwind CSS 4, Framer Motion, Next.js UI components, futureuikit, open source",
+  softwareVersion: PACKAGE_VERSION,
+  license: LICENSE_URL,
 };
 
 export default function RootLayout({
@@ -192,7 +205,7 @@ export default function RootLayout({
           id="dark-mode"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{document.documentElement.classList.add('dark');}catch(_){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('fui-theme');var isDark=t?t==='dark':true;document.documentElement.classList.toggle('dark',isDark);document.documentElement.style.colorScheme=isDark?'dark':'light';}catch(_){document.documentElement.classList.add('dark');}})();`,
           }}
         />
       </head>

@@ -31,7 +31,7 @@ export type TerminalShape = "default" | "square" | "rounded" | "sharp";
 export type TerminalSpacing = "default" | "2x" | "4x" | "6x" | "8x";
 
 const terminalVariants = cva(
-  "relative overflow-hidden flex flex-col font-mono text-sm transition-shadow duration-300 shadow-xl",
+  "relative overflow-hidden flex flex-col font-mono text-sm transition-shadow duration-300",
   {
     variants: {
       variant: {
@@ -69,15 +69,15 @@ export interface TerminalProps extends React.HTMLAttributes<HTMLDivElement>, Var
 
 const colorThemeMap: Record<TerminalColor, string> = {
   default: "",
-  blue: "ring-1 ring-blue-500/50 shadow-[0_0_15px_rgba(59,130,246,0.3)]",
-  emerald: "ring-1 ring-emerald-500/50 shadow-[0_0_15px_rgba(16,185,129,0.3)]",
-  rose: "ring-1 ring-rose-500/50 shadow-[0_0_15px_rgba(244,63,94,0.3)]",
-  amber: "ring-1 ring-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.3)]",
-  violet: "ring-1 ring-violet-500/50 shadow-[0_0_15px_rgba(139,92,246,0.3)]",
-  indigo: "ring-1 ring-indigo-500/50 shadow-[0_0_15px_rgba(99,102,241,0.3)]",
-  sky: "ring-1 ring-sky-500/50 shadow-[0_0_15px_rgba(14,165,233,0.3)]",
-  slate: "ring-1 ring-slate-500/50 shadow-[0_0_15px_rgba(100,116,139,0.3)]",
-  orange: "ring-1 ring-orange-500/50 shadow-[0_0_15px_rgba(249,115,22,0.3)]",
+  blue: "ring-1 ring-blue-500/50",
+  emerald: "ring-1 ring-emerald-500/50",
+  rose: "ring-1 ring-rose-500/50",
+  amber: "ring-1 ring-amber-500/50",
+  violet: "ring-1 ring-violet-500/50",
+  indigo: "ring-1 ring-indigo-500/50",
+  sky: "ring-1 ring-sky-500/50",
+  slate: "ring-1 ring-slate-500/50",
+  orange: "ring-1 ring-orange-500/50",
 };
 
 const getShapeClass = (shape: TerminalShape) => {
@@ -119,7 +119,7 @@ const TerminalAppIcon = ({ variant }: { variant: TerminalVariant }) => {
   switch (variant) {
     case "macos":
       return (
-        <div className="w-full h-full bg-gradient-to-b from-foreground/80 to-foreground rounded-[22%] border border-foreground/40 flex flex-col overflow-hidden shadow-inner p-1">
+        <div className="w-full h-full bg-gradient-to-b from-foreground/80 to-foreground rounded-[22%] border border-foreground/40 flex flex-col overflow-hidden p-1">
           <div className="h-2.5 w-full flex items-center gap-[3px] px-1 mt-0.5">
              <div className="w-1.5 h-1.5 rounded-full bg-[#ff5f56]" />
              <div className="w-1.5 h-1.5 rounded-full bg-[#ffbd2e]" />
@@ -140,13 +140,13 @@ const TerminalAppIcon = ({ variant }: { variant: TerminalVariant }) => {
       );
     case "ubuntu":
       return (
-        <div className="w-full h-full bg-[#E95420] rounded-[22%] flex items-center justify-center shadow-inner">
+        <div className="w-full h-full bg-[#E95420] rounded-[22%] flex items-center justify-center">
           <div className="scale-150"><UbuntuIcon /></div>
         </div>
       );
     default:
       return (
-        <div className="w-full h-full bg-[#1a1b26] rounded-[22%] border border-border flex items-center justify-center shadow-inner">
+        <div className="w-full h-full bg-[#1a1b26] rounded-[22%] border border-border flex items-center justify-center">
           <TerminalIcon className="w-8 h-8 text-[#a9b1d6]" />
         </div>
       );
@@ -435,7 +435,7 @@ export const Terminal = React.forwardRef<HTMLDivElement, TerminalProps>(
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ type: "spring", bounce: 0.15, duration: 0.5 }}
-            className="w-16 h-16 absolute bottom-4 left-0 right-0 mx-auto z-50 cursor-pointer shadow-2xl hover:scale-105 transition-transform"
+            className="w-16 h-16 absolute bottom-4 left-0 right-0 mx-auto z-50 cursor-pointer hover:scale-105 transition-transform"
             onClick={handleContainerClick}
           >
             <TerminalAppIcon variant={variant as TerminalVariant} />

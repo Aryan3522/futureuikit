@@ -79,7 +79,7 @@ import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-// Custom / Magic UI imports
+// Custom Future UI imports
 import IconCloud from "@/components/ui/icon-cloud";
 import TypingAnimation from "@/components/ui/typing-animation";
 import { Highlighter } from "@/components/ui/highlighter";

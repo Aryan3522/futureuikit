@@ -13,14 +13,41 @@ import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-export interface ScrollTextRevealProps extends React.HTMLAttributes<HTMLSpanElement> {
+export type ScrollTextRevealColor =
+  | "default"
+  | "blue"
+  | "emerald"
+  | "rose"
+  | "amber"
+  | "violet"
+  | "indigo"
+  | "sky"
+  | "slate"
+  | "orange";
+
+const scrollTextRevealColors: Record<ScrollTextRevealColor, string> = {
+  default: "text-foreground",
+  blue: "text-blue-600 dark:text-blue-400",
+  emerald: "text-emerald-500 dark:text-emerald-400",
+  rose: "text-rose-500 dark:text-rose-400",
+  amber: "text-amber-500 dark:text-amber-400",
+  violet: "text-violet-600 dark:text-violet-400",
+  indigo: "text-indigo-600 dark:text-indigo-400",
+  sky: "text-sky-500 dark:text-sky-400",
+  slate: "text-slate-600 dark:text-slate-400",
+  orange: "text-orange-500 dark:text-orange-400",
+};
+
+export interface ScrollTextRevealProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
   children: string;
+  color?: ScrollTextRevealColor;
   container?: React.RefObject<HTMLElement | null>;
 }
 
 export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = React.memo(({ 
   children, 
   className, 
+  color = "default",
   container,
   ...props 
 }) => {
@@ -32,7 +59,7 @@ export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = React.memo(({
   });
 
   if (typeof children !== "string") {
-    return <span className={className} {...props}>{children}</span>;
+    return <span className={cn(scrollTextRevealColors[color], className)} {...props}>{children}</span>;
   }
 
   const characters = children.split("");
@@ -40,7 +67,7 @@ export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = React.memo(({
   return (
     <span 
       ref={containerRef} 
-      className={cn("inline-flex flex-wrap", className)} 
+      className={cn("inline-flex flex-wrap", scrollTextRevealColors[color], className)} 
       {...props}
     >
       {characters.map((char, index) => {

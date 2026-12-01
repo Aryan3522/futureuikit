@@ -39,16 +39,16 @@ const HoverGlareCardContext = React.createContext<HoverGlareCardContextType>({
 export const useHoverGlareCard = () => React.useContext(HoverGlareCardContext);
 
 export const hoverColorThemeMap: Record<HoverGlareCardColor, { glow: string; glowSecondary: string; text: string; textGlow: string; gradient: string; bgSoft: string; iconShadow: string; actionPrimary: string; actionSecondary: string; actionGhost: string; actionLink: string; actionHover: string; badgeText: string; badgeBorder: string; badgeShadow: string; }> = {
-  default: { glow: "hover:shadow-[0_0_40px_rgba(255,255,255,0.15)] hover:border-white/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:border-white/30", text: "text-white", textGlow: "0 0 20px rgba(255,255,255,0.8)", gradient: "from-white/40 via-white/10 to-transparent", bgSoft: "bg-white/10", iconShadow: "shadow-[0_0_20px_rgba(255,255,255,0.15)]", actionPrimary: "bg-white text-black hover:bg-white/90 shadow-[0_0_20px_rgba(255,255,255,0.2)]", actionSecondary: "bg-white/5 border border-white/10 text-white hover:bg-white/10", actionGhost: "hover:text-white", actionLink: "hover:text-white hover:border-white/50", actionHover: "hover:bg-white/10", badgeText: "text-foreground", badgeBorder: "border-white/10", badgeShadow: "shadow-[0_0_10px_rgba(255,255,255,0.1)]" },
-  blue: { glow: "hover:shadow-[0_0_40px_rgba(59,130,246,0.2)] hover:border-blue-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(59,130,246,0.1)] hover:border-blue-500/30", text: "text-blue-400", textGlow: "0 0 20px rgba(59,130,246,0.8)", gradient: "from-blue-500 via-blue-400/20 to-transparent", bgSoft: "bg-blue-500/20", iconShadow: "shadow-[0_0_20px_rgba(59,130,246,0.15)]", actionPrimary: "bg-blue-500 text-white hover:bg-blue-600 shadow-[0_0_20px_rgba(59,130,246,0.2)]", actionSecondary: "bg-white/5 border border-blue-500/20 text-blue-400 hover:bg-blue-500/10", actionGhost: "hover:text-blue-400", actionLink: "text-blue-400/70 hover:text-blue-400 hover:border-blue-500/50", actionHover: "hover:bg-blue-500/10", badgeText: "text-blue-400", badgeBorder: "border-blue-500/20", badgeShadow: "shadow-[0_0_10px_rgba(59,130,246,0.1)]" },
-  emerald: { glow: "hover:shadow-[0_0_40px_rgba(16,185,129,0.2)] hover:border-emerald-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(16,185,129,0.1)] hover:border-emerald-500/30", text: "text-emerald-400", textGlow: "0 0 20px rgba(16,185,129,0.8)", gradient: "from-emerald-500 via-emerald-400/20 to-transparent", bgSoft: "bg-emerald-500/20", iconShadow: "shadow-[0_0_20px_rgba(16,185,129,0.15)]", actionPrimary: "bg-emerald-500 text-white hover:bg-emerald-600 shadow-[0_0_20px_rgba(16,185,129,0.2)]", actionSecondary: "bg-white/5 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/10", actionGhost: "hover:text-emerald-400", actionLink: "text-emerald-400/70 hover:text-emerald-400 hover:border-emerald-500/50", actionHover: "hover:bg-emerald-500/10", badgeText: "text-emerald-400", badgeBorder: "border-emerald-500/20", badgeShadow: "shadow-[0_0_10px_rgba(16,185,129,0.1)]" },
-  rose: { glow: "hover:shadow-[0_0_40px_rgba(244,63,94,0.2)] hover:border-rose-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(244,63,94,0.1)] hover:border-rose-500/30", text: "text-rose-400", textGlow: "0 0 20px rgba(244,63,94,0.8)", gradient: "from-rose-500 via-rose-400/20 to-transparent", bgSoft: "bg-rose-500/20", iconShadow: "shadow-[0_0_20px_rgba(244,63,94,0.15)]", actionPrimary: "bg-rose-500 text-white hover:bg-rose-600 shadow-[0_0_20px_rgba(244,63,94,0.2)]", actionSecondary: "bg-white/5 border border-rose-500/20 text-rose-400 hover:bg-rose-500/10", actionGhost: "hover:text-rose-400", actionLink: "text-rose-400/70 hover:text-rose-400 hover:border-rose-500/50", actionHover: "hover:bg-rose-500/10", badgeText: "text-rose-400", badgeBorder: "border-rose-500/20", badgeShadow: "shadow-[0_0_10px_rgba(244,63,94,0.1)]" },
-  amber: { glow: "hover:shadow-[0_0_40px_rgba(245,158,11,0.2)] hover:border-amber-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(245,158,11,0.1)] hover:border-amber-500/30", text: "text-amber-400", textGlow: "0 0 20px rgba(245,158,11,0.8)", gradient: "from-amber-500 via-amber-400/20 to-transparent", bgSoft: "bg-amber-500/20", iconShadow: "shadow-[0_0_20px_rgba(245,158,11,0.15)]", actionPrimary: "bg-amber-500 text-white hover:bg-amber-600 shadow-[0_0_20px_rgba(245,158,11,0.2)]", actionSecondary: "bg-white/5 border border-amber-500/20 text-amber-400 hover:bg-amber-500/10", actionGhost: "hover:text-amber-400", actionLink: "text-amber-400/70 hover:text-amber-400 hover:border-amber-500/50", actionHover: "hover:bg-amber-500/10", badgeText: "text-amber-400", badgeBorder: "border-amber-500/20", badgeShadow: "shadow-[0_0_10px_rgba(245,158,11,0.1)]" },
-  violet: { glow: "hover:shadow-[0_0_40px_rgba(139,92,246,0.2)] hover:border-violet-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(139,92,246,0.1)] hover:border-violet-500/30", text: "text-violet-400", textGlow: "0 0 20px rgba(139,92,246,0.8)", gradient: "from-violet-500 via-violet-400/20 to-transparent", bgSoft: "bg-violet-500/20", iconShadow: "shadow-[0_0_20px_rgba(139,92,246,0.15)]", actionPrimary: "bg-violet-500 text-white hover:bg-violet-600 shadow-[0_0_20px_rgba(139,92,246,0.2)]", actionSecondary: "bg-white/5 border border-violet-500/20 text-violet-400 hover:bg-violet-500/10", actionGhost: "hover:text-violet-400", actionLink: "text-violet-400/70 hover:text-violet-400 hover:border-violet-500/50", actionHover: "hover:bg-violet-500/10", badgeText: "text-violet-400", badgeBorder: "border-violet-500/20", badgeShadow: "shadow-[0_0_10px_rgba(139,92,246,0.1)]" },
-  indigo: { glow: "hover:shadow-[0_0_40px_rgba(99,102,241,0.2)] hover:border-indigo-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(99,102,241,0.1)] hover:border-indigo-500/30", text: "text-indigo-400", textGlow: "0 0 20px rgba(99,102,241,0.8)", gradient: "from-indigo-500 via-indigo-400/20 to-transparent", bgSoft: "bg-indigo-500/20", iconShadow: "shadow-[0_0_20px_rgba(99,102,241,0.15)]", actionPrimary: "bg-indigo-500 text-white hover:bg-indigo-600 shadow-[0_0_20px_rgba(99,102,241,0.2)]", actionSecondary: "bg-white/5 border border-indigo-500/20 text-indigo-400 hover:bg-indigo-500/10", actionGhost: "hover:text-indigo-400", actionLink: "text-indigo-400/70 hover:text-indigo-400 hover:border-indigo-500/50", actionHover: "hover:bg-indigo-500/10", badgeText: "text-indigo-400", badgeBorder: "border-indigo-500/20", badgeShadow: "shadow-[0_0_10px_rgba(99,102,241,0.1)]" },
-  sky: { glow: "hover:shadow-[0_0_40px_rgba(14,165,233,0.2)] hover:border-sky-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(14,165,233,0.1)] hover:border-sky-500/30", text: "text-sky-400", textGlow: "0 0 20px rgba(14,165,233,0.8)", gradient: "from-sky-500 via-sky-400/20 to-transparent", bgSoft: "bg-sky-500/20", iconShadow: "shadow-[0_0_20px_rgba(14,165,233,0.15)]", actionPrimary: "bg-sky-500 text-white hover:bg-sky-600 shadow-[0_0_20px_rgba(14,165,233,0.2)]", actionSecondary: "bg-white/5 border border-sky-500/20 text-sky-400 hover:bg-sky-500/10", actionGhost: "hover:text-sky-400", actionLink: "text-sky-400/70 hover:text-sky-400 hover:border-sky-500/50", actionHover: "hover:bg-sky-500/10", badgeText: "text-sky-400", badgeBorder: "border-sky-500/20", badgeShadow: "shadow-[0_0_10px_rgba(14,165,233,0.1)]" },
-  slate: { glow: "hover:shadow-[0_0_40px_rgba(100,116,139,0.2)] hover:border-slate-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(100,116,139,0.1)] hover:border-slate-500/30", text: "text-slate-400", textGlow: "0 0 20px rgba(100,116,139,0.8)", gradient: "from-slate-500 via-slate-400/20 to-transparent", bgSoft: "bg-slate-500/20", iconShadow: "shadow-[0_0_20px_rgba(100,116,139,0.15)]", actionPrimary: "bg-slate-500 text-white hover:bg-slate-600 shadow-[0_0_20px_rgba(100,116,139,0.2)]", actionSecondary: "bg-white/5 border border-slate-500/20 text-slate-400 hover:bg-slate-500/10", actionGhost: "hover:text-slate-400", actionLink: "text-slate-400/70 hover:text-slate-400 hover:border-slate-500/50", actionHover: "hover:bg-slate-500/10", badgeText: "text-slate-400", badgeBorder: "border-slate-500/20", badgeShadow: "shadow-[0_0_10px_rgba(100,116,139,0.1)]" },
-  orange: { glow: "hover:shadow-[0_0_40px_rgba(249,115,22,0.2)] hover:border-orange-500/50", glowSecondary: "hover:shadow-[0_0_20px_rgba(249,115,22,0.1)] hover:border-orange-500/30", text: "text-orange-400", textGlow: "0 0 20px rgba(249,115,22,0.8)", gradient: "from-orange-500 via-orange-400/20 to-transparent", bgSoft: "bg-orange-500/20", iconShadow: "shadow-[0_0_20px_rgba(249,115,22,0.15)]", actionPrimary: "bg-orange-500 text-white hover:bg-orange-600 shadow-[0_0_20px_rgba(249,115,22,0.2)]", actionSecondary: "bg-white/5 border border-orange-500/20 text-orange-400 hover:bg-orange-500/10", actionGhost: "hover:text-orange-400", actionLink: "text-orange-400/70 hover:text-orange-400 hover:border-orange-500/50", actionHover: "hover:bg-orange-500/10", badgeText: "text-orange-400", badgeBorder: "border-orange-500/20", badgeShadow: "shadow-[0_0_10px_rgba(249,115,22,0.1)]" },
+  default: { glow: "hover:border-white/50", glowSecondary: "hover:border-white/30", text: "text-white", textGlow: "0 0 20px rgba(255,255,255,0.8)", gradient: "from-white/40 via-white/10 to-transparent", bgSoft: "bg-white/10", iconShadow: "", actionPrimary: "bg-white text-black hover:bg-white/90", actionSecondary: "bg-white/5 border border-white/10 text-white hover:bg-white/10", actionGhost: "hover:text-white", actionLink: "hover:text-white hover:border-white/50", actionHover: "hover:bg-white/10", badgeText: "text-foreground", badgeBorder: "border-white/10", badgeShadow: "" },
+  blue: { glow: "hover:border-blue-500/50", glowSecondary: "hover:border-blue-500/30", text: "text-blue-400", textGlow: "0 0 20px rgba(59,130,246,0.8)", gradient: "from-blue-500 via-blue-400/20 to-transparent", bgSoft: "bg-blue-500/20", iconShadow: "", actionPrimary: "bg-blue-500 text-white hover:bg-blue-600", actionSecondary: "bg-white/5 border border-blue-500/20 text-blue-400 hover:bg-blue-500/10", actionGhost: "hover:text-blue-400", actionLink: "text-blue-400/70 hover:text-blue-400 hover:border-blue-500/50", actionHover: "hover:bg-blue-500/10", badgeText: "text-blue-400", badgeBorder: "border-blue-500/20", badgeShadow: "" },
+  emerald: { glow: "hover:border-emerald-500/50", glowSecondary: "hover:border-emerald-500/30", text: "text-emerald-400", textGlow: "0 0 20px rgba(16,185,129,0.8)", gradient: "from-emerald-500 via-emerald-400/20 to-transparent", bgSoft: "bg-emerald-500/20", iconShadow: "", actionPrimary: "bg-emerald-500 text-white hover:bg-emerald-600", actionSecondary: "bg-white/5 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/10", actionGhost: "hover:text-emerald-400", actionLink: "text-emerald-400/70 hover:text-emerald-400 hover:border-emerald-500/50", actionHover: "hover:bg-emerald-500/10", badgeText: "text-emerald-400", badgeBorder: "border-emerald-500/20", badgeShadow: "" },
+  rose: { glow: "hover:border-rose-500/50", glowSecondary: "hover:border-rose-500/30", text: "text-rose-400", textGlow: "0 0 20px rgba(244,63,94,0.8)", gradient: "from-rose-500 via-rose-400/20 to-transparent", bgSoft: "bg-rose-500/20", iconShadow: "", actionPrimary: "bg-rose-500 text-white hover:bg-rose-600", actionSecondary: "bg-white/5 border border-rose-500/20 text-rose-400 hover:bg-rose-500/10", actionGhost: "hover:text-rose-400", actionLink: "text-rose-400/70 hover:text-rose-400 hover:border-rose-500/50", actionHover: "hover:bg-rose-500/10", badgeText: "text-rose-400", badgeBorder: "border-rose-500/20", badgeShadow: "" },
+  amber: { glow: "hover:border-amber-500/50", glowSecondary: "hover:border-amber-500/30", text: "text-amber-400", textGlow: "0 0 20px rgba(245,158,11,0.8)", gradient: "from-amber-500 via-amber-400/20 to-transparent", bgSoft: "bg-amber-500/20", iconShadow: "", actionPrimary: "bg-amber-500 text-white hover:bg-amber-600", actionSecondary: "bg-white/5 border border-amber-500/20 text-amber-400 hover:bg-amber-500/10", actionGhost: "hover:text-amber-400", actionLink: "text-amber-400/70 hover:text-amber-400 hover:border-amber-500/50", actionHover: "hover:bg-amber-500/10", badgeText: "text-amber-400", badgeBorder: "border-amber-500/20", badgeShadow: "" },
+  violet: { glow: "hover:border-violet-500/50", glowSecondary: "hover:border-violet-500/30", text: "text-violet-400", textGlow: "0 0 20px rgba(139,92,246,0.8)", gradient: "from-violet-500 via-violet-400/20 to-transparent", bgSoft: "bg-violet-500/20", iconShadow: "", actionPrimary: "bg-violet-500 text-white hover:bg-violet-600", actionSecondary: "bg-white/5 border border-violet-500/20 text-violet-400 hover:bg-violet-500/10", actionGhost: "hover:text-violet-400", actionLink: "text-violet-400/70 hover:text-violet-400 hover:border-violet-500/50", actionHover: "hover:bg-violet-500/10", badgeText: "text-violet-400", badgeBorder: "border-violet-500/20", badgeShadow: "" },
+  indigo: { glow: "hover:border-indigo-500/50", glowSecondary: "hover:border-indigo-500/30", text: "text-indigo-400", textGlow: "0 0 20px rgba(99,102,241,0.8)", gradient: "from-indigo-500 via-indigo-400/20 to-transparent", bgSoft: "bg-indigo-500/20", iconShadow: "", actionPrimary: "bg-indigo-500 text-white hover:bg-indigo-600", actionSecondary: "bg-white/5 border border-indigo-500/20 text-indigo-400 hover:bg-indigo-500/10", actionGhost: "hover:text-indigo-400", actionLink: "text-indigo-400/70 hover:text-indigo-400 hover:border-indigo-500/50", actionHover: "hover:bg-indigo-500/10", badgeText: "text-indigo-400", badgeBorder: "border-indigo-500/20", badgeShadow: "" },
+  sky: { glow: "hover:border-sky-500/50", glowSecondary: "hover:border-sky-500/30", text: "text-sky-400", textGlow: "0 0 20px rgba(14,165,233,0.8)", gradient: "from-sky-500 via-sky-400/20 to-transparent", bgSoft: "bg-sky-500/20", iconShadow: "", actionPrimary: "bg-sky-500 text-white hover:bg-sky-600", actionSecondary: "bg-white/5 border border-sky-500/20 text-sky-400 hover:bg-sky-500/10", actionGhost: "hover:text-sky-400", actionLink: "text-sky-400/70 hover:text-sky-400 hover:border-sky-500/50", actionHover: "hover:bg-sky-500/10", badgeText: "text-sky-400", badgeBorder: "border-sky-500/20", badgeShadow: "" },
+  slate: { glow: "hover:border-slate-500/50", glowSecondary: "hover:border-slate-500/30", text: "text-slate-400", textGlow: "0 0 20px rgba(100,116,139,0.8)", gradient: "from-slate-500 via-slate-400/20 to-transparent", bgSoft: "bg-slate-500/20", iconShadow: "", actionPrimary: "bg-slate-500 text-white hover:bg-slate-600", actionSecondary: "bg-white/5 border border-slate-500/20 text-slate-400 hover:bg-slate-500/10", actionGhost: "hover:text-slate-400", actionLink: "text-slate-400/70 hover:text-slate-400 hover:border-slate-500/50", actionHover: "hover:bg-slate-500/10", badgeText: "text-slate-400", badgeBorder: "border-slate-500/20", badgeShadow: "" },
+  orange: { glow: "hover:border-orange-500/50", glowSecondary: "hover:border-orange-500/30", text: "text-orange-400", textGlow: "0 0 20px rgba(249,115,22,0.8)", gradient: "from-orange-500 via-orange-400/20 to-transparent", bgSoft: "bg-orange-500/20", iconShadow: "", actionPrimary: "bg-orange-500 text-white hover:bg-orange-600", actionSecondary: "bg-white/5 border border-orange-500/20 text-orange-400 hover:bg-orange-500/10", actionGhost: "hover:text-orange-400", actionLink: "text-orange-400/70 hover:text-orange-400 hover:border-orange-500/50", actionHover: "hover:bg-orange-500/10", badgeText: "text-orange-400", badgeBorder: "border-orange-500/20", badgeShadow: "" },
 };
 
 const getShapeClass = (shape: HoverGlareCardShape, element: "container" | "inner" | "action" | "avatar" | "badge" = "container") => {
@@ -130,7 +130,7 @@ const hoverGlareCardVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-black/40 backdrop-blur-xl border-white/10 text-foreground shadow-2xl",
+        default: "bg-black/40 backdrop-blur-xl border-white/10 text-foreground",
         glass: "bg-foreground/[0.02] backdrop-blur-[40px] border-white/5 text-foreground",
         solid: "bg-foreground border-border text-background",
         ghost: "bg-transparent border-transparent hover:bg-foreground/[0.02] text-foreground",
@@ -138,9 +138,9 @@ const hoverGlareCardVariants = cva(
       // kept glow for backwards compatibility if anyone passes it
       glow: {
         none: "",
-        primary: "hover:shadow-[0_0_40px_rgba(139,92,246,0.2)] hover:border-[#8b5cf6]/50",
-        secondary: "hover:shadow-[0_0_40px_rgba(0,255,204,0.15)] hover:border-[#00ffcc]/50",
-        white: "hover:shadow-[0_0_40px_rgba(255,255,255,0.15)] hover:border-white/50",
+        primary: "hover:border-[#8b5cf6]/50",
+        secondary: "hover:border-[#00ffcc]/50",
+        white: "hover:border-white/50",
       }
     },
     defaultVariants: {
@@ -168,9 +168,9 @@ export const HoverGlareCardRoot = React.forwardRef<HTMLDivElement, HoverGlareCar
     if (color !== "default") {
       hoverBorderGlow = activeTheme.glow;
     } else {
-      if (glow === "primary") hoverBorderGlow = "hover:shadow-[0_0_40px_rgba(139,92,246,0.2)] hover:border-[#8b5cf6]/50";
-      else if (glow === "secondary") hoverBorderGlow = "hover:shadow-[0_0_40px_rgba(0,255,204,0.15)] hover:border-[#00ffcc]/50";
-      else if (glow === "white") hoverBorderGlow = "hover:shadow-[0_0_40px_rgba(255,255,255,0.15)] hover:border-white/50";
+      if (glow === "primary") hoverBorderGlow = "hover:border-[#8b5cf6]/50";
+      else if (glow === "secondary") hoverBorderGlow = "hover:border-[#00ffcc]/50";
+      else if (glow === "white") hoverBorderGlow = "hover:border-white/50";
     }
 
     return (
@@ -281,10 +281,10 @@ const badgeVariants = cva(
     variants: {
       tone: {
         default: "bg-white/5 border-white/10 text-foreground",
-        success: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.1)]",
-        warning: "bg-amber-500/10 border-amber-500/20 text-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.1)]",
-        danger: "bg-red-500/10 border-red-500/20 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.1)]",
-        info: "bg-blue-500/10 border-blue-500/20 text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.1)]",
+        success: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
+        warning: "bg-amber-500/10 border-amber-500/20 text-amber-400",
+        danger: "bg-red-500/10 border-red-500/20 text-red-400",
+        info: "bg-blue-500/10 border-blue-500/20 text-blue-400",
       },
     },
     defaultVariants: { tone: "default" },
@@ -298,10 +298,10 @@ export const CardBadge = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<
 
     const dotColors = {
       default: "bg-white",
-      success: "bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.8)]",
-      warning: "bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.8)]",
-      danger: "bg-red-400 shadow-[0_0_8px_rgba(239,68,68,0.8)]",
-      info: "bg-blue-400 shadow-[0_0_8px_rgba(59,130,246,0.8)]",
+      success: "bg-emerald-400",
+      warning: "bg-amber-400",
+      danger: "bg-red-400",
+      info: "bg-blue-400",
     };
     
     let overrideClass = "";
@@ -349,7 +349,7 @@ export const CardAvatar = React.forwardRef<HTMLDivElement, React.HTMLAttributes<
         />
         
         {/* Inner Avatar */}
-        <div className={cn("absolute inset-1.5 overflow-hidden bg-white/5 flex items-center justify-center font-bold text-white shadow-[0_0_15px_rgba(255,255,255,0.1)]", getShapeClass(shape, "avatar"))}>
+        <div className={cn("absolute inset-1.5 overflow-hidden bg-white/5 flex items-center justify-center font-bold text-white", getShapeClass(shape, "avatar"))}>
           {src ? (
             <Image src={src} alt={initials} fill className="object-cover" unoptimized />
           ) : (
@@ -389,7 +389,7 @@ CardMedia.displayName = "CardMedia";
 
 export const CardStat = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement> & { value: string; label: string; trend?: "up" | "down" | "neutral"; trendValue?: string }>(
   ({ className, value, label, trend, trendValue, ...props }, ref) => {
-    const trendColor = trend === "up" ? "text-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.5)]" : trend === "down" ? "text-red-400 drop-shadow-[0_0_8px_rgba(248,113,113,0.5)]" : "text-muted-foreground";
+    const trendColor = trend === "up" ? "text-emerald-400" : trend === "down" ? "text-red-400" : "text-muted-foreground";
     const { color } = useHoverGlareCard();
     const activeTheme = hoverColorThemeMap[color];
 
@@ -419,7 +419,7 @@ const actionVariants = cva(
   {
     variants: {
       tone: {
-        primary: "bg-white text-black hover:bg-white/90 shadow-[0_0_20px_rgba(255,255,255,0.2)]",
+        primary: "bg-white text-black hover:bg-white/90",
         secondary: "bg-white/5 border border-white/10 text-white",
         ghost: "text-muted-foreground hover:text-white px-3 py-2",
         link: "text-white/70 hover:text-white p-0 h-auto border-b border-transparent hover:border-white/50 rounded-none pb-0.5",
@@ -686,7 +686,7 @@ export const HoverGlareCard = React.forwardRef<HTMLDivElement, HoverGlareCardPro
           </CardHeader>
           
           <CardContent className="w-full mt-6 p-0 relative z-10">
-            <CardAction tone="primary" className="w-full shadow-[0_0_20px_rgba(255,255,255,0.1)]" onClick={onPrimaryClick}>
+            <CardAction tone="primary" className="w-full" onClick={onPrimaryClick}>
               {primaryCtaText}
             </CardAction>
           </CardContent>

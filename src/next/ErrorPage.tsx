@@ -2,7 +2,7 @@
 
 import Link from"next/link";
 import { ArrowLeft } from"lucide-react";
-import { Header } from"@/components/ui/header";
+import { Header } from "@/components/internal/header";
 
 export default function ErrorPage() {
  return (

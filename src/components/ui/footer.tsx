@@ -59,7 +59,7 @@ export const Footer = React.memo(React.forwardRef<HTMLElement, FooterProps>(
     const spacingClass = getSpacingClass(spacing);
 
     return (
-      <footer ref={ref} className={cn("w-full border-t border-white/5 bg-background relative z-10 mt-auto", shapeClass, className)} {...props}>
+      <footer ref={ref} className={cn("w-full border-t border-border bg-background relative z-10 mt-auto", shapeClass, className)} {...props}>
         <div className={cn("max-w-350 mx-auto flex flex-col md:flex-row justify-between items-center", spacingClass)}>
           <div className="flex flex-col items-center md:items-start gap-2">
             <span className={cn("font-display text-xl font-bold tracking-tighter", activeTheme.text)}>FUTURE_UI</span>
@@ -69,7 +69,7 @@ export const Footer = React.memo(React.forwardRef<HTMLElement, FooterProps>(
             <Link className={cn("font-mono text-[13px] text-muted-foreground transition-colors opacity-80 hover:opacity-100", activeTheme.hoverText)} href="/privacy">Privacy</Link>
             <Link className={cn("font-mono text-[13px] text-muted-foreground transition-colors opacity-80 hover:opacity-100", activeTheme.hoverText)} href="/terms">Terms</Link>
             <a className={cn("font-mono text-[13px] text-muted-foreground transition-colors opacity-80 hover:opacity-100", activeTheme.hoverText)} href="https://github.com/Aryan3522/future-ui" target="_blank" rel="noopener noreferrer">Github</a>
-            <a className={cn("font-mono text-[13px] text-muted-foreground transition-colors opacity-80 hover:opacity-100", activeTheme.hoverText)} href="#">Discord</a>
+            <a className={cn("font-mono text-[13px] text-muted-foreground transition-colors opacity-80 hover:opacity-100", activeTheme.hoverText)} href="https://discord.gg/ExeYKeQNNn" target="_blank" rel="noopener noreferrer">Discord</a>
           </div>
         </div>
       </footer>

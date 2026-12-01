@@ -5,11 +5,20 @@ import { componentsList } from"@/data/component-library-data";
 import Link from"next/link";
 import { useSearchParams } from"next/navigation";
 import { cn } from"@/lib/utils";
-import { Check, Copy, ArrowRight, Layers, Sparkles, Droplets, Grid, List, Link as LinkIcon, ChevronRight, PackageCheck, Code2 } from"lucide-react";
+import { Check, Copy, ArrowRight, Layers, Sparkles, Droplets, Grid, List, Link as LinkIcon, ChevronRight, PackageCheck, Code2, Crown } from"lucide-react";
 import { Search } from"@/components/ui/search";
 import { Badge } from"@/components/ui/badge";
+import { isPremiumSlug, PACKAGE_VERSION } from "@/lib/site-config";
 
 type ViewMode ="list"|"grid"|"links";
+
+function getShortPreview(text: string, maxChars = 90): string {
+  const firstSentence = text.split(/(?<=[.!?])\s+/)[0]?.trim() || text.trim();
+  if (firstSentence.length <= maxChars) return firstSentence;
+  const trimmed = firstSentence.slice(0, maxChars);
+  const lastSpace = trimmed.lastIndexOf(" ");
+  return `${(lastSpace > 40 ? trimmed.slice(0, lastSpace) : trimmed).trim()}...`;
+}
 
 export default function Comps() {
  const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -358,9 +367,9 @@ const selectedCategory = searchParams.get("category");
  <div className="p-4 font-mono text-sm text-foreground/80 flex justify-between items-center">
  <div className="flex items-center gap-4">
  <span className="text-primary">$</span>
- <span>npx futureuikit add browser-window</span>
+ <span>npx futureuikit add navbar</span>
  </div>
- <button onClick={() => copyText("npx futureuikit add browser-window","inst-step2")} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none ml-4">
+ <button onClick={() => copyText("npx futureuikit add navbar","inst-step2")} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none ml-4">
  {copiedId ==="inst-step2"? <Check size={16} /> : <Copy size={16} />}
  </button>
  </div>
@@ -394,24 +403,28 @@ const selectedCategory = searchParams.get("category");
  <div className="p-4 font-mono text-sm text-foreground/80">
  <pre>{`import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Modal } from "@/components/ui/modal"
+import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from "@/components/ui/modal"
 
 export default function Page() {
   return (
     <Card>
-      <Modal.Trigger>
-        <Button variant="primary">
-          Open Modal
-        </Button>
-      </Modal.Trigger>
       <Modal>
-        <p>Content goes here</p>
+        <ModalTrigger asChild>
+          <Button variant="solid" color="indigo">
+            Open Modal
+          </Button>
+        </ModalTrigger>
+        <ModalContent>
+          <ModalHeader>
+            <ModalTitle>Hello Future UI</ModalTitle>
+          </ModalHeader>
+        </ModalContent>
       </Modal>
     </Card>
   )
 }`}</pre>
  </div>
- <button onClick={() => copyText(`import { Button } from "@/components/ui/button"\nimport { Card } from "@/components/ui/card"\nimport { Modal } from "@/components/ui/modal"\n\nexport default function Page() {\n  return (\n    <Card>\n      <Modal.Trigger>\n        <Button variant="primary">\n          Open Modal\n        </Button>\n      </Modal.Trigger>\n      <Modal>\n        <p>Content goes here</p>\n      </Modal>\n    </Card>\n  )\n}`,"inst-import")} className=" absolute top-20 right-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none">
+ <button onClick={() => copyText(`import { Button } from "@/components/ui/button"\nimport { Card } from "@/components/ui/card"\nimport { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from "@/components/ui/modal"\n\nexport default function Page() {\n  return (\n    <Card>\n      <Modal>\n        <ModalTrigger asChild>\n          <Button variant="solid" color="indigo">\n            Open Modal\n          </Button>\n        </ModalTrigger>\n        <ModalContent>\n          <ModalHeader>\n            <ModalTitle>Hello Future UI</ModalTitle>\n          </ModalHeader>\n        </ModalContent>\n      </Modal>\n    </Card>\n  )\n}`,"inst-import")} className=" absolute top-20 right-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none">
  {copiedId ==="inst-import"? <Check size={16} /> : <Copy size={16} />}
  </button>
  </div>
@@ -642,12 +655,12 @@ export default function Page() {
  <div className="space-y-1.5 font-mono text-[11px] text-muted-foreground">
  <div><span className="text-foreground">--background</span>: 240 10% 100%</div>
  <div><span className="text-foreground">--foreground</span>: 240 10% 3.9%</div>
- <div><span className="text-foreground">--primary</span>: 239 84% 67%</div>
- <div><span className="text-foreground">--secondary</span>: 240 4.8% 95.9%</div>
+ <div><span className="text-foreground">--primary</span>: 239 84% 60%</div>
+ <div><span className="text-foreground">--secondary</span>: 258 84% 58%</div>
  <div><span className="text-foreground">--muted</span>: 240 4.8% 95.9%</div>
  <div><span className="text-foreground">--muted-foreground</span>: 240 3.8% 46.1%</div>
  <div><span className="text-foreground">--border</span>: 240 5.9% 90%</div>
- <div><span className="text-foreground">--ring</span>: 239 84% 67%</div>
+ <div><span className="text-foreground">--ring</span>: 239 84% 60%</div>
  </div>
  </div>
  <div className="bg-foreground/3 backdrop-blur-2xl border border-foreground/10 p-6 rounded-xl">
@@ -953,7 +966,7 @@ export default function Page() {
  <tr className="border-b border-foreground/10">
  <th className="py-3 pr-4 text-foreground font-bold">Variable</th>
  <th className="py-3 pr-4 text-amber-600 font-medium">Light (:root)</th>
- <th className="py-3 pr-4 text-zinc-400 font-medium">Dark (.dark)</th>
+ <th className="py-3 pr-4 text-zinc-600 dark:text-zinc-400 font-medium">Dark (.dark)</th>
  <th className="py-3 pr-4 text-muted-foreground font-medium">Role</th>
  </tr>
  </thead>
@@ -961,19 +974,19 @@ export default function Page() {
  {[
  { var: "--background", light: "240 10% 100%", dark: "0 0% 0%", role: "Page background" },
  { var: "--foreground", light: "240 10% 3.9%", dark: "20 6% 90%", role: "Primary text" },
- { var: "--primary", light: "239 84% 67%", dark: "0 0% 78%", role: "Accent" },
- { var: "--secondary", light: "240 4.8% 95.9%", dark: "258 100% 87%", role: "Subtle accent" },
+ { var: "--primary", light: "239 84% 60%", dark: "0 0% 78%", role: "Accent" },
+ { var: "--secondary", light: "258 84% 58%", dark: "258 100% 87%", role: "Subtle accent" },
  { var: "--muted", light: "240 4.8% 95.9%", dark: "0 0% 8%", role: "Muted surface" },
  { var: "--muted-foreground", light: "240 3.8% 46.1%", dark: "20 5% 65%", role: "Subdued text" },
  { var: "--accent", light: "240 4.8% 95.9%", dark: "0 0% 8%", role: "Hover surface" },
  { var: "--destructive", light: "0 84.2% 60.2%", dark: "0 62.8% 30.6%", role: "Error" },
  { var: "--border", light: "240 5.9% 90%", dark: "0 0% 20%", role: "Border" },
- { var: "--ring", light: "239 84% 67%", dark: "258 90% 66%", role: "Focus ring" },
+ { var: "--ring", light: "239 84% 60%", dark: "258 90% 66%", role: "Focus ring" },
  ].map((row, i) => (
  <tr key={row.var} className={"border-b border-foreground/5 " + (i % 2 === 0 ? "bg-foreground/1" : "")}>
  <td className="py-2.5 pr-4 text-foreground font-medium">{row.var}</td>
  <td className="py-2.5 pr-4 text-amber-600/80">{row.light}</td>
- <td className="py-2.5 pr-4 text-zinc-400/80">{row.dark}</td>
+ <td className="py-2.5 pr-4 text-zinc-600 dark:text-zinc-400/80">{row.dark}</td>
  <td className="py-2.5 text-muted-foreground">{row.role}</td>
  </tr>
  ))}
@@ -1037,7 +1050,7 @@ export default function Page() {
  </p>
  <div className="mt-8 flex flex-wrap items-center gap-4">
  <Badge variant="secondary"className="font-mono font-bold tracking-widest text-[10px] px-3 py-1">
- v0.2.5 STABLE
+ v{PACKAGE_VERSION} STABLE
  </Badge>
  <Badge variant="secondary"className="font-mono font-bold tracking-widest text-[10px] px-3 py-1">
  TYPESCRIPT NATIVE
@@ -1141,86 +1154,137 @@ export default function Page() {
  {mounted && (
  <>
  {viewMode ==="list"&& (
- <div className="space-y-4">
- {displayedComponents.map((item, idx) => (
+ <div className="space-y-3">
+ {displayedComponents.map((item, idx) => {
+ const isPremium = isPremiumSlug(item.slug);
+ return (
  <Link 
  key={idx}
- href={`/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`}
- className="block bg-foreground/3 backdrop-blur-2xl border border-foreground/10 p-6 rounded-xl hover:bg-foreground/5 transition-all cursor-pointer group"
+ href={`/components/${item.slug}`}
+ className={cn(
+ "block backdrop-blur-2xl border p-4 sm:p-5 rounded-xl transition-all cursor-pointer group",
+ isPremium
+ ? "bg-amber-500/10 border-amber-500/50 border-l-4 border-l-amber-500 hover:bg-amber-500/15 hover:border-amber-500/70 dark:bg-amber-400/10 dark:border-amber-400/45 dark:border-l-amber-400 dark:hover:bg-amber-400/15"
+ : "bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
+ )}
  >
- <div className="flex items-center justify-between">
- <div className="flex items-center gap-6">
- <div>
- <div className="flex items-center gap-3 mb-1">
- <h4 className="font-display text-xl text-foreground group-hover:text-foreground transition-colors font-semibold tracking-tight">{item.title}</h4>
- <span className={cn(
-"px-2 py-0.5 text-[10px] font-mono font-bold border rounded tracking-widest uppercase",
- item.isNew 
- ?"bg-[#ffb4ab]/20 text-[#ffb4ab] border-[#ffb4ab]/20"
- :"bg-primary/20 text-primary border-[#d0bcff]/20"
- )}>
- {item.isNew ?"NEW":"STABLE"}
+ <div className="flex items-center justify-between gap-4">
+ <div className="min-w-0 flex-1 space-y-1">
+ <div className="flex flex-wrap items-center gap-2">
+ <h4 className="font-display text-base sm:text-lg text-foreground font-semibold tracking-tight leading-snug">{item.title}</h4>
+ {isPremium && (
+ <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold border rounded tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 shrink-0">
+ <Crown size={11} /> PRO
  </span>
+ )}
+ {item.isNew && (
+ <span className="px-2 py-0.5 text-[10px] font-mono font-bold border rounded tracking-widest uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
+ NEW
+ </span>
+ )}
  </div>
- <p className="text-muted-foreground text-sm line-clamp-1 max-w-xl">{item.description}</p>
+ <p className="text-muted-foreground text-xs sm:text-sm leading-snug line-clamp-1">{getShortPreview(item.description, 100)}</p>
  </div>
- </div>
- <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground/80 transition-colors shrink-0 ml-4 group-hover:translate-x-1"/>
+ <ArrowRight className={cn("w-4 h-4 transition-all shrink-0 group-hover:translate-x-1", isPremium ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground group-hover:text-foreground/80")}/>
  </div>
  </Link>
- ))}
+ );
+ })}
  </div>
  )}
 
  {viewMode ==="grid"&& (
- <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
- {displayedComponents.map((item, idx) => (
+ <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+ {displayedComponents.map((item, idx) => {
+ const isPremium = isPremiumSlug(item.slug);
+ return (
  <Link 
  key={idx}
- href={`/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`}
- className="flex flex-col justify-between bg-foreground/3 backdrop-blur-2xl border border-foreground/10 p-6 rounded-xl hover:bg-foreground/5 transition-all cursor-pointer group h-50"
+ href={`/components/${item.slug}`}
+ className={cn(
+ "flex flex-col justify-between gap-4 backdrop-blur-2xl border p-5 rounded-xl transition-all cursor-pointer group h-full",
+ isPremium
+ ? "bg-amber-500/10 border-amber-500/50 border-t-4 border-t-amber-500 hover:bg-amber-500/15 hover:border-amber-500/70 dark:bg-amber-400/10 dark:border-amber-400/45 dark:border-t-amber-400 dark:hover:bg-amber-400/15"
+ : "bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
+ )}
  >
- <div>
- <div className="flex items-start justify-between mb-4">
- <h4 className="font-display text-xl text-foreground group-hover:text-foreground transition-colors font-semibold tracking-tight">{item.title}</h4>
- <span className={cn(
-"px-2 py-0.5 text-[10px] font-mono font-bold border rounded tracking-widest uppercase shrink-0",
- item.isNew 
- ?"bg-[#ffb4ab]/20 text-[#ffb4ab] border-[#ffb4ab]/20"
- :"bg-primary/20 text-primary border-[#d0bcff]/20"
- )}>
- {item.isNew ?"NEW":"STABLE"}
+ <div className="space-y-2">
+ <div className="flex items-center justify-between gap-2 min-h-5">
+ <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-semibold">
+ {item.type}
  </span>
+ {(isPremium || item.isNew) && (
+ <div className="flex items-center gap-1.5 shrink-0">
+ {isPremium && (
+ <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono font-bold border rounded tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40">
+ <Crown size={11} /> PRO
+ </span>
+ )}
+ {item.isNew && (
+ <span className="px-2 py-0.5 text-[10px] font-mono font-bold border rounded tracking-widest uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+ NEW
+ </span>
+ )}
  </div>
- <p className="text-muted-foreground text-sm line-clamp-3 leading-relaxed">{item.description}</p>
+ )}
  </div>
- <div className="flex justify-end mt-4">
- <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground/80 transition-colors shrink-0 group-hover:translate-x-1"/>
+ <h4 className="font-display text-base sm:text-lg text-foreground font-semibold tracking-tight leading-snug">{item.title}</h4>
+ <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed line-clamp-2">{getShortPreview(item.description, 85)}</p>
+ </div>
+ <div className="flex justify-end">
+ <ArrowRight className={cn("w-4 h-4 transition-all shrink-0 group-hover:translate-x-1", isPremium ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground group-hover:text-foreground/80")}/>
  </div>
  </Link>
- ))}
+ );
+ })}
  </div>
  )}
 
  {viewMode ==="links"&& (
  <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-x-6 gap-y-3">
- {displayedComponents.map((item, idx) => (
+ {displayedComponents.map((item, idx) => {
+ const isPremium = isPremiumSlug(item.slug);
+ return (
  <Link 
  key={idx}
- href={`/components/${item.type.toLowerCase()}/${item.slug}/${item.id}`}
+ href={`/components/${item.slug}`}
  className="group block"
  >
- <div className="flex items-center justify-between py-2 border-b border-foreground/5 group-hover:border-[#571bc1]/50 transition-all gap-4">
- <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground group-hover:translate-x-1 transition-all flex items-center gap-2 whitespace-nowrap">
- {item.title}
- <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary"/>
+ <div className={cn(
+ "flex items-center justify-between py-2 border-b transition-all gap-3",
+ isPremium
+ ? "px-3 rounded-lg border border-l-4 bg-amber-500/10 border-amber-500/45 border-l-amber-500 hover:bg-amber-500/15 dark:bg-amber-400/10 dark:border-amber-400/40 dark:border-l-amber-400 dark:hover:bg-amber-400/15"
+ : "border-foreground/5 group-hover:border-[#571bc1]/50"
+ )}>
+ <span className={cn(
+ "text-sm font-medium group-hover:translate-x-1 transition-all flex items-center gap-2 min-w-0",
+ isPremium
+ ? "text-amber-700 dark:text-amber-300 font-semibold"
+ : "text-muted-foreground group-hover:text-foreground"
+ )}>
+ <span className="truncate">{item.title}</span>
+ {isPremium && (
+ <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-mono font-bold border rounded tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 shrink-0">
+ <Crown size={9} /> PRO
  </span>
- <span className="text-[10px] uppercase font-bold text-muted-foreground group-hover:text-foreground/80 transition-colors whitespace-nowrap">
+ )}
+ {item.isNew && (
+ <span className="px-1.5 py-0.5 text-[9px] font-mono font-bold border rounded tracking-widest uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
+ NEW
+ </span>
+ )}
+ <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary shrink-0"/>
+ </span>
+ <span className={cn(
+ "text-[10px] uppercase font-bold transition-colors whitespace-nowrap shrink-0",
+ isPremium ? "text-amber-700/80 dark:text-amber-300/80" : "text-muted-foreground group-hover:text-foreground/80"
+ )}>
  {item.type}
  </span>
  </div>
  </Link>
- ))}
+ );
+ })}
  </div>
  )}
 

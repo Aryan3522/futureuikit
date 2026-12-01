@@ -20,7 +20,7 @@ export type TabsColor = "default" | "blue" | "emerald" | "rose" | "amber" | "vio
 export type TabsVariant = "solid" | "pill" | "underline" | "ghost";
 
 const indicatorColorMap: Record<TabsColor, { solid: string; underline: string; text: string }> = {
-  default: { solid: "bg-background shadow-sm ring-1 ring-black/5 dark:ring-white/10", underline: "bg-foreground", text: "text-foreground" },
+  default: { solid: "bg-background ring-1 ring-black/5 dark:ring-white/10", underline: "bg-foreground", text: "text-foreground" },
   blue: { solid: "bg-blue-600", underline: "bg-blue-600", text: "text-white" },
   emerald: { solid: "bg-emerald-500", underline: "bg-emerald-500", text: "text-white" },
   rose: { solid: "bg-rose-500", underline: "bg-rose-500", text: "text-white" },

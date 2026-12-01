@@ -187,10 +187,10 @@ const InputOTPSlot = React.forwardRef<
 
   // Theme effects
   const themeClasses = 
-    theme === "modern" ? "backdrop-blur-2xl bg-gradient-to-br from-background/80 to-muted/30 shadow-[0_4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_4px_12px_rgba(255,255,255,0.02)] border border-foreground/5 hover:border-foreground/30 hover:shadow-lg hover:-translate-y-[2px] transition-all duration-300 ease-out" :
-    theme === "brutal" ? "border-2 border-foreground shadow-[2px_2px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_rgba(255,255,255,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_rgba(0,0,0,1)] dark:hover:shadow-[1px_1px_0px_rgba(255,255,255,1)] transition-all" :
-    theme === "clean" ? "bg-transparent border-foreground/10 hover:border-foreground/40 hover:bg-foreground/5 focus:bg-transparent shadow-none transition-all duration-500" :
-    theme === "futuristic" ? "bg-background/80 backdrop-blur-3xl shadow-[0_0_15px_rgba(var(--primary),0.2)] border-primary/20 hover:shadow-[0_0_25px_rgba(var(--primary),0.4)] transition-all duration-300" :
+    theme === "modern" ? "backdrop-blur-2xl bg-gradient-to-br from-background/80 to-muted/30 border border-foreground/5 hover:border-foreground/30 hover:-translate-y-[2px] transition-all duration-300 ease-out" :
+    theme === "brutal" ? "border-2 border-foreground hover:translate-x-[1px] hover:translate-y-[1px] transition-all" :
+    theme === "clean" ? "bg-transparent border-foreground/10 hover:border-foreground/40 hover:bg-foreground/5 focus:bg-transparent transition-all duration-500" :
+    theme === "futuristic" ? "bg-background/80 backdrop-blur-3xl border-primary/20 transition-all duration-300" :
     theme === "halftone" ? "bg-[url('/halftone.png')] bg-repeat hover:bg-blend-overlay hover:bg-foreground/10 transition-all" :
     "transition-all duration-200 hover:border-foreground/40 hover:scale-[1.02] active:scale-[0.98]"; // default
 

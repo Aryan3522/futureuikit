@@ -330,7 +330,7 @@ export const WorkflowBuilder = React.memo(function WorkflowBuilder({
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="absolute z-100 bg-popover/90 backdrop-blur-md border shadow-xl rounded-xl p-3 flex flex-col gap-2 min-w-40"
+              className="absolute z-100 bg-popover/90 backdrop-blur-md border rounded-xl p-3 flex flex-col gap-2 min-w-40"
               style={{ left: Math.min(pendingEdge.screenPos.x, typeof window !== 'undefined' ? window.innerWidth - 200 : pendingEdge.screenPos.x), top: Math.min(pendingEdge.screenPos.y, typeof window !== 'undefined' ? window.innerHeight - 200 : pendingEdge.screenPos.y) }}
             >
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1 px-1">Line Style</span>
@@ -609,7 +609,7 @@ function WorkflowEdgeRenderer({
 
       {isSelected && (
         <g transform={`translate(${midX - 10}, ${midY - 10})`} onPointerDown={handleDelete} className="pointer-events-auto cursor-pointer z-50">
-          <circle r={10} cx={10} cy={10} className="fill-destructive stroke-destructive-foreground stroke-1 shadow-sm hover:fill-destructive/90 transition-colors" />
+          <circle r={10} cx={10} cy={10} className="fill-destructive stroke-destructive-foreground stroke-1 hover:fill-destructive/90 transition-colors" />
           <path d="M7,7 L13,13 M13,7 L7,13" fill="none" stroke="white" strokeWidth={1.5} strokeLinecap="round" />
         </g>
       )}
@@ -675,7 +675,7 @@ function WorkflowNodeWrapper({ node, children }: { node: WorkflowNodeData, child
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               onClick={handleDelete}
-              className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center shadow-md hover:bg-destructive/90 transition-colors z-40 pointer-events-auto cursor-pointer"
+              className="absolute -top-2.5 -right-2.5 w-6 h-6 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center hover:bg-destructive/90 transition-colors z-40 pointer-events-auto cursor-pointer"
               title="Delete Node"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -685,7 +685,7 @@ function WorkflowNodeWrapper({ node, children }: { node: WorkflowNodeData, child
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               onClick={(e) => { e.stopPropagation(); setEditingNode({ isNew: false, node }); }}
-              className={cn("absolute -top-2.5 right-5 w-6 h-6 rounded-full flex items-center justify-center shadow-md transition-colors z-40 pointer-events-auto cursor-pointer", activeTheme.primary)}
+              className={cn("absolute -top-2.5 right-5 w-6 h-6 rounded-full flex items-center justify-center transition-colors z-40 pointer-events-auto cursor-pointer", activeTheme.primary)}
               title="Edit Node"
             >
               <Edit2 className="w-3.5 h-3.5" />
@@ -729,7 +729,7 @@ export const WorkflowHandle = React.memo(function WorkflowHandle({ type, positio
         "absolute w-4 h-4 bg-background border-2 rounded-full cursor-crosshair transition-all z-30",
         activeTheme.textActive,
         "border-current",
-        isHovered ? "scale-150 shadow-lg ring-4 opacity-100 bg-current" : "hover:scale-125",
+        isHovered ? "scale-150 ring-4 opacity-100 bg-current" : "hover:scale-125",
         position === "left" && "-left-2 top-1/2 -translate-y-1/2",
         position === "right" && "-right-2 top-1/2 -translate-y-1/2",
         position === "top" && "-top-2 left-1/2 -translate-x-1/2",
@@ -764,13 +764,13 @@ function DefaultNode({ id, data, type }: { id: string, data: any, type: string }
 
   return (
     <div className={cn(
-      "w-full flex flex-col backdrop-blur-sm border shadow-sm",
+      "w-full flex flex-col backdrop-blur-sm border",
       shapeClass,
       spacingClass,
       variant === "default" && "bg-card border-border",
-      variant === "enterprise" && "bg-card border-border/50 shadow-md",
+      variant === "enterprise" && "bg-card border-border/50",
       variant === "minimal" && "bg-transparent border-border !rounded-none border-l-4",
-      variant === "glass" && "bg-background/40 border-border/50 shadow-lg",
+      variant === "glass" && "bg-background/40 border-border/50",
       variant === "compact" && "bg-card"
     )} style={variant === "minimal" && color !== "default" ? { borderLeftColor: "currentColor", color: activeTheme.textActive } : {}}>
       <div className="flex items-center gap-3">
@@ -843,7 +843,7 @@ function WorkflowNodeEditor() {
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className={cn("bg-card text-card-foreground border border-border/50 shadow-2xl w-full max-w-md overflow-hidden flex flex-col", shapeClass)}
+        className={cn("bg-card text-card-foreground border border-border/50 w-full max-w-md overflow-hidden flex flex-col", shapeClass)}
       >
         <div className="px-6 py-4 border-b flex items-center justify-between bg-muted/30">
           <h3 className="font-semibold text-lg">{editingNode.isNew ? "Add New Node" : "Edit Node"}</h3>
@@ -872,7 +872,7 @@ function WorkflowNodeEditor() {
           
           <div className="flex items-center justify-end gap-3 mt-2">
             <button type="button" onClick={() => setEditingNode(null)} className={cn("px-4 py-2 text-sm font-medium hover:bg-muted transition-colors", shapeClass)}>Cancel</button>
-            <button type="submit" className={cn("px-6 py-2 text-sm font-medium shadow-sm transition-colors", activeTheme.primary, shapeClass)}>Save</button>
+            <button type="submit" className={cn("px-6 py-2 text-sm font-medium transition-colors", activeTheme.primary, shapeClass)}>Save</button>
           </div>
         </form>
       </motion.div>
@@ -911,7 +911,7 @@ export const WorkflowToolbar = React.memo(function WorkflowToolbar() {
 
   return (
     <div className={cn(
-      "absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 border shadow-sm backdrop-blur-md z-50",
+      "absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 border backdrop-blur-md z-50",
       variant === "glass" ? "bg-background/20 border-border/30" : "bg-background border-border",
       shape === "rounded" || shape === "default" ? "rounded-full" : shapeClass
     )}>
@@ -942,7 +942,7 @@ export const WorkflowMiniMap = React.memo(function WorkflowMiniMap() {
 
   return (
     <div className={cn(
-      "absolute bottom-6 right-6 w-48 h-32 bg-background border shadow-sm overflow-hidden z-50 opacity-80 hover:opacity-100 transition-opacity",
+      "absolute bottom-6 right-6 w-48 h-32 bg-background border overflow-hidden z-50 opacity-80 hover:opacity-100 transition-opacity",
       shapeClass,
       variant === "glass" && "bg-background/20 backdrop-blur-md",
       variant === "enterprise" && "border-slate-200 dark:border-slate-800"

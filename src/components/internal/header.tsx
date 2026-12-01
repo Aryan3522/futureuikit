@@ -1,10 +1,3 @@
-/**
- * @registry-slug header
- * @registry-name Header
- * @registry-description A Future UI Header component.
- * @registry-category ui
- * @registry-dependency framer-motion lucide-react
- */
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -17,10 +10,10 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { Button } from "./button";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { SearchInput } from "./search-input";
-import { GithubIcon, LinkedinIcon, SunIcon, MoonIcon, ChevronRightIcon } from "@/icons";
+import { SearchInput } from "@/components/ui/search-input";
+import { GithubIcon, LinkedinIcon, DiscordIcon, SunIcon, MoonIcon, ChevronRightIcon } from "@/icons";
 import { componentsList } from "@/data/component-library-data";
 
 export type HeaderColor = "default" | "blue" | "emerald" | "rose" | "amber" | "violet" | "indigo" | "sky" | "slate" | "orange";
@@ -292,6 +285,26 @@ export const Header = React.memo(React.forwardRef<HTMLElement, HeaderProps>(
               />
             </div>
 
+            <a
+              href="https://discord.gg/ExeYKeQNNn"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Join Future UI Discord community"
+              title="Join Discord"
+              className={cn(
+                "hidden @sm:flex w-9 h-9 shrink-0 items-center justify-center",
+                "bg-background",
+                "ring-1 ring-border",
+                "hover:bg-muted",
+                "text-muted-foreground",
+                "hover:text-foreground",
+                "transition-all duration-200",
+                shapeClass
+              )}
+            >
+              <DiscordIcon animate className="w-4 h-4" />
+            </a>
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -351,7 +364,7 @@ export const Header = React.memo(React.forwardRef<HTMLElement, HeaderProps>(
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[55] @lg:hidden"
+              className="fixed inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm z-[55] @lg:hidden"
             />
             <motion.div
               initial={{ x: "-100%" }}
@@ -416,12 +429,17 @@ export const Header = React.memo(React.forwardRef<HTMLElement, HeaderProps>(
                   Socials
                 </span>
                 <div className="flex items-center justify-center gap-4">
-                  <Link href="https://github.com/Aryan3522/future-ui" target="_blank">
+                  <Link href="https://github.com/Aryan3522/future-ui" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
                     <Button variant="outline" className={shapeClass}>
                       <GithubIcon animate className="w-4 h-4" />
                     </Button>
                   </Link>
-                  <Link href="https://www.linkedin.com/in/aryan-hooda-code/" target="_blank">
+                  <Link href="https://discord.gg/ExeYKeQNNn" target="_blank" rel="noopener noreferrer" aria-label="Discord">
+                    <Button variant="outline" className={shapeClass}>
+                      <DiscordIcon animate className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                  <Link href="https://www.linkedin.com/in/aryan-hooda-code/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
                     <Button variant="outline" className={shapeClass}>
                       <LinkedinIcon animate className="w-4 h-4" />
                     </Button>

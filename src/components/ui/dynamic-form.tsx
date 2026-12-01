@@ -167,17 +167,17 @@ export const useDynamicForm = () => React.useContext(DynamicFormContext);
 const colorThemeMap: Record<DynamicFormColor, { bgActive: string; text: string; ring: string; border: string; focusBorder: string; bgSoft: string; shadow: string; shadowLg: string; textActive: string }> = {
   default: { 
     bgActive: "bg-foreground", text: "text-foreground", textActive: "text-background", ring: "focus:ring-ring/20", border: "border-border", focusBorder: "focus:border-foreground/50", bgSoft: "bg-muted",
-    shadow: "shadow-black/10 dark:shadow-white/10", shadowLg: "shadow-[0_8px_40px_-12px_rgba(0,0,0,0.2)] dark:shadow-[0_8px_40px_-12px_rgba(255,255,255,0.1)]"
+    shadow: "", shadowLg: ""
   },
-  blue: { bgActive: "bg-blue-600", text: "text-blue-600", textActive: "text-white", ring: "focus:ring-blue-500/20", border: "border-blue-200 dark:border-blue-900/40", focusBorder: "focus:border-blue-500", bgSoft: "bg-blue-50 dark:bg-blue-900/20", shadow: "shadow-blue-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(37,99,235,0.3)]" },
-  emerald: { bgActive: "bg-emerald-600", text: "text-emerald-600", textActive: "text-white", ring: "focus:ring-emerald-500/20", border: "border-emerald-200 dark:border-emerald-900/40", focusBorder: "focus:border-emerald-500", bgSoft: "bg-emerald-50 dark:bg-emerald-900/20", shadow: "shadow-emerald-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(16,185,129,0.3)]" },
-  rose: { bgActive: "bg-rose-600", text: "text-rose-600", textActive: "text-white", ring: "focus:ring-rose-500/20", border: "border-rose-200 dark:border-rose-900/40", focusBorder: "focus:border-rose-500", bgSoft: "bg-rose-50 dark:bg-rose-900/20", shadow: "shadow-rose-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(244,63,94,0.3)]" },
-  amber: { bgActive: "bg-amber-500", text: "text-amber-600", textActive: "text-white", ring: "focus:ring-amber-500/20", border: "border-amber-200 dark:border-amber-900/40", focusBorder: "focus:border-amber-500", bgSoft: "bg-amber-50 dark:bg-amber-900/20", shadow: "shadow-amber-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(245,158,11,0.3)]" },
-  violet: { bgActive: "bg-violet-600", text: "text-violet-600", textActive: "text-white", ring: "focus:ring-violet-500/20", border: "border-violet-200 dark:border-violet-900/40", focusBorder: "focus:border-violet-500", bgSoft: "bg-violet-50 dark:bg-violet-900/20", shadow: "shadow-violet-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(139,92,246,0.3)]" },
-  indigo: { bgActive: "bg-indigo-600", text: "text-indigo-600", textActive: "text-white", ring: "focus:ring-indigo-500/20", border: "border-indigo-200 dark:border-indigo-900/40", focusBorder: "focus:border-indigo-500", bgSoft: "bg-indigo-50 dark:bg-indigo-900/20", shadow: "shadow-indigo-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(99,102,241,0.3)]" },
-  sky: { bgActive: "bg-sky-500", text: "text-sky-600", textActive: "text-white", ring: "focus:ring-sky-500/20", border: "border-sky-200 dark:border-sky-900/40", focusBorder: "focus:border-sky-500", bgSoft: "bg-sky-50 dark:bg-sky-900/20", shadow: "shadow-sky-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(14,165,233,0.3)]" },
-  slate: { bgActive: "bg-slate-600", text: "text-slate-600", textActive: "text-white", ring: "focus:ring-slate-500/20", border: "border-slate-200 dark:border-slate-900/40", focusBorder: "focus:border-slate-500", bgSoft: "bg-slate-50 dark:bg-slate-900/20", shadow: "shadow-slate-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(71,85,105,0.3)]" },
-  orange: { bgActive: "bg-orange-500", text: "text-orange-600", textActive: "text-white", ring: "focus:ring-orange-500/20", border: "border-orange-200 dark:border-orange-900/40", focusBorder: "focus:border-orange-500", bgSoft: "bg-orange-50 dark:bg-orange-900/20", shadow: "shadow-orange-500/20", shadowLg: "shadow-[0_8px_40px_-12px_rgba(249,115,22,0.3)]" },
+  blue: { bgActive: "bg-blue-600", text: "text-blue-600", textActive: "text-white", ring: "focus:ring-blue-500/20", border: "border-blue-200 dark:border-blue-900/40", focusBorder: "focus:border-blue-500", bgSoft: "bg-blue-50 dark:bg-blue-900/20", shadow: "", shadowLg: "" },
+  emerald: { bgActive: "bg-emerald-600", text: "text-emerald-600", textActive: "text-white", ring: "focus:ring-emerald-500/20", border: "border-emerald-200 dark:border-emerald-900/40", focusBorder: "focus:border-emerald-500", bgSoft: "bg-emerald-50 dark:bg-emerald-900/20", shadow: "", shadowLg: "" },
+  rose: { bgActive: "bg-rose-600", text: "text-rose-600", textActive: "text-white", ring: "focus:ring-rose-500/20", border: "border-rose-200 dark:border-rose-900/40", focusBorder: "focus:border-rose-500", bgSoft: "bg-rose-50 dark:bg-rose-900/20", shadow: "", shadowLg: "" },
+  amber: { bgActive: "bg-amber-500", text: "text-amber-600", textActive: "text-white", ring: "focus:ring-amber-500/20", border: "border-amber-200 dark:border-amber-900/40", focusBorder: "focus:border-amber-500", bgSoft: "bg-amber-50 dark:bg-amber-900/20", shadow: "", shadowLg: "" },
+  violet: { bgActive: "bg-violet-600", text: "text-violet-600", textActive: "text-white", ring: "focus:ring-violet-500/20", border: "border-violet-200 dark:border-violet-900/40", focusBorder: "focus:border-violet-500", bgSoft: "bg-violet-50 dark:bg-violet-900/20", shadow: "", shadowLg: "" },
+  indigo: { bgActive: "bg-indigo-600", text: "text-indigo-600", textActive: "text-white", ring: "focus:ring-indigo-500/20", border: "border-indigo-200 dark:border-indigo-900/40", focusBorder: "focus:border-indigo-500", bgSoft: "bg-indigo-50 dark:bg-indigo-900/20", shadow: "", shadowLg: "" },
+  sky: { bgActive: "bg-sky-500", text: "text-sky-600", textActive: "text-white", ring: "focus:ring-sky-500/20", border: "border-sky-200 dark:border-sky-900/40", focusBorder: "focus:border-sky-500", bgSoft: "bg-sky-50 dark:bg-sky-900/20", shadow: "", shadowLg: "" },
+  slate: { bgActive: "bg-slate-600", text: "text-slate-600", textActive: "text-white", ring: "focus:ring-slate-500/20", border: "border-slate-200 dark:border-slate-900/40", focusBorder: "focus:border-slate-500", bgSoft: "bg-slate-50 dark:bg-slate-900/20", shadow: "", shadowLg: "" },
+  orange: { bgActive: "bg-orange-500", text: "text-orange-600", textActive: "text-white", ring: "focus:ring-orange-500/20", border: "border-orange-200 dark:border-orange-900/40", focusBorder: "focus:border-orange-500", bgSoft: "bg-orange-50 dark:bg-orange-900/20", shadow: "", shadowLg: "" },
 };
 
 const getShapeClass = (shape: DynamicFormShape, element: "container" | "input" | "button" = "container") => {
@@ -574,7 +574,7 @@ export const AutocompleteInput: React.FC<AutocompleteProps> = React.memo(({
                 )}
               />
               {isOpen && filtered.length > 0 && (
-                <div className={cn("absolute z-50 w-full mt-2 overflow-hidden border border-border/50 bg-background/95 backdrop-blur-xl shadow-lg max-h-56 overflow-y-auto custom-scrollbar", getShapeClass(shape, "container"))}>
+                <div className={cn("absolute z-50 w-full mt-2 overflow-hidden border border-border/50 bg-background/95 backdrop-blur-xl max-h-56 overflow-y-auto custom-scrollbar", getShapeClass(shape, "container"))}>
                   {filtered.map((opt, idx) => (
                     <button
                       key={idx}
@@ -684,7 +684,7 @@ export const MultiSelectInput: React.FC<MultiSelectProps> = React.memo(({
                 <ChevronDown className={cn("w-4 h-4 text-muted-foreground shrink-0 transition-transform", isOpen && "rotate-180")} />
               </button>
               {isOpen && (
-                <div className={cn("absolute z-50 w-full mt-2 border border-border/50 bg-background/95 backdrop-blur-xl shadow-lg max-h-56 overflow-y-auto custom-scrollbar", getShapeClass(shape, "container"))}>
+                <div className={cn("absolute z-50 w-full mt-2 border border-border/50 bg-background/95 backdrop-blur-xl max-h-56 overflow-y-auto custom-scrollbar", getShapeClass(shape, "container"))}>
                   {options.map((opt) => {
                     const isSelected = value.includes(opt.value);
                     return (
@@ -900,20 +900,20 @@ export const FieldWrapper: React.FC<FieldWrapperProps> = React.memo(({
             getSizeClass(size, "text"),
             activeTheme.ring,
             // Strictly neutral backgrounds that respect light/dark mode precisely
-            color !== "default" ? "bg-background text-foreground shadow-sm" : "",
+            color !== "default" ? "bg-background text-foreground" : "",
             
             variant === "default" && cn("border border-border focus:ring-2", color === "default" && "bg-background", activeTheme.focusBorder),
             variant === "minimal" && cn("border-b border-border/50 rounded-none py-1.5 px-0 focus:ring-0", color === "default" && "bg-transparent text-foreground", activeTheme.focusBorder),
             variant === "modern" && cn("border border-border/50 focus:ring-1", color === "default" && "bg-muted/40", activeTheme.focusBorder),
             variant === "glass" && cn("border border-white/10 dark:border-white/5 focus:ring-1 backdrop-blur-md", color === "default" && "bg-white/5 dark:bg-black/20 text-foreground", activeTheme.focusBorder),
             variant === "outline" && cn("border border-border focus:ring-2", color === "default" && "bg-transparent text-foreground", activeTheme.focusBorder),
-            variant === "elevated" && cn("border border-border/10 focus:ring-2", color === "default" && "bg-background shadow-[0_2px_4px_rgba(0,0,0,0.02)]", activeTheme.focusBorder),
+            variant === "elevated" && cn("border border-border/10 focus:ring-2", color === "default" && "bg-background", activeTheme.focusBorder),
             variant === "dark" && cn("border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 focus:ring-1", color === "default" ? "bg-zinc-950" : "dark:bg-zinc-950", activeTheme.focusBorder),
             variant === "compact" && cn("border border-border/40", color === "default" && "bg-muted/20", activeTheme.focusBorder),
-            variant === "premium" && cn("backdrop-blur-xl border border-white/20 dark:border-white/10 focus:ring-2", color === "default" ? "bg-background/40 shadow-lg" : "shadow-md", activeTheme.focusBorder),
-            variant === "clean" && cn("border-none focus:ring-2", color === "default" ? "bg-muted/10 shadow-[0_8px_20px_-8px_rgba(0,0,0,0.1)]" : "shadow-sm", activeTheme.ring),
+            variant === "premium" && cn("backdrop-blur-xl border border-white/20 dark:border-white/10 focus:ring-2", color === "default" ? "bg-background/40" : "", activeTheme.focusBorder),
+            variant === "clean" && cn("border-none focus:ring-2", color === "default" ? "bg-muted/10" : "", activeTheme.ring),
             variant === "solid" && cn("text-foreground border border-border focus:ring-2", color === "default" && "bg-muted/50", activeTheme.focusBorder),
-            variant === "floating" && cn("border border-border/50 focus:-translate-y-0.5 focus:shadow-lg focus:ring-2", color === "default" ? "bg-background shadow-md" : "shadow-sm", activeTheme.focusBorder),
+            variant === "floating" && cn("border border-border/50 focus:-translate-y-0.5 focus:ring-2", color === "default" ? "bg-background" : "", activeTheme.focusBorder),
             field.icon && "pl-10",
             errorMessage && "border-destructive focus:border-destructive focus:ring-destructive/10 focus:ring-2"
           );
@@ -999,7 +999,7 @@ export const FieldWrapper: React.FC<FieldWrapperProps> = React.memo(({
                         >
                           <span
                             className={cn(
-                              "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background shadow ring-0 transition duration-200 ease-in-out",
+                              "pointer-events-none inline-block h-5 w-5 transform rounded-full bg-background ring-0 transition duration-200 ease-in-out",
                               value ? "translate-x-5" : "translate-x-0"
                             )}
                           />
@@ -1254,7 +1254,7 @@ const getContainerClasses = (variant: FormVariant, color: DynamicFormColor) => {
 
   if (variant === "solid") {
     // "light bg in light theme and dark bg in dark theme"
-    return cn("border shadow-xl space-y-4", baseBg, color !== "default" ? theme.border : "border-border", theme.shadow);
+    return cn("border space-y-4", baseBg, color !== "default" ? theme.border : "border-border", theme.shadow);
   }
 
   if (variant === "premium") {
@@ -1271,7 +1271,7 @@ const getContainerClasses = (variant: FormVariant, color: DynamicFormColor) => {
     return cn(
       "border-none ring-1 ring-foreground/5 p-8 space-y-5",
       baseBg,
-      color !== "default" ? cn("shadow-2xl", theme.shadowLg) : "shadow-[0_30px_60px_-15px_rgba(0,0,0,0.12)]"
+      color !== "default" ? cn("", theme.shadowLg) : ""
     );
   }
 
@@ -1279,19 +1279,19 @@ const getContainerClasses = (variant: FormVariant, color: DynamicFormColor) => {
     return cn(
       "border border-border/50 translate-y-2 p-8 space-y-5",
       baseBg,
-      color !== "default" ? cn("shadow-2xl", theme.shadowLg) : "shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_30px_60px_-12px_rgba(0,0,0,0.2)]"
+      color !== "default" ? cn("", theme.shadowLg) : ""
     );
   }
 
   if (variant === "minimal") return "bg-transparent text-foreground p-0 border-none space-y-4";
-  if (variant === "modern") return cn("border p-6 shadow-sm backdrop-blur-md space-y-5", cardBg, color !== "default" ? theme.border : "border-border/40");
-  if (variant === "glass") return cn("backdrop-blur-xl border p-8 space-y-6 shadow-[0_8px_32px_0_rgba(0,0,0,0.08)]", glassBg, color !== "default" ? theme.border : "border-white/10 dark:border-white/5");
+  if (variant === "modern") return cn("border p-6 backdrop-blur-md space-y-5", cardBg, color !== "default" ? theme.border : "border-border/40");
+  if (variant === "glass") return cn("backdrop-blur-xl border p-8 space-y-6", glassBg, color !== "default" ? theme.border : "border-white/10 dark:border-white/5");
   if (variant === "outline") return cn("bg-transparent text-foreground border-2 p-6 space-y-4", color !== "default" ? theme.border : "border-border/80");
-  if (variant === "elevated") return cn("border p-6 space-y-5", cardBg, color !== "default" ? theme.border : "border-border/20", color !== "default" ? theme.shadow : "shadow-[0_10px_30px_rgba(0,0,0,0.04)] dark:shadow-[0_10px_30px_rgba(0,0,0,0.2)]");
+  if (variant === "elevated") return cn("border p-6 space-y-5", cardBg, color !== "default" ? theme.border : "border-border/20", color !== "default" ? theme.shadow : "");
   if (variant === "dark") return cn("bg-zinc-950 border p-8 space-y-6 text-zinc-50", color !== "default" ? theme.border : "border-zinc-800");
   if (variant === "compact") return cn("border p-4 space-y-3", cardBg, color !== "default" ? theme.border : "border-border/30");
   
-  return cn("border p-6 shadow-sm space-y-4", baseBg, color !== "default" ? theme.border : "border-border");
+  return cn("border p-6 space-y-4", baseBg, color !== "default" ? theme.border : "border-border");
 };
 
 export const DynamicForm: React.FC<DynamicFormProps> = React.memo(({
@@ -1601,8 +1601,8 @@ export const DynamicForm: React.FC<DynamicFormProps> = React.memo(({
                         getShapeClass(shape, "button"),
                         getSpacingClass(spacing, "button"),
                         getSizeClass(size, "button"),
-                        color !== "default" ? cn(activeTheme.bgActive, activeTheme.textActive) : (variant === "glass" ? "bg-white text-black hover:bg-white/90 shadow-none border border-white/20" : variant === "dark" ? "bg-zinc-100 text-black hover:bg-zinc-200" : cn(activeTheme.bgActive, activeTheme.textActive)),
-                        "hover:opacity-90 shadow-sm"
+                        color !== "default" ? cn(activeTheme.bgActive, activeTheme.textActive) : (variant === "glass" ? "bg-white text-black hover:bg-white/90 border border-white/20" : variant === "dark" ? "bg-zinc-100 text-black hover:bg-zinc-200" : cn(activeTheme.bgActive, activeTheme.textActive)),
+                        "hover:opacity-90"
                       )}
                     >
                       Next Step
@@ -1616,8 +1616,8 @@ export const DynamicForm: React.FC<DynamicFormProps> = React.memo(({
                         getShapeClass(shape, "button"),
                         getSpacingClass(spacing, "button"),
                         getSizeClass(size, "button"),
-                        color !== "default" ? cn(activeTheme.bgActive, activeTheme.textActive) : (variant === "glass" ? "bg-white text-black hover:bg-white/90 shadow-none border border-white/20" : variant === "dark" ? "bg-zinc-100 text-black hover:bg-zinc-200" : cn(activeTheme.bgActive, activeTheme.textActive)),
-                        "hover:opacity-90 shadow-sm"
+                        color !== "default" ? cn(activeTheme.bgActive, activeTheme.textActive) : (variant === "glass" ? "bg-white text-black hover:bg-white/90 border border-white/20" : variant === "dark" ? "bg-zinc-100 text-black hover:bg-zinc-200" : cn(activeTheme.bgActive, activeTheme.textActive)),
+                        "hover:opacity-90"
                       )}
                     >
                       {submissionState.isLoading ? (

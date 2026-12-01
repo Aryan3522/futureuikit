@@ -183,7 +183,7 @@ export const Graphify: React.FC<GraphifyProps> = React.memo(({ color = "default"
                   if (node.type === "component") {
                     const comp = componentsList.find((c) => c.slug === node.id);
                     if (comp) {
-                      window.location.href = `/components/${comp.type.toLowerCase()}/${comp.slug}/${comp.id}`;
+                      window.location.href = `/components/${comp.slug}`;
                     }
                   }
                 }}

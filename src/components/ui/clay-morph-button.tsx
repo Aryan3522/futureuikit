@@ -42,16 +42,16 @@ export interface ClayMorphButtonProps
 }
 
 const colorThemeMap: Record<ClayMorphButtonColor, { radial: string; bg: string; text: string; bgSoft: string; border: string; shadow: string; brutalShadow: string; brutalBg: string; hoverBg: string; textHover: string; glow: string; }> = {
-  default: { radial: "rgba(128,128,128,0.5)", bg: "bg-primary", text: "text-primary", bgSoft: "bg-primary/10", border: "border-primary/20", shadow: "shadow-primary/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)]", brutalBg: "bg-white dark:bg-zinc-900 border-foreground text-foreground", hoverBg: "hover:bg-primary", textHover: "hover:text-primary-foreground", glow: "shadow-[0_0_40px_-10px_rgba(128,128,128,0.5)]" },
-  blue: { radial: "#2563eb", bg: "bg-blue-600 dark:bg-blue-500", text: "text-blue-600 dark:text-blue-500", bgSoft: "bg-blue-600/10 dark:bg-blue-500/10", border: "border-blue-600/20 dark:border-blue-500/20", shadow: "shadow-blue-600/10 dark:shadow-blue-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(37,99,235,1)]", brutalBg: "bg-blue-400 dark:bg-blue-600 border-blue-600 dark:border-blue-400 text-white", hoverBg: "hover:bg-blue-600 dark:hover:bg-blue-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(37,99,235,0.5)]" },
-  emerald: { radial: "#16a34a", bg: "bg-emerald-600 dark:bg-emerald-500", text: "text-emerald-600 dark:text-emerald-500", bgSoft: "bg-emerald-600/10 dark:bg-emerald-500/10", border: "border-emerald-600/20 dark:border-emerald-500/20", shadow: "shadow-emerald-600/10 dark:shadow-emerald-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(22,163,74,1)]", brutalBg: "bg-emerald-400 dark:bg-emerald-600 border-emerald-600 dark:border-emerald-400 text-white", hoverBg: "hover:bg-emerald-600 dark:hover:bg-emerald-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(22,163,74,0.5)]" },
-  rose: { radial: "#e11d48", bg: "bg-rose-600 dark:bg-rose-500", text: "text-rose-600 dark:text-rose-500", bgSoft: "bg-rose-600/10 dark:bg-rose-500/10", border: "border-rose-600/20 dark:border-rose-500/20", shadow: "shadow-rose-600/10 dark:shadow-rose-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(225,29,72,1)]", brutalBg: "bg-rose-400 dark:bg-rose-600 border-rose-600 dark:border-rose-400 text-white", hoverBg: "hover:bg-rose-600 dark:hover:bg-rose-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(225,29,72,0.5)]" },
-  amber: { radial: "#d97706", bg: "bg-amber-600 dark:bg-amber-500", text: "text-amber-600 dark:text-amber-500", bgSoft: "bg-amber-600/10 dark:bg-amber-500/10", border: "border-amber-600/20 dark:border-amber-500/20", shadow: "shadow-amber-600/10 dark:shadow-amber-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(217,119,6,1)]", brutalBg: "bg-amber-400 dark:bg-amber-600 border-amber-600 dark:border-amber-400 text-white", hoverBg: "hover:bg-amber-600 dark:hover:bg-amber-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(217,119,6,0.5)]" },
-  violet: { radial: "#7c3aed", bg: "bg-violet-600 dark:bg-violet-500", text: "text-violet-600 dark:text-violet-500", bgSoft: "bg-violet-600/10 dark:bg-violet-500/10", border: "border-violet-600/20 dark:border-violet-500/20", shadow: "shadow-violet-600/10 dark:shadow-violet-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(124,58,237,1)]", brutalBg: "bg-violet-400 dark:bg-violet-600 border-violet-600 dark:border-violet-400 text-white", hoverBg: "hover:bg-violet-600 dark:hover:bg-violet-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(124,58,237,0.5)]" },
-  indigo: { radial: "#4f46e5", bg: "bg-indigo-600 dark:bg-indigo-500", text: "text-indigo-600 dark:text-indigo-500", bgSoft: "bg-indigo-600/10 dark:bg-indigo-500/10", border: "border-indigo-600/20 dark:border-indigo-500/20", shadow: "shadow-indigo-600/10 dark:shadow-indigo-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(79,70,229,1)]", brutalBg: "bg-indigo-400 dark:bg-indigo-600 border-indigo-600 dark:border-indigo-400 text-white", hoverBg: "hover:bg-indigo-600 dark:hover:bg-indigo-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(79,70,229,0.5)]" },
-  sky: { radial: "#0284c7", bg: "bg-sky-600 dark:bg-sky-500", text: "text-sky-600 dark:text-sky-500", bgSoft: "bg-sky-600/10 dark:bg-sky-500/10", border: "border-sky-600/20 dark:border-sky-500/20", shadow: "shadow-sky-600/10 dark:shadow-sky-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(2,132,199,1)]", brutalBg: "bg-sky-400 dark:bg-sky-600 border-sky-600 dark:border-sky-400 text-white", hoverBg: "hover:bg-sky-600 dark:hover:bg-sky-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(2,132,199,0.5)]" },
-  slate: { radial: "#475569", bg: "bg-slate-600 dark:bg-slate-400", text: "text-slate-600 dark:text-slate-400", bgSoft: "bg-slate-600/10 dark:bg-slate-500/10", border: "border-slate-600/20 dark:border-slate-500/20", shadow: "shadow-slate-600/10 dark:shadow-slate-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(71,85,105,1)]", brutalBg: "bg-slate-400 dark:bg-slate-600 border-slate-600 dark:border-slate-400 text-white", hoverBg: "hover:bg-slate-600 dark:hover:bg-slate-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(71,85,105,0.5)]" },
-  orange: { radial: "#ea580c", bg: "bg-orange-600 dark:bg-orange-500", text: "text-orange-600 dark:text-orange-500", bgSoft: "bg-orange-600/10 dark:bg-orange-500/10", border: "border-orange-600/20 dark:border-orange-500/20", shadow: "shadow-orange-600/10 dark:shadow-orange-500/10", brutalShadow: "shadow-[8px_8px_0px_0px_rgba(234,88,12,1)]", brutalBg: "bg-orange-400 dark:bg-orange-600 border-orange-600 dark:border-orange-400 text-white", hoverBg: "hover:bg-orange-600 dark:hover:bg-orange-500", textHover: "hover:text-white", glow: "shadow-[0_0_40px_-10px_rgba(234,88,12,0.5)]" },
+  default: { radial: "rgba(128,128,128,0.5)", bg: "bg-primary", text: "text-primary", bgSoft: "bg-primary/10", border: "border-primary/20", shadow: "", brutalShadow: "", brutalBg: "bg-white dark:bg-zinc-900 border-foreground text-foreground", hoverBg: "hover:bg-primary", textHover: "hover:text-primary-foreground", glow: "" },
+  blue: { radial: "#2563eb", bg: "bg-blue-600 dark:bg-blue-500", text: "text-blue-600 dark:text-blue-500", bgSoft: "bg-blue-600/10 dark:bg-blue-500/10", border: "border-blue-600/20 dark:border-blue-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-blue-400 dark:bg-blue-600 border-blue-600 dark:border-blue-400 text-white", hoverBg: "hover:bg-blue-600 dark:hover:bg-blue-500", textHover: "hover:text-white", glow: "" },
+  emerald: { radial: "#16a34a", bg: "bg-emerald-600 dark:bg-emerald-500", text: "text-emerald-600 dark:text-emerald-500", bgSoft: "bg-emerald-600/10 dark:bg-emerald-500/10", border: "border-emerald-600/20 dark:border-emerald-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-emerald-400 dark:bg-emerald-600 border-emerald-600 dark:border-emerald-400 text-white", hoverBg: "hover:bg-emerald-600 dark:hover:bg-emerald-500", textHover: "hover:text-white", glow: "" },
+  rose: { radial: "#e11d48", bg: "bg-rose-600 dark:bg-rose-500", text: "text-rose-600 dark:text-rose-500", bgSoft: "bg-rose-600/10 dark:bg-rose-500/10", border: "border-rose-600/20 dark:border-rose-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-rose-400 dark:bg-rose-600 border-rose-600 dark:border-rose-400 text-white", hoverBg: "hover:bg-rose-600 dark:hover:bg-rose-500", textHover: "hover:text-white", glow: "" },
+  amber: { radial: "#d97706", bg: "bg-amber-600 dark:bg-amber-500", text: "text-amber-600 dark:text-amber-500", bgSoft: "bg-amber-600/10 dark:bg-amber-500/10", border: "border-amber-600/20 dark:border-amber-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-amber-400 dark:bg-amber-600 border-amber-600 dark:border-amber-400 text-white", hoverBg: "hover:bg-amber-600 dark:hover:bg-amber-500", textHover: "hover:text-white", glow: "" },
+  violet: { radial: "#7c3aed", bg: "bg-violet-600 dark:bg-violet-500", text: "text-violet-600 dark:text-violet-500", bgSoft: "bg-violet-600/10 dark:bg-violet-500/10", border: "border-violet-600/20 dark:border-violet-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-violet-400 dark:bg-violet-600 border-violet-600 dark:border-violet-400 text-white", hoverBg: "hover:bg-violet-600 dark:hover:bg-violet-500", textHover: "hover:text-white", glow: "" },
+  indigo: { radial: "#4f46e5", bg: "bg-indigo-600 dark:bg-indigo-500", text: "text-indigo-600 dark:text-indigo-500", bgSoft: "bg-indigo-600/10 dark:bg-indigo-500/10", border: "border-indigo-600/20 dark:border-indigo-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-indigo-400 dark:bg-indigo-600 border-indigo-600 dark:border-indigo-400 text-white", hoverBg: "hover:bg-indigo-600 dark:hover:bg-indigo-500", textHover: "hover:text-white", glow: "" },
+  sky: { radial: "#0284c7", bg: "bg-sky-600 dark:bg-sky-500", text: "text-sky-600 dark:text-sky-500", bgSoft: "bg-sky-600/10 dark:bg-sky-500/10", border: "border-sky-600/20 dark:border-sky-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-sky-400 dark:bg-sky-600 border-sky-600 dark:border-sky-400 text-white", hoverBg: "hover:bg-sky-600 dark:hover:bg-sky-500", textHover: "hover:text-white", glow: "" },
+  slate: { radial: "#475569", bg: "bg-slate-600 dark:bg-slate-400", text: "text-slate-600 dark:text-slate-400", bgSoft: "bg-slate-600/10 dark:bg-slate-500/10", border: "border-slate-600/20 dark:border-slate-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-slate-400 dark:bg-slate-600 border-slate-600 dark:border-slate-400 text-white", hoverBg: "hover:bg-slate-600 dark:hover:bg-slate-500", textHover: "hover:text-white", glow: "" },
+  orange: { radial: "#ea580c", bg: "bg-orange-600 dark:bg-orange-500", text: "text-orange-600 dark:text-orange-500", bgSoft: "bg-orange-600/10 dark:bg-orange-500/10", border: "border-orange-600/20 dark:border-orange-500/20", shadow: "", brutalShadow: "", brutalBg: "bg-orange-400 dark:bg-orange-600 border-orange-600 dark:border-orange-400 text-white", hoverBg: "hover:bg-orange-600 dark:hover:bg-orange-500", textHover: "hover:text-white", glow: "" },
 };
 
 const getShapeClass = (shape: ClayMorphButtonShape) => {
@@ -97,13 +97,13 @@ const getIconSize = (spacing: ClayMorphButtonSpacing) => {
 const getElevationStyles = (elevation: ClayMorphButtonProps["elevation"]) => {
   switch (elevation) {
     case "flat":
-      return "shadow-[inset_2px_4px_8px_rgba(255,255,255,0.4),inset_-2px_-4px_8px_rgba(0,0,0,0.1)] dark:shadow-[inset_2px_4px_8px_rgba(255,255,255,0.1),inset_-2px_-4px_8px_rgba(0,0,0,0.3)]";
+      return "";
     case "medium":
-      return "shadow-[4px_4px_10px_rgba(0,0,0,0.05),-4px_-4px_10px_rgba(255,255,255,0.8),inset_2px_4px_8px_rgba(255,255,255,0.4),inset_-2px_-4px_8px_rgba(0,0,0,0.1)] dark:shadow-[4px_4px_10px_rgba(0,0,0,0.5),-4px_-4px_10px_rgba(255,255,255,0.03),inset_2px_4px_8px_rgba(255,255,255,0.1),inset_-2px_-4px_8px_rgba(0,0,0,0.3)]";
+      return "";
     case "elevated":
-      return "shadow-[8px_8px_16px_rgba(0,0,0,0.08),-8px_-8px_16px_rgba(255,255,255,0.9),inset_2px_4px_8px_rgba(255,255,255,0.5),inset_-2px_-4px_8px_rgba(0,0,0,0.15)] dark:shadow-[8px_8px_16px_rgba(0,0,0,0.6),-8px_-8px_16px_rgba(255,255,255,0.05),inset_2px_4px_8px_rgba(255,255,255,0.15),inset_-2px_-4px_8px_rgba(0,0,0,0.4)]";
+      return "";
     case "floating":
-      return "shadow-[12px_12px_24px_rgba(0,0,0,0.1),-12px_-12px_24px_rgba(255,255,255,1),inset_2px_4px_8px_rgba(255,255,255,0.6),inset_-2px_-4px_8px_rgba(0,0,0,0.1)] dark:shadow-[12px_12px_24px_rgba(0,0,0,0.7),-12px_-12px_24px_rgba(255,255,255,0.06),inset_2px_4px_8px_rgba(255,255,255,0.2),inset_-2px_-4px_8px_rgba(0,0,0,0.5)]";
+      return "";
     default:
       return "";
   }
@@ -156,17 +156,17 @@ export const ClayMorphButton = React.forwardRef<
       ghost: cn(
         "bg-transparent hover:bg-accent",
         activeTheme.text,
-        "shadow-none active:shadow-[inset_2px_4px_8px_rgba(0,0,0,0.05)] dark:active:shadow-[inset_2px_4px_8px_rgba(0,0,0,0.3)]"
+        ""
       ),
       outline: cn(
         "bg-transparent border-2 hover:bg-accent",
         activeTheme.border, activeTheme.text,
-        "shadow-[4px_4px_10px_rgba(0,0,0,0.02),-4px_-4px_10px_rgba(255,255,255,0.5)] dark:shadow-[4px_4px_10px_rgba(0,0,0,0.3),-4px_-4px_10px_rgba(255,255,255,0.02)]"
+        ""
       ),
       soft: cn(
         isDefault ? "bg-foreground/10 text-foreground" : cn(activeTheme.bgSoft, activeTheme.text),
-        "shadow-[4px_4px_10px_rgba(0,0,0,0.05),-4px_-4px_10px_rgba(255,255,255,0.6),inset_2px_4px_8px_rgba(255,255,255,0.8),inset_-2px_-4px_8px_rgba(0,0,0,0.02)]",
-        "dark:shadow-[4px_4px_10px_rgba(0,0,0,0.4),-4px_-4px_10px_rgba(255,255,255,0.02),inset_2px_4px_8px_rgba(255,255,255,0.05),inset_-2px_-4px_8px_rgba(0,0,0,0.2)]"
+        "",
+        ""
       ),
       elevated: cn(
         isDefault ? "bg-foreground text-background" : cn(activeTheme.bg, "text-white"), 

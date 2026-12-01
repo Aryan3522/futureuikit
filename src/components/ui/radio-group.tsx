@@ -85,7 +85,7 @@ const RadioGroupItem = React.forwardRef<
     switch (variant) {
       case "modern": return "border-2 transition-all duration-200 hover:bg-accent/50 data-[state=checked]:bg-current data-[state=checked]:border-current";
       case "minimal": return "border-2 transition-all duration-200 bg-transparent";
-      case "glow": return "border border-current/50 transition-all duration-300 data-[state=checked]:border-current data-[state=checked]:shadow-[0_0_15px_currentColor] data-[state=checked]:bg-current/10";
+      case "glow": return "border border-current/50 transition-all duration-300 data-[state=checked]:border-current data-[state=checked]:bg-current/10";
     }
   }
 
@@ -93,7 +93,7 @@ const RadioGroupItem = React.forwardRef<
     switch (variant) {
       case "modern": return "fill-background text-background";
       case "minimal": return "fill-current text-current";
-      case "glow": return "fill-current text-current drop-shadow-[0_0_5px_currentColor]";
+      case "glow": return "fill-current text-current";
     }
   }
 

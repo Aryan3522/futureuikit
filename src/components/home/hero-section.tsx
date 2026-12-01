@@ -5,7 +5,15 @@ import { GlowyButton } from "@/components/ui/glowy-button";
 import { CopyCommand } from "./copy-command";
 import { Magnetic } from "./magnetic";
 
-export function HeroSection({ componentCount = 116 }: { componentCount?: number }) {
+export function HeroSection({
+  registryCount = 95,
+  totalLibraryCount = 116,
+  iconsCount = 304,
+}: {
+  registryCount?: number;
+  totalLibraryCount?: number;
+  iconsCount?: number;
+}) {
   return (
     <section
       aria-label="Hero"
@@ -21,9 +29,9 @@ export function HeroSection({ componentCount = 116 }: { componentCount?: number 
         aria-hidden="true"
         style={{
           backgroundImage:
-            "linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)",
+            "linear-gradient(hsl(var(--foreground) / 0.06) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground) / 0.06) 1px, transparent 1px)",
           backgroundSize: "80px 80px",
-          opacity: 0.4,
+          opacity: 0.55,
           maskImage: "radial-gradient(ellipse 90% 70% at 50% 40%, black 40%, transparent 100%)",
           WebkitMaskImage: "radial-gradient(ellipse 90% 70% at 50% 40%, black 40%, transparent 100%)",
         }}
@@ -42,9 +50,9 @@ export function HeroSection({ componentCount = 116 }: { componentCount?: number 
       {/* Hero content — Server-rendered. CSS animations = visible immediately without JS */}
       <div className="relative z-10 text-center max-w-3xl w-full flex flex-col items-center gap-6">
         {/* Badge */}
-        <div className="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/10 bg-white/5 backdrop-blur-sm font-mono-label text-xs text-foreground/60 uppercase tracking-[0.18em]">
+        <div className="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border bg-muted/60 backdrop-blur-sm font-mono-label text-xs text-foreground/75 uppercase tracking-[0.18em]">
           <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" aria-hidden="true" />
-          {componentCount}+ components · one command
+          {registryCount} registry components · {totalLibraryCount}+ total · 10+ themes
         </div>
 
         {/* H1 — The LCP element. Server-rendered, CSS animated, painted immediately */}
@@ -55,9 +63,9 @@ export function HeroSection({ componentCount = 116 }: { componentCount?: number 
 
         {/* Subtext */}
         <p className="hero-sub font-display text-base sm:text-lg md:text-xl text-muted-foreground max-w-xl leading-relaxed">
-          A component universe for Next.js and React 19. Copy the source, own
-          every line, and ship complete websites — landing pages, dashboards,
-          forms, and motion — without leaving your terminal.
+          Ready-to-use React 19 &amp; Tailwind CSS 4 components and full pages —
+          install any component in one command, adapt instantly with 10+ built-in
+          color themes, and ship faster at affordable prices.
         </p>
 
         {/* Install command */}
@@ -80,7 +88,7 @@ export function HeroSection({ componentCount = 116 }: { componentCount?: number 
           <Magnetic className="w-full sm:w-auto">
             <Link
               href="/docs"
-              className="h-14 w-full sm:w-auto inline-flex items-center justify-center bg-transparent border border-white/20 text-foreground font-label-caps text-sm tracking-widest px-10 rounded-full hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-300"
+              className="h-14 w-full sm:w-auto inline-flex items-center justify-center bg-transparent border border-border text-foreground font-label-caps text-sm tracking-widest px-10 rounded-full hover:bg-foreground hover:text-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all duration-300"
             >
               <span className="pl-[0.1em]">DOCUMENTATION</span>
             </Link>
@@ -90,10 +98,10 @@ export function HeroSection({ componentCount = 116 }: { componentCount?: number 
         {/* Stats row */}
         <div className="hero-stats flex flex-wrap items-center justify-center gap-x-10 gap-y-3 pt-4 text-center">
           {[
-            { value: `${componentCount}+`, label: "Components" },
-            { value: "300+", label: "Icons" },
-            { value: "React 19", label: "Ready" },
-            { value: "MIT", label: "License" },
+            { value: `${registryCount}`, label: "In Registry" },
+            { value: `${totalLibraryCount}+`, label: "In Library" },
+            { value: `${iconsCount}+`, label: "Icons" },
+            { value: "10+", label: "Color Themes" },
           ].map(({ value, label }) => (
             <div key={label} className="flex flex-col items-center gap-0.5">
               <span className="font-display text-2xl font-semibold text-foreground">

@@ -9,7 +9,7 @@
  * @registry-dependency class-variance-authority
  * @registry-dependency lucide-react
  * @registry-dependency framer-motion
- * @registry-file src/components/ui/toaster.tsx
+ * @registry-file src/components/internal/toaster.tsx
  * @registry-file src/hooks/use-toast.ts
  */
 
@@ -58,16 +58,16 @@ const ToastViewport = React.forwardRef<
 ToastViewport.displayName = ToastPrimitives.Viewport.displayName
 
 const toastVariants = cva(
-  "group pointer-events-auto relative flex w-full items-center justify-between space-x-2 overflow-hidden border p-4 pr-6 shadow-lg transition-colors backdrop-blur-none",
+  "group pointer-events-auto relative flex w-full items-center justify-between space-x-2 overflow-hidden border p-4 pr-6 transition-colors backdrop-blur-none",
   {
     variants: {
       variant: {
         solid: "border-transparent",
         outline: "bg-background border-2",
-        ghost: "bg-background border-transparent shadow-none",
-        glass: "backdrop-blur-xl bg-white/10 dark:bg-black/20 border shadow-[0_8px_30px_rgb(0,0,0,0.12)]",
-        elevated: "bg-background border-border shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] dark:shadow-[0_10px_40px_-10px_rgba(0,0,0,0.7)]",
-        soft: "border-transparent shadow-[inset_0_2px_4px_rgba(0,0,0,0.05)]",
+        ghost: "bg-background border-transparent",
+        glass: "backdrop-blur-xl bg-white/10 dark:bg-black/20 border",
+        elevated: "bg-background border-border",
+        soft: "border-transparent",
         destructive: "destructive border-red-500 bg-red-500 text-white dark:border-red-900 dark:bg-red-900",
       },
       color: {
@@ -168,7 +168,7 @@ const toastVariants = cva(
       { variant: "elevated", color: "sky", className: "text-sky-600 dark:text-sky-400" },
       { variant: "elevated", color: "slate", className: "text-slate-600 dark:text-slate-400" },
       { variant: "elevated", color: "orange", className: "text-orange-600 dark:text-orange-400" },
-      { variant: "elevated", color: "destructive", className: "destructive text-red-600 dark:text-red-400 shadow-[0_10px_40px_-10px_rgba(239,68,68,0.3)] dark:shadow-[0_10px_40px_-10px_rgba(239,68,68,0.5)]" },
+      { variant: "elevated", color: "destructive", className: "destructive text-red-600 dark:text-red-400" },
     ],
     defaultVariants: {
       variant: "elevated",

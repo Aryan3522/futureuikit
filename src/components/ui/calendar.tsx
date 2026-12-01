@@ -5,7 +5,7 @@
  * @registry-category ui
  * @registry-dependency framer-motion
  * @registry-dependency lucide-react
- * @registry-file src/components/ui/calendar-context.tsx
+ * @registry-file src/components/internal/calendar-context.tsx
  */
 "use client";
 
@@ -13,7 +13,7 @@ import React, { useState, useMemo, useCallback, useEffect, useRef } from "react"
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useCalendarSync } from "./calendar-context";
+import { useCalendarSync } from "@/components/internal/calendar-context";
 
 export type CalendarColor = "default" | "blue" | "emerald" | "rose" | "amber" | "violet" | "indigo" | "sky" | "slate" | "orange";
 export type CalendarShape = "default" | "square" | "rounded" | "sharp";
@@ -54,16 +54,16 @@ const MONTHS = [
 ];
 
 const colorThemeMap: Record<CalendarColor, { bg: string; text: string; bgSoft: string; border: string; shadow: string; bgSoftest: string; textOnBg: string; bgDot: string; glow: string; brutalShadow: string; hoverBg: string; hoverText: string; groupHoverBg: string; }> = {
-  default: { bg: "bg-primary", text: "text-primary", bgSoft: "bg-primary/10", border: "border-primary/20", shadow: "shadow-primary/30", bgSoftest: "bg-primary/5", textOnBg: "text-primary-foreground", bgDot: "bg-primary/60", glow: "shadow-foreground/10 dark:shadow-foreground/5", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,1)]", hoverBg: "hover:bg-primary/10", hoverText: "hover:text-primary", groupHoverBg: "group-hover:bg-primary" },
-  blue: { bg: "bg-blue-600 dark:bg-blue-500", text: "text-blue-600 dark:text-blue-500", bgSoft: "bg-blue-600/10 dark:bg-blue-500/10", border: "border-blue-600/20 dark:border-blue-500/20", shadow: "shadow-blue-600/30 dark:shadow-blue-500/30", bgSoftest: "bg-blue-600/5 dark:bg-blue-500/5", textOnBg: "text-white", bgDot: "bg-blue-600/60 dark:bg-blue-500/60", glow: "shadow-[0_0_20px_-5px_rgba(37,99,235,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(37,99,235,1)]", hoverBg: "hover:bg-blue-600/10 dark:hover:bg-blue-500/10", hoverText: "hover:text-blue-600 dark:hover:text-blue-500", groupHoverBg: "group-hover:bg-blue-600 dark:group-hover:bg-blue-500" },
-  emerald: { bg: "bg-emerald-600 dark:bg-emerald-500", text: "text-emerald-600 dark:text-emerald-500", bgSoft: "bg-emerald-600/10 dark:bg-emerald-500/10", border: "border-emerald-600/20 dark:border-emerald-500/20", shadow: "shadow-emerald-600/30 dark:shadow-emerald-500/30", bgSoftest: "bg-emerald-600/5 dark:bg-emerald-500/5", textOnBg: "text-white", bgDot: "bg-emerald-600/60 dark:bg-emerald-500/60", glow: "shadow-[0_0_20px_-5px_rgba(5,150,105,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(5,150,105,1)]", hoverBg: "hover:bg-emerald-600/10 dark:hover:bg-emerald-500/10", hoverText: "hover:text-emerald-600 dark:hover:text-emerald-500", groupHoverBg: "group-hover:bg-emerald-600 dark:group-hover:bg-emerald-500" },
-  rose: { bg: "bg-rose-600 dark:bg-rose-500", text: "text-rose-600 dark:text-rose-500", bgSoft: "bg-rose-600/10 dark:bg-rose-500/10", border: "border-rose-600/20 dark:border-rose-500/20", shadow: "shadow-rose-600/30 dark:shadow-rose-500/30", bgSoftest: "bg-rose-600/5 dark:bg-rose-500/5", textOnBg: "text-white", bgDot: "bg-rose-600/60 dark:bg-rose-500/60", glow: "shadow-[0_0_20px_-5px_rgba(225,29,72,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(225,29,72,1)]", hoverBg: "hover:bg-rose-600/10 dark:hover:bg-rose-500/10", hoverText: "hover:text-rose-600 dark:hover:text-rose-500", groupHoverBg: "group-hover:bg-rose-600 dark:group-hover:bg-rose-500" },
-  amber: { bg: "bg-amber-600 dark:bg-amber-500", text: "text-amber-600 dark:text-amber-500", bgSoft: "bg-amber-600/10 dark:bg-amber-500/10", border: "border-amber-600/20 dark:border-amber-500/20", shadow: "shadow-amber-600/30 dark:shadow-amber-500/30", bgSoftest: "bg-amber-600/5 dark:bg-amber-500/5", textOnBg: "text-white", bgDot: "bg-amber-600/60 dark:bg-amber-500/60", glow: "shadow-[0_0_20px_-5px_rgba(217,119,6,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(217,119,6,1)]", hoverBg: "hover:bg-amber-600/10 dark:hover:bg-amber-500/10", hoverText: "hover:text-amber-600 dark:hover:text-amber-500", groupHoverBg: "group-hover:bg-amber-600 dark:group-hover:bg-amber-500" },
-  violet: { bg: "bg-violet-600 dark:bg-violet-500", text: "text-violet-600 dark:text-violet-500", bgSoft: "bg-violet-600/10 dark:bg-violet-500/10", border: "border-violet-600/20 dark:border-violet-500/20", shadow: "shadow-violet-600/30 dark:shadow-violet-500/30", bgSoftest: "bg-violet-600/5 dark:bg-violet-500/5", textOnBg: "text-white", bgDot: "bg-violet-600/60 dark:bg-violet-500/60", glow: "shadow-[0_0_20px_-5px_rgba(124,58,237,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(124,58,237,1)]", hoverBg: "hover:bg-violet-600/10 dark:hover:bg-violet-500/10", hoverText: "hover:text-violet-600 dark:hover:text-violet-500", groupHoverBg: "group-hover:bg-violet-600 dark:group-hover:bg-violet-500" },
-  indigo: { bg: "bg-indigo-600 dark:bg-indigo-500", text: "text-indigo-600 dark:text-indigo-500", bgSoft: "bg-indigo-600/10 dark:bg-indigo-500/10", border: "border-indigo-600/20 dark:border-indigo-500/20", shadow: "shadow-indigo-600/30 dark:shadow-indigo-500/30", bgSoftest: "bg-indigo-600/5 dark:bg-indigo-500/5", textOnBg: "text-white", bgDot: "bg-indigo-600/60 dark:bg-indigo-500/60", glow: "shadow-[0_0_20px_-5px_rgba(79,70,229,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(79,70,229,1)]", hoverBg: "hover:bg-indigo-600/10 dark:hover:bg-indigo-500/10", hoverText: "hover:text-indigo-600 dark:hover:text-indigo-500", groupHoverBg: "group-hover:bg-indigo-600 dark:group-hover:bg-indigo-500" },
-  sky: { bg: "bg-sky-600 dark:bg-sky-500", text: "text-sky-600 dark:text-sky-500", bgSoft: "bg-sky-600/10 dark:bg-sky-500/10", border: "border-sky-600/20 dark:border-sky-500/20", shadow: "shadow-sky-600/30 dark:shadow-sky-500/30", bgSoftest: "bg-sky-600/5 dark:bg-sky-500/5", textOnBg: "text-white", bgDot: "bg-sky-600/60 dark:bg-sky-500/60", glow: "shadow-[0_0_20px_-5px_rgba(2,132,199,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(2,132,199,1)]", hoverBg: "hover:bg-sky-600/10 dark:hover:bg-sky-500/10", hoverText: "hover:text-sky-600 dark:hover:text-sky-500", groupHoverBg: "group-hover:bg-sky-600 dark:group-hover:bg-sky-500" },
-  slate: { bg: "bg-slate-600 dark:bg-slate-500", text: "text-slate-600 dark:text-slate-400", bgSoft: "bg-slate-600/10 dark:bg-slate-500/10", border: "border-slate-600/20 dark:border-slate-500/20", shadow: "shadow-slate-600/30 dark:shadow-slate-500/30", bgSoftest: "bg-slate-600/5 dark:bg-slate-500/5", textOnBg: "text-white", bgDot: "bg-slate-600/60 dark:bg-slate-500/60", glow: "shadow-[0_0_20px_-5px_rgba(71,85,105,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(71,85,105,1)]", hoverBg: "hover:bg-slate-600/10 dark:hover:bg-slate-500/10", hoverText: "hover:text-slate-600 dark:hover:text-slate-400", groupHoverBg: "group-hover:bg-slate-600 dark:group-hover:bg-slate-500" },
-  orange: { bg: "bg-orange-600 dark:bg-orange-500", text: "text-orange-600 dark:text-orange-500", bgSoft: "bg-orange-600/10 dark:bg-orange-500/10", border: "border-orange-600/20 dark:border-orange-500/20", shadow: "shadow-orange-600/30 dark:shadow-orange-500/30", bgSoftest: "bg-orange-600/5 dark:bg-orange-500/5", textOnBg: "text-white", bgDot: "bg-orange-600/60 dark:bg-orange-500/60", glow: "shadow-[0_0_20px_-5px_rgba(234,88,12,0.4)]", brutalShadow: "shadow-[4px_4px_0px_0px_rgba(234,88,12,1)]", hoverBg: "hover:bg-orange-600/10 dark:hover:bg-orange-500/10", hoverText: "hover:text-orange-600 dark:hover:text-orange-500", groupHoverBg: "group-hover:bg-orange-600 dark:group-hover:bg-orange-500" },
+  default: { bg: "bg-primary", text: "text-primary", bgSoft: "bg-primary/10", border: "border-primary/20", shadow: "", bgSoftest: "bg-primary/5", textOnBg: "text-primary-foreground", bgDot: "bg-primary/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-primary/10", hoverText: "hover:text-primary", groupHoverBg: "group-hover:bg-primary" },
+  blue: { bg: "bg-blue-600 dark:bg-blue-500", text: "text-blue-600 dark:text-blue-500", bgSoft: "bg-blue-600/10 dark:bg-blue-500/10", border: "border-blue-600/20 dark:border-blue-500/20", shadow: "", bgSoftest: "bg-blue-600/5 dark:bg-blue-500/5", textOnBg: "text-white", bgDot: "bg-blue-600/60 dark:bg-blue-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-blue-600/10 dark:hover:bg-blue-500/10", hoverText: "hover:text-blue-600 dark:hover:text-blue-500", groupHoverBg: "group-hover:bg-blue-600 dark:group-hover:bg-blue-500" },
+  emerald: { bg: "bg-emerald-600 dark:bg-emerald-500", text: "text-emerald-600 dark:text-emerald-500", bgSoft: "bg-emerald-600/10 dark:bg-emerald-500/10", border: "border-emerald-600/20 dark:border-emerald-500/20", shadow: "", bgSoftest: "bg-emerald-600/5 dark:bg-emerald-500/5", textOnBg: "text-white", bgDot: "bg-emerald-600/60 dark:bg-emerald-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-emerald-600/10 dark:hover:bg-emerald-500/10", hoverText: "hover:text-emerald-600 dark:hover:text-emerald-500", groupHoverBg: "group-hover:bg-emerald-600 dark:group-hover:bg-emerald-500" },
+  rose: { bg: "bg-rose-600 dark:bg-rose-500", text: "text-rose-600 dark:text-rose-500", bgSoft: "bg-rose-600/10 dark:bg-rose-500/10", border: "border-rose-600/20 dark:border-rose-500/20", shadow: "", bgSoftest: "bg-rose-600/5 dark:bg-rose-500/5", textOnBg: "text-white", bgDot: "bg-rose-600/60 dark:bg-rose-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-rose-600/10 dark:hover:bg-rose-500/10", hoverText: "hover:text-rose-600 dark:hover:text-rose-500", groupHoverBg: "group-hover:bg-rose-600 dark:group-hover:bg-rose-500" },
+  amber: { bg: "bg-amber-600 dark:bg-amber-500", text: "text-amber-600 dark:text-amber-500", bgSoft: "bg-amber-600/10 dark:bg-amber-500/10", border: "border-amber-600/20 dark:border-amber-500/20", shadow: "", bgSoftest: "bg-amber-600/5 dark:bg-amber-500/5", textOnBg: "text-white", bgDot: "bg-amber-600/60 dark:bg-amber-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-amber-600/10 dark:hover:bg-amber-500/10", hoverText: "hover:text-amber-600 dark:hover:text-amber-500", groupHoverBg: "group-hover:bg-amber-600 dark:group-hover:bg-amber-500" },
+  violet: { bg: "bg-violet-600 dark:bg-violet-500", text: "text-violet-600 dark:text-violet-500", bgSoft: "bg-violet-600/10 dark:bg-violet-500/10", border: "border-violet-600/20 dark:border-violet-500/20", shadow: "", bgSoftest: "bg-violet-600/5 dark:bg-violet-500/5", textOnBg: "text-white", bgDot: "bg-violet-600/60 dark:bg-violet-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-violet-600/10 dark:hover:bg-violet-500/10", hoverText: "hover:text-violet-600 dark:hover:text-violet-500", groupHoverBg: "group-hover:bg-violet-600 dark:group-hover:bg-violet-500" },
+  indigo: { bg: "bg-indigo-600 dark:bg-indigo-500", text: "text-indigo-600 dark:text-indigo-500", bgSoft: "bg-indigo-600/10 dark:bg-indigo-500/10", border: "border-indigo-600/20 dark:border-indigo-500/20", shadow: "", bgSoftest: "bg-indigo-600/5 dark:bg-indigo-500/5", textOnBg: "text-white", bgDot: "bg-indigo-600/60 dark:bg-indigo-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-indigo-600/10 dark:hover:bg-indigo-500/10", hoverText: "hover:text-indigo-600 dark:hover:text-indigo-500", groupHoverBg: "group-hover:bg-indigo-600 dark:group-hover:bg-indigo-500" },
+  sky: { bg: "bg-sky-600 dark:bg-sky-500", text: "text-sky-600 dark:text-sky-500", bgSoft: "bg-sky-600/10 dark:bg-sky-500/10", border: "border-sky-600/20 dark:border-sky-500/20", shadow: "", bgSoftest: "bg-sky-600/5 dark:bg-sky-500/5", textOnBg: "text-white", bgDot: "bg-sky-600/60 dark:bg-sky-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-sky-600/10 dark:hover:bg-sky-500/10", hoverText: "hover:text-sky-600 dark:hover:text-sky-500", groupHoverBg: "group-hover:bg-sky-600 dark:group-hover:bg-sky-500" },
+  slate: { bg: "bg-slate-600 dark:bg-slate-500", text: "text-slate-600 dark:text-slate-400", bgSoft: "bg-slate-600/10 dark:bg-slate-500/10", border: "border-slate-600/20 dark:border-slate-500/20", shadow: "", bgSoftest: "bg-slate-600/5 dark:bg-slate-500/5", textOnBg: "text-white", bgDot: "bg-slate-600/60 dark:bg-slate-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-slate-600/10 dark:hover:bg-slate-500/10", hoverText: "hover:text-slate-600 dark:hover:text-slate-400", groupHoverBg: "group-hover:bg-slate-600 dark:group-hover:bg-slate-500" },
+  orange: { bg: "bg-orange-600 dark:bg-orange-500", text: "text-orange-600 dark:text-orange-500", bgSoft: "bg-orange-600/10 dark:bg-orange-500/10", border: "border-orange-600/20 dark:border-orange-500/20", shadow: "", bgSoftest: "bg-orange-600/5 dark:bg-orange-500/5", textOnBg: "text-white", bgDot: "bg-orange-600/60 dark:bg-orange-500/60", glow: "", brutalShadow: "", hoverBg: "hover:bg-orange-600/10 dark:hover:bg-orange-500/10", hoverText: "hover:text-orange-600 dark:hover:text-orange-500", groupHoverBg: "group-hover:bg-orange-600 dark:group-hover:bg-orange-500" },
 };
 
 const getShapeClass = (shape: CalendarShape) => {
@@ -127,17 +127,17 @@ export const Calendar: React.FC<CalendarProps> = React.memo(({
           };
 
           const standardShadow: Record<string, string> = {
-            xxs: "shadow-[0_0.5px_1px_0_rgb(0_0_0_/_0.05)]",
-            xs: "shadow-xs",
-            sm: "shadow-sm",
-            md: "shadow-md",
-            lg: "shadow-lg",
-            xl: "shadow-xl",
-            xxl: "shadow-2xl",
+            xxs: "",
+            xs: "",
+            sm: "",
+            md: "",
+            lg: "",
+            xl: "",
+            xxl: "",
           };
 
-          const containerShadowImportant = shadow === "none" ? "!shadow-none" : (shadow === "default" ? "" : `!${standardShadow[shadow]}`);
-          const navBtnShadow = getShadowVariantClass("shadow-sm hover:shadow-md", standardShadow[shadow] || "");
+          const containerShadowImportant = "";
+          const navBtnShadow = getShadowVariantClass("", standardShadow[shadow] || "");
           const today = new Date();
           const [viewDate, setViewDate] = useState(value || today);
           const [direction, setDirection] = useState(0);
@@ -160,7 +160,7 @@ export const Calendar: React.FC<CalendarProps> = React.memo(({
             : [];
 
           const activeTheme = colorThemeMap[color];
-          const indicatorShadow = getShadowVariantClass(`shadow-lg ${activeTheme.shadow}`, standardShadow[shadow] || "");
+          const indicatorShadow = getShadowVariantClass(`${activeTheme.shadow}`, standardShadow[shadow] || "");
           const shapeClass = getShapeClass(shape);
           const itemShapeClass = getItemShapeClass(shape);
           const spacingClass = getSpacingClass(spacing);
@@ -320,18 +320,18 @@ export const Calendar: React.FC<CalendarProps> = React.memo(({
 
             switch (theme) {
               case "modern":
-                return cn(isOutline || isGhost || isLink ? "bg-transparent" : "bg-background/40", "backdrop-blur-3xl border shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.border : "border-border/50", color !== "default" && !isGhost && !isLink ? activeTheme.glow : "shadow-[0_20px_50px_0] shadow-foreground/10 dark:shadow-foreground/5", isGhost || isLink ? "border-transparent shadow-none" : "");
+                return cn(isOutline || isGhost || isLink ? "bg-transparent" : "bg-background/40", "backdrop-blur-3xl border relative overflow-hidden transition-all duration-500", color !== "default" ? activeTheme.border : "border-border/50", color !== "default" && !isGhost && !isLink ? activeTheme.glow : "", isGhost || isLink ? "border-transparent" : "");
               case "brutal":
-                return cn(baseBg, "border-4 relative", isGhost || isLink ? "border-transparent shadow-none" : activeTheme.border, !isGhost && !isLink ? activeTheme.brutalShadow : "");
+                return cn(baseBg, "border-4 relative", isGhost || isLink ? "border-transparent" : activeTheme.border, !isGhost && !isLink ? activeTheme.brutalShadow : "");
               case "futuristic":
                 return cn(baseBg, "border relative overflow-hidden transition-all duration-500", isOutline || isGhost || isLink ? (isGhost || isLink ? "border-transparent" : activeTheme.border) : cn(activeTheme.border, activeTheme.glow));
               case "halftone":
-                return cn(baseBg, "border-2 border-dashed relative overflow-hidden bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px]", isGhost || isLink ? "border-transparent shadow-none" : activeTheme.border, !isGhost && !isLink ? activeTheme.brutalShadow : "");
+                return cn(baseBg, "border-2 border-dashed relative overflow-hidden bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#1f2937_1px,transparent_1px)] [background-size:16px_16px]", isGhost || isLink ? "border-transparent" : activeTheme.border, !isGhost && !isLink ? activeTheme.brutalShadow : "");
               case "clean":
-                return cn(baseBg, isGhost || isLink ? "border-transparent shadow-none" : "border-border/40 border-[0.5px]", "relative overflow-hidden transition-all duration-500", color !== "default" && !isGhost && !isLink ? activeTheme.glow : "shadow-sm");
+                return cn(baseBg, isGhost || isLink ? "border-transparent" : "border-border/40 border-[0.5px]", "relative overflow-hidden transition-all duration-500", color !== "default" && !isGhost && !isLink ? activeTheme.glow : "");
               case "default":
               default:
-                return cn(baseBg, isGhost || isLink ? "border-transparent shadow-none" : "border-border border", "relative overflow-hidden transition-all duration-500", color !== "default" && !isGhost && !isLink ? activeTheme.glow : "shadow-sm");
+                return cn(baseBg, isGhost || isLink ? "border-transparent" : "border-border border", "relative overflow-hidden transition-all duration-500", color !== "default" && !isGhost && !isLink ? activeTheme.glow : "");
             }
           };
 

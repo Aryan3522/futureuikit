@@ -128,7 +128,7 @@ export default function TypingAnimation({
   }, [animationSourceKey])
 
   useEffect(() => {
-    let timeout: NodeJS.Timeout | null = null
+    let timeout: ReturnType<typeof setTimeout> | null = null
 
     if (shouldStart && wordsToAnimate.length > 0) {
       const timeoutDelay =

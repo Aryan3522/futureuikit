@@ -114,12 +114,12 @@ const getSpacingClass = (spacing: ExpandingCardSpacing, element: "container" | "
 
 const getThemeClasses = (theme: ExpandingCardTheme) => {
   switch (theme) {
-    case "modern": return "border border-border/50 shadow-xl backdrop-blur-sm";
-    case "clean": return "border-none shadow-none";
-    case "futuristic": return "border border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)]";
-    case "brutal": return "border-4 border-foreground shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] dark:shadow-[8px_8px_0px_0px_rgba(255,255,255,1)]";
+    case "modern": return "border border-border/50 backdrop-blur-sm";
+    case "clean": return "border-none";
+    case "futuristic": return "border border-white/20";
+    case "brutal": return "border-4 border-foreground";
     case "halftone": return "border-2 border-dashed bg-[radial-gradient(circle,rgba(0,0,0,0.2)_1px,transparent_1px)] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.2)_1px,transparent_1px)] bg-[size:16px_16px]";
-    default: return "border-none shadow-none";
+    default: return "border-none";
   }
 };
 
@@ -138,10 +138,10 @@ const getContentVariantClasses = (variant: ExpandingCardVariant, themeInfo: any,
   
   // Solid variant responds to theme
   switch(theme) {
-    case "modern": return `backdrop-blur-xl bg-background/60 border border-white/20 shadow-2xl ${themeInfo.text}`;
+    case "modern": return `backdrop-blur-xl bg-background/60 border border-white/20${themeInfo.text}`;
     case "clean": return `bg-transparent ${themeInfo.text}`;
-    case "futuristic": return `bg-black/80 backdrop-blur-md border border-white/20 shadow-[0_0_15px_rgba(255,255,255,0.1)] ${themeInfo.text}`;
-    case "brutal": return `bg-background border-2 border-foreground shadow-[4px_4px_0px_0px_currentColor] text-foreground`;
+    case "futuristic": return `bg-black/80 backdrop-blur-md border border-white/20${themeInfo.text}`;
+    case "brutal": return `bg-background border-2 border-foreground text-foreground`;
     case "halftone": return `bg-background/90 backdrop-blur-sm border-2 border-dashed border-foreground text-foreground`;
     default: return `${themeInfo.bg} ${themeInfo.border} ${themeInfo.text}`;
   }
@@ -308,7 +308,7 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
             >
               {theme !== "clean" && <div className={cn("absolute inset-0 bg-linear-to-b pointer-events-none z-10", activeTheme.gradient)} />}
               
-              <div className={cn("closed-icon drop-shadow-sm dark:drop-shadow-md", color === "default" || theme === "brutal" ? "text-slate-900 dark:text-white" : "text-white", theme === "clean" && "drop-shadow-lg")}>{opt.icon}</div>
+              <div className={cn("closed-icon", color === "default" || theme === "brutal" ? "text-slate-900 dark:text-white" : "text-white", theme === "clean" && "")}>{opt.icon}</div>
               
               <div className={cn("card-content desktop-only-content", getShapeClass(shape, "content"), getSpacingClass(spacing, "content"), getSpacingClass(spacing, "bottomOffset"), contentVariantClasses)}>
                 <div className={cn("card-icon-wrapper", getShapeClass(shape, "icon"), activeTheme.iconBg, activeTheme.iconText)}>
