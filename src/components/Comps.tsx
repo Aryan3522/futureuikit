@@ -1161,12 +1161,7 @@ export default function Page() {
  <Link 
  key={idx}
  href={`/components/${item.slug}`}
- className={cn(
- "block backdrop-blur-2xl border p-4 sm:p-5 rounded-xl transition-all cursor-pointer group",
- isPremium
- ? "bg-amber-500/10 border-amber-500/50 border-l-4 border-l-amber-500 hover:bg-amber-500/15 hover:border-amber-500/70 dark:bg-amber-400/10 dark:border-amber-400/45 dark:border-l-amber-400 dark:hover:bg-amber-400/15"
- : "bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
- )}
+ className="block backdrop-blur-2xl border p-4 sm:p-5 rounded-xl transition-all cursor-pointer group bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
  >
  <div className="flex items-center justify-between gap-4">
  <div className="min-w-0 flex-1 space-y-1">
@@ -1185,7 +1180,7 @@ export default function Page() {
  </div>
  <p className="text-muted-foreground text-xs sm:text-sm leading-snug line-clamp-1">{getShortPreview(item.description, 100)}</p>
  </div>
- <ArrowRight className={cn("w-4 h-4 transition-all shrink-0 group-hover:translate-x-1", isPremium ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground group-hover:text-foreground/80")}/>
+ <ArrowRight className="w-4 h-4 transition-all shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground/80"/>
  </div>
  </Link>
  );
@@ -1201,12 +1196,7 @@ export default function Page() {
  <Link 
  key={idx}
  href={`/components/${item.slug}`}
- className={cn(
- "flex flex-col justify-between gap-4 backdrop-blur-2xl border p-5 rounded-xl transition-all cursor-pointer group h-full",
- isPremium
- ? "bg-amber-500/10 border-amber-500/50 border-t-4 border-t-amber-500 hover:bg-amber-500/15 hover:border-amber-500/70 dark:bg-amber-400/10 dark:border-amber-400/45 dark:border-t-amber-400 dark:hover:bg-amber-400/15"
- : "bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
- )}
+ className="flex flex-col justify-between gap-4 backdrop-blur-2xl border p-5 rounded-xl transition-all cursor-pointer group h-full bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
  >
  <div className="space-y-2">
  <div className="flex items-center justify-between gap-2 min-h-5">
@@ -1232,7 +1222,7 @@ export default function Page() {
  <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed line-clamp-2">{getShortPreview(item.description, 85)}</p>
  </div>
  <div className="flex justify-end">
- <ArrowRight className={cn("w-4 h-4 transition-all shrink-0 group-hover:translate-x-1", isPremium ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground group-hover:text-foreground/80")}/>
+ <ArrowRight className="w-4 h-4 transition-all shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground/80"/>
  </div>
  </Link>
  );
@@ -1250,18 +1240,8 @@ export default function Page() {
  href={`/components/${item.slug}`}
  className="group block"
  >
- <div className={cn(
- "flex items-center justify-between py-2 border-b transition-all gap-3",
- isPremium
- ? "px-3 rounded-lg border border-l-4 bg-amber-500/10 border-amber-500/45 border-l-amber-500 hover:bg-amber-500/15 dark:bg-amber-400/10 dark:border-amber-400/40 dark:border-l-amber-400 dark:hover:bg-amber-400/15"
- : "border-foreground/5 group-hover:border-[#571bc1]/50"
- )}>
- <span className={cn(
- "text-sm font-medium group-hover:translate-x-1 transition-all flex items-center gap-2 min-w-0",
- isPremium
- ? "text-amber-700 dark:text-amber-300 font-semibold"
- : "text-muted-foreground group-hover:text-foreground"
- )}>
+ <div className="flex items-center justify-between py-2 border-b transition-all gap-3 border-foreground/5 group-hover:border-[#571bc1]/50">
+ <span className="text-sm font-medium group-hover:translate-x-1 transition-all flex items-center gap-2 min-w-0 text-muted-foreground group-hover:text-foreground">
  <span className="truncate">{item.title}</span>
  {isPremium && (
  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-mono font-bold border rounded tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 shrink-0">
@@ -1275,10 +1255,7 @@ export default function Page() {
  )}
  <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary shrink-0"/>
  </span>
- <span className={cn(
- "text-[10px] uppercase font-bold transition-colors whitespace-nowrap shrink-0",
- isPremium ? "text-amber-700/80 dark:text-amber-300/80" : "text-muted-foreground group-hover:text-foreground/80"
- )}>
+ <span className="text-[10px] uppercase font-bold transition-colors whitespace-nowrap shrink-0 text-muted-foreground group-hover:text-foreground/80">
  {item.type}
  </span>
  </div>
