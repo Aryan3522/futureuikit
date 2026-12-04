@@ -6,7 +6,7 @@ import { GlassPanel } from "@/components/ui/glass-panel";
 import { Star, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter, ModalClose } from "@/components/ui/modal";
-import { supabase } from "@/lib/supabase";
+import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 const initialTestimonialsData = [
@@ -134,17 +134,18 @@ export function ComponentsMarquee() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
+  const [supabase] = useState(() => createClient());
+
   useEffect(() => {
     async function fetchTestimonials() {
-      if (!supabase) return;
       const { data, error } = await supabase
-        .from('testimonials')
-        .select('*')
-        .eq('approved', true)
-        .order('created_at', { ascending: false });
-        
+        .from("testimonials")
+        .select("*")
+        .eq("approved", true)
+        .order("created_at", { ascending: false });
+
       if (!error && data && data.length > 0) {
-        const mapped = data.map(d => ({
+        const mapped = data.map((d) => ({
           id: d.id,
           quote: d.quote,
           author: d.author,
@@ -152,13 +153,13 @@ export function ComponentsMarquee() {
           avatar: d.avatar || d.author.charAt(0).toUpperCase(),
           rating: d.rating || 5,
         }));
-        
-        // Ensure there are enough items to loop seamlessly by padding with initials
+
         setTestimonials([...mapped, ...initialTestimonialsData]);
       }
     }
+
     fetchTestimonials();
-  }, []);
+  }, [supabase]);
 
   const handleSubmit = async () => {
     if (!formData.name || !formData.quote) {
@@ -166,10 +167,7 @@ export function ComponentsMarquee() {
       return;
     }
 
-    if (!supabase) {
-      toast({ title: "Error", description: "Database is not connected. Please check your .env file." });
-      return;
-    }
+
 
     setIsSubmitting(true);
     
