@@ -1,40 +1,41 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GlassPanel } from "@/components/ui/glass-panel";
+import { ArrowRight, ArrowUpRight, CheckCircle2, Crown, Lock, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
-  BookOpen,
-  Terminal,
-  ShieldCheck,
-  Zap,
-  Package,
-  Cpu,
-  CheckCircle2,
-  Palette,
-  Layers,
-} from "lucide-react";
-import { CodeBlock } from "@/components/shared/codeBlock";
+  Card,
+  CardBadge,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Code } from "@/components/ui/typography";
+import { DocsQuickStart } from "@/components/docs/DocsQuickStart";
+import { DocsThemePlayground } from "@/components/docs/DocsThemePlayground";
+import {
+  DocsCliAndStructureTabs,
+  DocsIconsAndToastsTabs,
+} from "@/components/docs/DocsEssentialsTabs";
+import { DocsFaqAccordion } from "@/components/docs/DocsFaqAccordion";
+import { DocsToc } from "@/components/docs/DocsToc";
 import { getRegistryStats } from "@/lib/registry-stats";
-import { PACKAGE_VERSION, SITE_NAME, SITE_URL } from "@/lib/site-config";
+import {
+  DISCORD_URL,
+  GITHUB_URL,
+  LICENSE_URL,
+  NPM_URL,
+  PACKAGE_VERSION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site-config";
 
 const stats = getRegistryStats();
 
-const NAMED_COLORS = [
-  { key: "default", note: "Black & White (Default)", dot: "bg-foreground border border-border" },
-  { key: "blue", note: "Blue", dot: "bg-blue-600" },
-  { key: "emerald", note: "Emerald", dot: "bg-emerald-500" },
-  { key: "rose", note: "Rose", dot: "bg-rose-500" },
-  { key: "amber", note: "Amber", dot: "bg-amber-500" },
-  { key: "violet", note: "Violet", dot: "bg-violet-600" },
-  { key: "indigo", note: "Indigo", dot: "bg-indigo-600" },
-  { key: "sky", note: "Sky", dot: "bg-sky-500" },
-  { key: "slate", note: "Slate", dot: "bg-slate-600" },
-  { key: "orange", note: "Orange", dot: "bg-orange-500" },
-] as const;
-
 export const metadata: Metadata = {
   title: "Documentation",
-  description: `Beginner-friendly setup guide for Future UI v${PACKAGE_VERSION} — ${stats.registryCount} free registry components, ${stats.iconsCount}+ animated icons, and ${stats.colorThemesCount} named color keys for React 19, Next.js, and Tailwind CSS 4.`,
+  description: `Documentation for Future UI v${PACKAGE_VERSION} — ${stats.registryCount} free MIT components, ${stats.totalLibraryCount}+ total UI blocks, ${stats.iconsCount}+ animated icons, CLI reference, and unified ${stats.colorThemesCount}-color / 6-theme design system for Next.js, React 19, and Tailwind CSS 4.`,
   alternates: {
     canonical: "/docs",
   },
@@ -43,321 +44,514 @@ export const metadata: Metadata = {
     url: `${SITE_URL}/docs`,
     siteName: SITE_NAME,
     title: `Documentation | ${SITE_NAME}`,
-    description: `Step-by-step installation, named color keys, and usage guide for Future UI's ${stats.totalLibraryCount}+ React 19 & Tailwind CSS 4 components.`,
+    description: `Everything you need to start building with Future UI: CLI setup, unified theming props, icons, toasts, and registry API.`,
     images: ["/og-image.png"],
   },
 };
 
-interface DocSectionProps {
-  title: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-  children: React.ReactNode;
-}
+const ON_THIS_PAGE = [
+  { id: "overview", label: "Overview" },
+  { id: "quick-start", label: "Quick Start" },
+  { id: "cli", label: "CLI & Files" },
+  { id: "design-system", label: "Design System" },
+  { id: "extras", label: "Icons & Toasts" },
+  { id: "categories", label: "Categories" },
+  { id: "faq", label: "License & FAQ" },
+] as const;
 
-const DocSection: React.FC<DocSectionProps> = ({ title, icon: Icon, children }) => (
-  <GlassPanel variant="heavy" className="p-8 md:p-10 mb-8 relative overflow-hidden group">
-    <div className="absolute -right-20 -top-20 w-64 h-64 bg-secondary/5 rounded-full blur-3xl group-hover:bg-secondary/10 transition-all duration-1000 pointer-events-none"></div>
-    <div className="flex items-center gap-4 mb-8 pb-6 border-b border-border relative z-10">
-      <div className="p-3 rounded-xl glass-mantle text-primary border border-border">
-        <Icon size={24} />
-      </div>
-      <h2 className="font-display text-2xl md:text-3xl font-light">{title}</h2>
-    </div>
-    <div className="space-y-6 text-muted-foreground leading-relaxed relative z-10">
-      {children}
-    </div>
-  </GlassPanel>
-);
+const inlineCodeClass =
+  "font-mono-label text-[0.85em] font-medium px-1 py-0.5 rounded-md bg-muted/80 text-foreground border border-border/60";
 
 export default function DocsPage() {
   return (
-    <div className="w-full relative selection:bg-primary/30">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[80vw] h-[80vw] max-w-200 max-h-200 bg-secondary/10 rounded-full blur-[150px] opacity-40 dark:mix-blend-screen pointer-events-none" />
-
-      <main className="w-full relative z-10">
-        {/* Header */}
-        <div className="mb-16 text-center md:text-left flex flex-col items-center md:items-start">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-muted/60 font-mono-label text-[10px] text-foreground/75 mb-6 uppercase tracking-[0.2em]">
-            <BookOpen size={12} className="text-primary" /> Beginner-Friendly Docs · v{PACKAGE_VERSION}
-          </div>
-          <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-light tracking-tight leading-[1.05] luminous-text mb-6">
-            FUTURE UI <br className="hidden md:block" /> <span className="text-primary">SYSTEM.</span>
-          </h1>
-          <p className="font-display text-lg md:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-            Everything you need to start building modern, animated React &amp; Next.js interfaces from scratch. {stats.registryCount} free CLI components, {stats.iconsCount}+ animated icons, and {stats.colorThemesCount} named color keys that work the same way everywhere.
-          </p>
-        </div>
-
-        {/* Introduction */}
-        <DocSection title="How Future UI Works (Plain & Simple)" icon={Zap}>
-          <p>
-            Future UI is designed so even a beginner can go from an empty project to a polished interface in minutes. Everything follows three simple principles:
+    <div className="w-full flex items-start gap-8 xl:gap-12 pb-0">
+      {/* Main Reading Column (select-text overrides global user-select: none for docs copyability) */}
+      <article className="select-text min-w-0 w-full flex-1 space-y-16">
+        {/* Hero */}
+        <header className="space-y-6 pt-2">
+          <p className="font-mono-label text-xs uppercase tracking-[0.16em] text-foreground/65">
+            Documentation · v{PACKAGE_VERSION}
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-            <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-2">
-              <div className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">1. Full Code Ownership</div>
-              <p className="text-sm text-muted-foreground">
-                You don&apos;t install a heavy UI package. Our CLI copies clean <code className="px-1 py-0.5 rounded bg-muted text-foreground font-mono text-xs">.tsx</code> files directly into your <code className="px-1 py-0.5 rounded bg-muted text-foreground font-mono text-xs">src/components/ui</code> folder so you own and can edit every line.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-2">
-              <div className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">2. Built-in Motion &amp; Dark Mode</div>
-              <p className="text-sm text-muted-foreground">
-                Every interactive component comes with smooth Framer Motion animations, Tailwind CSS 4 styling, and dark/light mode out of the box.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl border border-border bg-muted/20 space-y-2">
-              <div className="text-xs font-mono uppercase tracking-wider text-primary font-semibold">3. Shared Props Everywhere</div>
-              <p className="text-sm text-muted-foreground">
-                Instead of memorizing different CSS classes for every button or card, components share easy props: <code className="px-1 py-0.5 rounded bg-muted text-foreground font-mono text-xs">variant</code>, <code className="px-1 py-0.5 rounded bg-muted text-foreground font-mono text-xs">color</code>, <code className="px-1 py-0.5 rounded bg-muted text-foreground font-mono text-xs">shape</code>, and <code className="px-1 py-0.5 rounded bg-muted text-foreground font-mono text-xs">spacing</code>.
-              </p>
-            </div>
+          <div className="space-y-4">
+            <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-[-0.025em] text-foreground leading-[1.08]">
+              Build React &amp; Next.js interfaces you completely own.
+            </h1>
+            <p className="text-lg sm:text-[1.1875rem] text-foreground/75 leading-relaxed">
+              Future UI is a CLI-powered component system for Next.js, React 19, and Tailwind CSS 4. It copies clean{" "}
+              <Code className={inlineCodeClass}>.tsx</Code> source files directly into your repository—animated with Framer Motion, accessible via Radix UI, and unified under one themeable API.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-            {[
-              `${stats.registryCount} free CLI components + ${stats.iconsCount}+ animated icons`,
-              `${stats.colorThemesCount} named color keys on every UI component`,
-              "Same clean props across buttons, cards, forms & overlays",
-              "Full page sections ready to paste (navbar, pricing, FAQ, footer)",
-              "Smooth Framer Motion physics & Radix UI accessibility",
-              "Zero runtime lock-in — your source code lives in your project",
-            ].map((feature, i) => (
-              <div key={i} className="flex items-center gap-3 p-4 rounded-xl glass-mantle border border-border hover:border-primary/30 transition-colors">
-                <CheckCircle2 size={16} className="text-emerald-600 dark:text-[#00ffcc] shrink-0" />
-                <span className="text-sm font-display tracking-wide">{feature}</span>
-              </div>
-            ))}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button asChild variant="solid" color="default" size="md">
+              <a href="#quick-start">
+                Get Started
+                <ArrowRight className="size-4 ml-1.5" />
+              </a>
+            </Button>
+            <Button asChild variant="outline" color="default" size="md">
+              <Link href="/components">
+                Browse {stats.totalLibraryCount}+ Components
+              </Link>
+            </Button>
+            <Button asChild variant="link" color="default" size="md">
+              <Link href="/graph">Component Graph</Link>
+            </Button>
           </div>
-        </DocSection>
 
-        {/* Prerequisites */}
-        <DocSection title="Before You Start (Checklist)" icon={Layers}>
-          <p className="text-sm">
-            Make sure your app already has these three things ready (a standard Next.js + Tailwind project already comes with them):
-          </p>
-          <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <li className="p-4 rounded-xl border border-border bg-muted/20">
-              <div className="font-semibold text-foreground mb-1">1. Node.js 18 or newer</div>
-              <p className="text-xs text-muted-foreground">Required so the <code className="font-mono text-foreground">npx futureuikit</code> terminal tool can download files.</p>
-            </li>
-            <li className="p-4 rounded-xl border border-border bg-muted/20">
-              <div className="font-semibold text-foreground mb-1">2. React 19 / Next.js</div>
-              <p className="text-xs text-muted-foreground">Works great with Next.js App Router, Pages Router, or React + Vite.</p>
-            </li>
-            <li className="p-4 rounded-xl border border-border bg-muted/20">
-              <div className="font-semibold text-foreground mb-1">3. Tailwind CSS 4</div>
-              <p className="text-xs text-muted-foreground">All styles, colors, and light/dark themes use standard Tailwind classes.</p>
-            </li>
-          </ul>
-        </DocSection>
-
-        {/* Installation */}
-        <DocSection title="Step-by-Step Setup & Installation" icon={Terminal}>
-          <p>
-            You can add Future UI to your project in under two minutes using the CLI. Just follow these 3 steps in your project&apos;s terminal:
-          </p>
-
-          <h3 className="font-display text-xl text-foreground mt-8 mb-2">Step 1: Prepare your project (Run once)</h3>
-          <p className="text-sm mb-3">
-            Run <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-xs text-foreground">init</code> inside your project folder. It automatically detects your setup (<code className="font-mono text-xs text-foreground">src/</code> or root), adds the <code className="font-mono text-xs text-foreground">cn()</code> helper in <code className="font-mono text-xs text-foreground">lib/utils.ts</code>, and adds Future UI&apos;s color variables to <code className="font-mono text-xs text-foreground">globals.css</code>:
-          </p>
-          <CodeBlock code="npx futureuikit init" />
-
-          <h3 className="font-display text-xl text-foreground mt-8 mb-2">Step 2: See what components are available (Optional)</h3>
-          <p className="text-sm mb-3">
-            Want to see all {stats.registryCount} free component names right in your terminal? Run:
-          </p>
-          <CodeBlock code="npx futureuikit list" />
-
-          <h3 className="font-display text-xl text-foreground mt-8 mb-2">Step 3: Add any component by its name (slug)</h3>
-          <p className="text-sm mb-3">
-            Pick a component from the <Link href="/components" className="text-primary underline underline-offset-4">Components Gallery</Link> and run <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-xs text-foreground">add</code>. The CLI copies the file into your project and automatically installs any npm packages it needs (like <code className="font-mono text-xs text-foreground">framer-motion</code>). For example, to install <code className="font-mono text-xs text-foreground">primary</code> (Primary Button):
-          </p>
-          <CodeBlock code="npx futureuikit add primary" />
-
-          <div className="mt-8 p-5 rounded-xl bg-secondary/5 border border-secondary/20 flex flex-col sm:flex-row gap-4 items-start">
-            <div className="p-2 rounded-lg bg-secondary/10 shrink-0">
-              <Package size={20} className="text-secondary" />
+          {/* Typographic Metadata Strip */}
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-y border-border/60 py-5">
+            <div>
+              <dt className="text-[13px] font-medium text-foreground/65">Free Registry</dt>
+              <dd className="text-2xl font-semibold tracking-tight tabular-nums text-foreground mt-1">
+                {stats.registryCount}{" "}
+                <span className="text-[13px] font-normal text-foreground/65">MIT</span>
+              </dd>
             </div>
             <div>
-              <h4 className="font-display text-lg text-secondary mb-2">Prefer Manual Copy &amp; Paste?</h4>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Every component page has a <span className="text-foreground font-medium">Code</span> tab next to its live preview. You can copy the exact <code className="font-mono text-xs text-foreground">.tsx</code> source code and paste it directly into your project whenever you don&apos;t want to use the CLI.
-              </p>
+              <dt className="text-[13px] font-medium text-foreground/65">Total Catalog</dt>
+              <dd className="text-2xl font-semibold tracking-tight tabular-nums text-foreground mt-1">
+                {stats.totalLibraryCount}+{" "}
+                <span className="text-[13px] font-normal text-foreground/65">
+                  ({stats.premiumCount} Pro)
+                </span>
+              </dd>
             </div>
-          </div>
-        </DocSection>
+            <div>
+              <dt className="text-[13px] font-medium text-foreground/65">Animated Icons</dt>
+              <dd className="text-2xl font-semibold tracking-tight tabular-nums text-foreground mt-1">
+                {stats.iconsCount}+
+              </dd>
+            </div>
+            <div>
+              <dt className="text-[13px] font-medium text-foreground/65">Design Tokens</dt>
+              <dd className="text-2xl font-semibold tracking-tight tabular-nums text-foreground mt-1">
+                {stats.colorThemesCount} × 6{" "}
+                <span className="text-[13px] font-normal text-foreground/65">
+                  colors / themes
+                </span>
+              </dd>
+            </div>
+          </dl>
+        </header>
 
-        {/* Customization & Named Keys */}
-        <DocSection title="Named Color Keys & Simple Props" icon={Palette}>
-          <p>
-            Future UI components use <strong className="text-foreground font-medium">10 named color keys</strong> and predictable styling props so you never have to guess CSS class names.
-          </p>
-
-          <div>
-            <h3 className="font-display text-xl text-foreground mt-4 mb-3">1. The 10 Named Color Keys</h3>
-            <p className="text-sm mb-4">
-              Pass any of these exact lowercase names to the <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-xs text-foreground">color</code> prop. If you omit <code className="font-mono text-xs text-foreground">color</code>, it automatically uses <code className="font-mono text-xs text-foreground">&quot;default&quot;</code> (clean Black &amp; White for light and dark mode):
+        {/* 01 — Overview & Prerequisites */}
+        <section id="overview" className="scroll-mt-24 space-y-8">
+          <div className="space-y-2.5">
+            <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
+              What Future UI is
+            </h2>
+            <p className="text-[15px] sm:text-base text-foreground/80 leading-7">
+              Instead of installing a black-box UI package, Future UI gives you editable source code designed to work together seamlessly across an entire app.
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-              {NAMED_COLORS.map((item) => (
-                <div
-                  key={item.key}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-border bg-muted/20"
-                >
-                  <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${item.dot}`} />
-                  <div className="min-w-0">
-                    <code className="block font-mono text-xs text-foreground font-semibold truncate">
-                      &quot;{item.key}&quot;
-                    </code>
-                    <span className="block text-[11px] text-muted-foreground truncate">
-                      {item.note}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  01 · Ownership
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+                  Source lives in your repo
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/75 leading-relaxed">
+                  Files land in <Code className={inlineCodeClass}>components/ui/</Code>. Zero runtime lock-in—only bundle what you add.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  02 · Cohesive API
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+                  Unified across components
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/75 leading-7">
+                  Every component shares <Code className={inlineCodeClass}>variant</Code>,{" "}
+                  <Code className={inlineCodeClass}>color</Code>,{" "}
+                  <Code className={inlineCodeClass}>theme</Code>,{" "}
+                  <Code className={inlineCodeClass}>shape</Code>, and{" "}
+                  <Code className={inlineCodeClass}>spacing</Code>.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  03 · Modern Stack
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+                  Motion, 3D &amp; dark mode
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/75 leading-relaxed">
+                  Framer Motion physics, Radix UI accessibility, Three.js / R3F scenes, and automatic dark/light parity.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+
+          <div className="border-t border-border/50 pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+              <Card
+                variant="outline"
+                color="emerald"
+                theme="default"
+                shape="default"
+                spacing="4x"
+                className="h-full min-w-0 bg-emerald-500/[0.03] dark:bg-emerald-500/[0.04]"
+              >
+                <CardHeader className="p-5 gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge
+                      variant="secondary"
+                      color="emerald"
+                      spacing="2x"
+                      className="font-mono-label text-[11px]"
+                    >
+                      Free · MIT
+                    </Badge>
+                    <span className="font-mono-label text-xs text-foreground/65">
+                      {stats.registryCount} components · {stats.iconsCount}+ icons
                     </span>
                   </div>
-                </div>
-              ))}
+                  <CardTitle className="font-display text-lg font-semibold tracking-tight flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="size-4 shrink-0" />
+                    <span>Free Public Registry</span>
+                  </CardTitle>
+                  <CardDescription className="text-[15px] text-foreground/80 leading-relaxed">
+                    MIT-licensed primitives, buttons, cards, forms, navigation, loaders, and page sections installable via CLI.
+                  </CardDescription>
+                </CardHeader>
+              </Card>
+
+              <Card
+                variant="outline"
+                color="amber"
+                theme="default"
+                shape="default"
+                spacing="4x"
+                className="h-full min-w-0 bg-amber-500/[0.03] dark:bg-amber-500/[0.04]"
+              >
+                <CardHeader className="p-5 gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge
+                      variant="secondary"
+                      color="amber"
+                      spacing="2x"
+                      className="font-mono-label text-[11px]"
+                    >
+                      Paid · PRO
+                    </Badge>
+                    <span className="font-mono-label text-xs text-foreground/65">
+                      {stats.premiumCount} flagship modules
+                    </span>
+                  </div>
+                  <CardTitle className="font-display text-lg font-semibold tracking-tight flex items-center gap-2 text-amber-700 dark:text-amber-300">
+                    <Crown className="size-4 shrink-0" />
+                    <span>Flagship Premium</span>
+                  </CardTitle>
+                  <CardDescription className="text-[15px] text-foreground/80 leading-relaxed">
+                    Complex modules—AI Chat, Kanban, Workflow Builder, Rich Text Editor, and 3D WebGL scenes—previewable in the{" "}
+                    <Link href="/components" className="text-foreground font-medium underline underline-offset-4">
+                      Components Gallery
+                    </Link>
+                    .
+                  </CardDescription>
+                </CardHeader>
+              </Card>
             </div>
           </div>
 
-          <div>
-            <h3 className="font-display text-xl text-foreground mt-8 mb-3">2. Shared Style Props</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20">
-                <code className="font-mono text-xs text-primary font-semibold">variant</code>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Changes the look—typically <code className="text-foreground">&quot;solid&quot;</code>, <code className="text-foreground">&quot;outline&quot;</code>, <code className="text-foreground">&quot;ghost&quot;</code>, or <code className="text-foreground">&quot;link&quot;</code> (or <code className="text-foreground">&quot;primary&quot;</code> / <code className="text-foreground">&quot;secondary&quot;</code> on <code className="text-foreground">PrimaryButton</code>).
-                </p>
-              </div>
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20">
-                <code className="font-mono text-xs text-primary font-semibold">shape</code>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Controls corner roundness: <code className="text-foreground">&quot;default&quot;</code>, <code className="text-foreground">&quot;square&quot;</code>, <code className="text-foreground">&quot;rounded&quot;</code>, or <code className="text-foreground">&quot;sharp&quot;</code>.
-                </p>
-              </div>
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20">
-                <code className="font-mono text-xs text-primary font-semibold">spacing</code>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Adjusts inner padding &amp; scale: <code className="text-foreground">&quot;default&quot;</code>, <code className="text-foreground">&quot;2x&quot;</code>, <code className="text-foreground">&quot;4x&quot;</code>, <code className="text-foreground">&quot;6x&quot;</code>, or <code className="text-foreground">&quot;8x&quot;</code>.
-                </p>
-              </div>
-            </div>
+          <div className="border-t border-border/50 pt-4 text-sm text-foreground/75 leading-relaxed">
+            <span className="font-semibold text-foreground">Prerequisites:</span>{" "}
+            Node.js 18.18+ · Next.js 15/16 or React 19 + Vite · Tailwind CSS 4 · TypeScript or JavaScript
+          </div>
+        </section>
+
+        {/* 02 — Quick Start */}
+        <section id="quick-start" className="scroll-mt-24 border-t border-border/50 pt-12 space-y-6">
+          <div className="space-y-2.5">
+            <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
+              Quick start
+            </h2>
+            <p className="text-[15px] sm:text-base text-foreground/80 leading-7">
+              Set up Future UI and render your first components in under two minutes.
+            </p>
           </div>
 
-          <h3 className="font-display text-xl text-foreground mt-8 mb-3">Using Variants &amp; Named Colors</h3>
-          <p className="text-sm mb-4">Pass <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">variant</code>, <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">color</code>, and <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">shape</code> props directly on any component:</p>
-          <CodeBlock
-            language="tsx"
-            code={`<Button variant="solid" color="indigo">Indigo Action</Button>
-<Button variant="outline" color="emerald">Emerald Outline</Button>
-<PrimaryButton variant="primary" color="violet" shape="rounded">Violet Primary</PrimaryButton>`}
-          />
+          <DocsQuickStart />
+        </section>
 
-          <h3 className="font-display text-xl text-foreground mt-8 mb-3">Want a Custom Hex or RGB Color?</h3>
-          <p className="text-sm mb-4">
-            Because you own the component code, you can also pass any Tailwind utility classes via <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">className</code> to override colors or styles. Special effects like <code className="font-mono text-[11px] text-foreground">BasicLoader</code>, <code className="font-mono text-[11px] text-foreground">GlowyButton</code>, and <code className="font-mono text-[11px] text-foreground">Highlighter</code> also accept a <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">customColor</code> prop for hex/RGB strings:
-          </p>
-          <CodeBlock
-            language="tsx"
-            code={`<PrimaryButton className="bg-[#6366f1] text-white hover:bg-[#4f46e5]">Custom Hex</PrimaryButton>
-<BasicLoader color="emerald" customColor="rgb(16, 185, 129)" />`}
-          />
-        </DocSection>
+        {/* 03 — CLI, File Map & API */}
+        <section id="cli" className="scroll-mt-24 border-t border-border/50 pt-12 space-y-6">
+          <div className="space-y-2.5">
+            <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
+              CLI reference &amp; project structure
+            </h2>
+            <p className="text-[15px] sm:text-base text-foreground/80 leading-7">
+              Switch tabs to inspect every CLI command, where generated files live, and the JSON registry endpoints.
+            </p>
+          </div>
 
-        {/* Animated Icons */}
-        <DocSection title="Animated Icons (futureuikit/icons)" icon={Cpu}>
-          <p className="text-sm">
-            Want our {stats.iconsCount}+ animated SVG icons in your project? Install the package once and import any icon just like <code className="font-mono text-xs text-foreground">lucide-react</code>:
-          </p>
-          <CodeBlock code="npm install futureuikit" />
-          <CodeBlock
-            language="tsx"
-            code={`import { GithubIcon } from "futureuikit/icons";
+          <DocsCliAndStructureTabs registryCount={stats.registryCount} />
+        </section>
 
-export function SocialLink() {
-  return <GithubIcon size={20} />;
-}`}
-          />
-        </DocSection>
+        {/* 04 — Unified Design System */}
+        <section id="design-system" className="scroll-mt-24 border-t border-border/50 pt-12 space-y-6">
+          <div className="space-y-2.5">
+            <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
+              Unified design system
+            </h2>
+            <p className="text-[15px] sm:text-base text-foreground/80 leading-7">
+              Every component exposes the same customization props so combining multiple components keeps one consistent theme across your entire website.
+            </p>
+          </div>
 
-        {/* Feedback & Toasts */}
-        <DocSection title="Feedback & Toasts (Popup Alerts)" icon={Zap}>
-          <p>
-            Future UI includes a toast notification system built with Radix UI and Framer Motion.
-            It takes two quick steps to enable popup notifications across your entire app:
-          </p>
+          <DocsThemePlayground />
 
-          <h3 className="font-display text-xl text-foreground mt-8 mb-3">1. Install &amp; Place &lt;Toaster /&gt; in your Root Layout</h3>
-          <p className="text-sm mb-4">First run <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">npx futureuikit add toast</code>, then put <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">&lt;Toaster /&gt;</code> once inside your root <code className="font-mono text-[11px] text-foreground">app/layout.tsx</code> so popups can appear on every page:</p>
-          <CodeBlock
-            language="tsx"
-            code={`// app/layout.tsx
-import { Toaster } from "@/components/internal/toaster";
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch pt-2">
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  01 · Defaults
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+                  Black &amp; white default
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/75 leading-7">
+                  Omitting <Code className={inlineCodeClass}>color</Code> defaults to{" "}
+                  <Code className={inlineCodeClass}>&quot;default&quot;</Code> in both light and dark modes.
+                </CardDescription>
+              </CardHeader>
+            </Card>
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html>
-      <body>
-        {children}
-        <Toaster />
-      </body>
-    </html>
-  );
-}`}
-          />
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  02 · Elevation
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+                  Zero drop shadows
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/75 leading-relaxed">
+                  Depth uses crisp 1px borders, rings, backdrop blur, and surface contrast rather than heavy shadows.
+                </CardDescription>
+              </CardHeader>
+            </Card>
 
-          <h3 className="font-display text-xl text-foreground mt-8 mb-3">2. Trigger a Toast from any Button or Action</h3>
-          <p className="text-sm mb-4">Call <code className="px-1.5 py-0.5 rounded bg-muted border border-border font-mono text-[11px] text-foreground">useToast()</code> inside any client component to show a notification:</p>
-          <CodeBlock
-            language="tsx"
-            code={`import { useToast } from "@/hooks/use-toast";
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  03 · Overrides
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground">
+                  Full override power
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/75 leading-7">
+                  Customize freely with <Code className={inlineCodeClass}>className</Code>, Tailwind v4 tokens, or{" "}
+                  <Code className={inlineCodeClass}>customColor</Code> on effects.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+        </section>
 
-export default function MyComponent() {
-  const { toast } = useToast();
+        {/* 05 — Icons & Toasts */}
+        <section id="extras" className="scroll-mt-24 border-t border-border/50 pt-12 space-y-6">
+          <div className="space-y-2.5">
+            <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
+              Animated icons &amp; toast notifications
+            </h2>
+            <p className="text-[15px] sm:text-base text-foreground/80 leading-7">
+              Drop-in animated icons via <Code className={inlineCodeClass}>futureuikit/icons</Code> and Radix-powered toast alerts.
+            </p>
+          </div>
 
-  return (
-    <button
-      onClick={() => {
-        toast({
-          title: "Success!",
-          description: "Your changes have been saved.",
-          position: "bottom-right",
-        });
-      }}
-    >
-      Show Toast
-    </button>
-  );
-}`}
-          />
-        </DocSection>
+          <DocsIconsAndToastsTabs iconsCount={stats.iconsCount} />
+        </section>
 
-        {/* License & Privacy */}
-        <DocSection title="License & Privacy" icon={ShieldCheck}>
-          <div className="space-y-6">
-            <div className="p-6 rounded-xl bg-emerald-500/5 border border-emerald-500/10 hover:border-emerald-500/20 transition-colors">
-              <h4 className="font-mono-label text-[10px] text-emerald-600 dark:text-emerald-400 mb-3 uppercase tracking-widest">Free Core + Affordable Pro</h4>
-              <p className="font-display text-xl text-foreground mb-3">
-                {stats.registryCount} core components &amp; {stats.iconsCount}+ icons are 100% free (MIT).
-              </p>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                All open-source registry components are released under the MIT License for personal, educational, or commercial projects.
-                Flagship paid components are available through affordable monthly and yearly Premium plans.
+        {/* 06 — Categories */}
+        <section id="categories" className="scroll-mt-24 border-t border-border/50 pt-12 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div className="space-y-1.5">
+              <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
+                Component categories
+              </h2>
+              <p className="text-[15px] sm:text-base text-foreground/75">
+                {stats.registryCount} free components across {stats.categories.length} categories.
               </p>
             </div>
+            <Link
+              href="/components"
+              className="inline-flex items-center gap-1 text-sm font-medium text-foreground hover:underline underline-offset-4"
+            >
+              View all in gallery
+              <ArrowUpRight className="size-4" />
+            </Link>
+          </div>
 
-            <div className="p-6">
-              <h4 className="font-display text-xl text-foreground mb-3">Privacy Policy</h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                We believe in a &quot;Privacy by Design&quot; philosophy. Future UI does not track you, collect your data,
-                or use cookies. When you use the CLI, we only fetch the necessary component code from our public
-                registry. Your code stays yours, and your project remains private.
-              </p>
+          <div className="flex flex-wrap gap-2.5">
+            {stats.categories.map((cat) => (
+              <Link
+                key={cat.category}
+                href={`/components?tab=components&category=${encodeURIComponent(cat.category)}`}
+                className="inline-flex items-center gap-2 h-9 rounded-full border border-border/70 bg-background px-4 text-sm font-medium text-foreground hover:border-foreground/50 transition-colors"
+              >
+                <span className="capitalize">{cat.category}</span>
+                <Badge variant="secondary" color="default" spacing="2x" className="px-2 py-0 text-xs">
+                  {cat.count}
+                </Badge>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 07 — License, Privacy & FAQ */}
+        <section id="faq" className="scroll-mt-24 border-t border-border/50 pt-12 space-y-8">
+          <div className="space-y-2.5">
+            <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
+              License, privacy &amp; FAQ
+            </h2>
+            <p className="text-[15px] sm:text-base text-foreground/80 leading-7">
+              Clear answers on licensing, privacy, and day-to-day usage.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  License · MIT
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground flex items-center gap-2">
+                  <ShieldCheck className="size-4 shrink-0" />
+                  <span>MIT Open Source Core</span>
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/80 leading-relaxed">
+                  All {stats.registryCount} registry components and {stats.iconsCount}+ icons are free for personal and commercial projects under the{" "}
+                  <a href={LICENSE_URL} target="_blank" rel="noreferrer" className="text-foreground font-medium underline underline-offset-4">
+                    MIT License
+                  </a>
+                  .
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            <Card
+              variant="outline"
+              color="default"
+              theme="default"
+              shape="default"
+              spacing="4x"
+              className="h-full min-w-0 bg-card/60"
+            >
+              <CardHeader className="p-5 gap-2.5">
+                <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
+                  Privacy First
+                </CardBadge>
+                <CardTitle className="text-base font-semibold tracking-tight text-foreground flex items-center gap-2">
+                  <Lock className="size-4 shrink-0" />
+                  <span>Zero CLI Telemetry</span>
+                </CardTitle>
+                <CardDescription className="text-[15px] text-foreground/80 leading-relaxed">
+                  No tracking or cookies in the CLI—your code stays local. Read our{" "}
+                  <Link href="/privacy" className="text-foreground font-medium underline underline-offset-4">
+                    Privacy Policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/terms" className="text-foreground font-medium underline underline-offset-4">
+                    Terms
+                  </Link>
+                  .
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          </div>
+
+          <DocsFaqAccordion
+            registryCount={stats.registryCount}
+            premiumCount={stats.premiumCount}
+            iconsCount={stats.iconsCount}
+          />
+
+          <div className="border-t border-border/50 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p className="text-sm text-foreground/75">
+              Need help or want to contribute?
+            </p>
+            <div className="flex flex-wrap items-center gap-5 text-sm font-medium">
+              <Link href="/components" className="text-foreground hover:underline underline-offset-4">
+                Components Gallery
+              </Link>
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="text-foreground/70 hover:text-foreground transition-colors">
+                GitHub
+              </a>
+              <a href={NPM_URL} target="_blank" rel="noreferrer" className="text-foreground/70 hover:text-foreground transition-colors">
+                npm
+              </a>
+              <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="text-foreground/70 hover:text-foreground transition-colors">
+                Discord
+              </a>
             </div>
           </div>
-        </DocSection>
-      </main>
+        </section>
+      </article>
+
+      {/* Sticky Right TOC with active section tracking */}
+      <DocsToc items={ON_THIS_PAGE} />
     </div>
   );
 }

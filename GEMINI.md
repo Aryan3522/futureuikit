@@ -9,15 +9,38 @@ This file defines the entire project architecture, workflows, component guidelin
 - **Use Available MD Files:** Always read and use all the `.md` files available in the project for context and instructions before starting any task. 
 - Currently, unnecessary md files have been removed, and we will write md files one by one as needed. Keep `README.md` and this `GEMINI.md` intact.
 
-## 2. Tech Stack
+## 2. Tech Stack & Primary Library Policy
 
 Future UI is a modern component library built with the following specific tech stack. You MUST follow this exact stack without hallucinating or introducing unrequested frameworks:
 
 * Next.js (latest) - *Note: This version has breaking changes. APIs, conventions, and file structure may differ from older versions. Read Next.js docs before writing code.*
 * React 19 - *Prefer `"use client"` for interactive components. Avoid premature optimization (`useMemo`, etc.) unless measurably beneficial.*
 * Tailwind CSS 4
-* Framer Motion
-* Radix UI (when appropriate for accessibility)
+* Framer Motion (`framer-motion` / `motion`) — *Use Framer Motion or CSS transitions for all UI motion; do NOT introduce GSAP or other animation engines.*
+* Radix UI (headless accessibility primitives when appropriate)
+* Three.js / React Three Fiber (`three`, `@react-three/fiber`, `@react-three/drei`) for 3D components, and Lucide (`lucide-react`) for icons
+
+### Primary Library & External Sources Rule (CRITICAL)
+
+* **Our Own Library Is Primary:** Future UI's own components (`src/components/ui/*`) are ALWAYS the primary UI library for both the library itself and the Future UI website/previews. Never build or assemble Future UI components on top of external UI component kits (e.g., `@designcodeio/threeui`, MUI, Chakra, Ant Design, DaisyUI, or generic starter HTML/CSS kits).
+* **Upgrade In-House First:** When an existing component lacks a feature, visual polish, or customization option, **upgrade our own component** in `src/components/ui/*` (and its shared tokens/variants) rather than pulling in an external UI component.
+* **Free External Sources Only When Needed:** Only when a low-level headless primitive, utility, or 3D/accessibility helper is genuinely needed and cannot be cleanly built from scratch (e.g., Radix UI primitives, Three.js/R3F, Lucide), use **free, open-source (MIT/Apache/ISC)** libraries/components—never paid or Pro-gated external UI packages.
+
+## 2.1 AI Skills & Precedence (For All AI Agents)
+
+Every AI agent working on upgrades, components, website UI, motion, or 3D scenes MUST read and apply the relevant project skills installed under `.agents/skills/`:
+
+* **UI Craft, Polish & Audits:** `frontend-design`, `impeccable` (audit, critique, polish, harden, adapt), `design-taste-frontend` (visual hierarchy & anti-slop direction), `break-ui`, `fix-layout-shift`, `mobile-native`
+* **Motion & Framer Motion:** `emil-design-eng`, `animate`, `animation-performance`, `animation-vocabulary`, `apple-design`, `choreograph`, `gestures`, `interrupt-ui`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `ask-sonner`
+* **3D / WebGL / React Three Fiber:** `threejs-fundamentals`, `threejs-react-three-fiber`, `threejs-materials`, `threejs-lighting`, `threejs-shaders`, `threejs-performance`, `threejs-postprocessing`, `threejs-interaction`, `threejs-animation`, `threejs-loaders`, `threejs-geometry`, `threejs-textures`, `threejs-asset-pipeline`
+
+### Skill Conflict Resolution (`GEMINI.md` Always Wins)
+
+Where any installed skill suggests conventions that conflict with Future UI's architecture, **`GEMINI.md` takes precedence**:
+
+1. **No External Starter Kits (`design-taste-frontend`):** Do NOT use `design-taste-frontend`'s `starter.html`, `system.css`, `system.js`, `assets/ui/*` fragments, `start.mjs` random palettes, or `gate.mjs` static-export scaffold, and ignore its "never violet" rule (`violet` is one of Future UI's 10 standard colors). Apply only its layout, copy, responsiveness, and visual polish principles inside Future UI's Next.js + Tailwind CSS 4 + `src/components/ui/*` system.
+2. **No Drop Shadows (`impeccable`):** Ignore any `impeccable` guidance that recommends offset `box-shadow` elevation on UI components; Future UI strictly follows the **No Shadows** rule below (use borders, surface contrast, rings, or theme tokens instead). Also keep Future UI's existing typography and 10-color / `"default"` black-and-white system instead of running `impeccable font-fetch` or swapping palettes.
+3. **Motion Stack (`emilkowalski/skills`):** Implement all motion guidance using Framer Motion (`framer-motion` / `motion/react`) or CSS transitions—never GSAP or React Native/Expo APIs. Use Future UI's own components/wrappers rather than external UI recommendations.
 
 ## 3. CLI & Component Downloads (CRITICAL)
 
@@ -33,11 +56,12 @@ The main feature of this project is the download of the components. **It must al
 
 Every component in this library must feel like it belongs to the same design system. Follow these rules to maintain visual harmony:
 
-* **Same API shape:** All interactive components must expose `variant`, `color`, `theme`, `shape`, `spacing`, and `shadow` props when applicable. The default values must match (`color="default"`, `shape="default"`, `spacing="default"`, etc.).
-* **Same visual language:** Two components placed side by side with the same `variant`/`color`/`theme` must look cohesive — same border radius logic, same shadow weights, same color mapping.
+* **Same API shape & full customizability:** All interactive components must expose `variant`, `color`, `theme`, `shape`, and `spacing` props (plus `shadow` only as a backward-compatible no-op API slot where existing components/previews already declare it, without rendering drop shadows), along with `className` and relevant slot/prop overrides so users can fully customize every component's theme, color, design, and behavior. Default values must match (`color="default"`, `shape="default"`, `spacing="default"`, etc.).
+* **Cross-component compatibility:** Combining multiple components from `src/components/ui/*` on any page must look cohesive out of the box and respond uniformly when the user switches `theme`, `color`, `variant`, `shape`, or `spacing`.
+* **Same visual language:** Two components placed side by side with the same `variant`/`color`/`theme` must look cohesive — same border radius logic, same border/surface weights, and same color mapping.
 * **Same color map:** All components must share the same 10-color palette (`default`, `blue`, `emerald`, `rose`, `amber`, `violet`, `indigo`, `sky`, `slate`, `orange`) with identical light/dark mode tailwind classes.
 * **Consistent theme behavior:** The 6 themes (`default`, `modern`, `clean`, `futuristic`, `brutal`, `halftone`) must apply the same way across components — same backdrop blur for `modern`, same 4px border for `brutal`, same dot pattern for `halftone`, etc.
-* **Preview page structure:** Every component preview page must follow the same layout pattern — the main `variants` prop on `PreviewContainer` controls the primary layout/behavior variant, while styling controls (`style variant`, `theme`, `shape`, `spacing`, `shadow`) go in `extraControls`.
+* **Preview page structure:** Every component preview page must follow the same layout pattern — the main `variants` prop on `PreviewContainer` controls the primary layout/behavior variant, while styling controls (`style variant`, `theme`, `shape`, `spacing`, and `shadow` if declared by that component) go in `extraControls`.
 * **No isolated styles:** Never add component-specific CSS classes that break the shared design language. If a visual change is needed, update the shared theme map so all components benefit uniformly.
 * **Dark/light mode parity:** Every component must render correctly in both modes — no washed-out text, no invisible borders, no broken shadows.
 
