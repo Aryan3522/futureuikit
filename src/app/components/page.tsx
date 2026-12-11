@@ -35,7 +35,7 @@ function StaticComponentsDirectoryFallback() {
         <h1 className="font-display text-4xl md:text-5xl font-light tracking-tight text-foreground">
           Future UI Components ({stats.totalLibraryCount}+)
         </h1>
-        <p className="text-muted-foreground max-w-2xl">
+        <p className="text-muted-foreground leading-relaxed">
           {stats.registryCount} free MIT components downloadable via{" "}
           <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted">
             npx futureuikit add &lt;slug&gt;

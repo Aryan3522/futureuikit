@@ -5,9 +5,12 @@ import { componentsList } from"@/data/component-library-data";
 import Link from"next/link";
 import { useSearchParams } from"next/navigation";
 import { cn } from"@/lib/utils";
-import { Check, Copy, ArrowRight, Layers, Sparkles, Droplets, Grid, List, Link as LinkIcon, ChevronRight, PackageCheck, Code2, Crown } from"lucide-react";
-import { Search } from"@/components/ui/search";
-import { Badge } from"@/components/ui/badge";
+import { Check, Copy, ArrowRight, Layers, Sparkles, Droplets, Grid, List, Link as LinkIcon, ChevronRight, PackageCheck, Code2, Crown, Terminal } from "lucide-react";
+import { Search } from "@/components/ui/search";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { KbdGroup } from "@/components/ui/kbd";
 import { isPremiumSlug, PACKAGE_VERSION } from "@/lib/site-config";
 
 type ViewMode ="list"|"grid"|"links";
@@ -52,6 +55,17 @@ const selectedCategory = searchParams.get("category");
  setTimeout(() => setCopiedId(null), 2000);
  };
 
+ // Compute unique categories for mobile filter pills (when sidebar is hidden)
+ const availableCategories = useMemo(() => {
+  const counts = new Map<string, number>();
+  for (const item of componentsList) {
+   counts.set(item.type, (counts.get(item.type) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+   .map(([type, count]) => ({ type, count }))
+   .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type));
+ }, []);
+
  // Filter components by selected category (or show all)
  const displayedComponents = useMemo(() => {
  let filtered = componentsList;
@@ -66,28 +80,18 @@ const selectedCategory = searchParams.get("category");
  }, [selectedCategory, searchQuery]);
 
  return (
- <>
- {/* Noise Background */}
- <div 
- className="fixed inset-0 z-1 pointer-events-none opacity-5"
- style={{
- backgroundImage:'url("https://www.transparenttextures.com/patterns/asfalt-dark.png")',
- }}
- />
-
- <div className="w-full relative z-10">
+ <div className="w-full relative z-10 min-w-0">
  {/* Main Content Canvas */}
  <div className="flex-1 min-w-0 w-full">
  
  {activeTab ==="getting-started"&& (
- <div className="max-w-4xl space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
- <section className="relative">
- <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"/>
- <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 text-foreground/80 text-[10px] font-bold uppercase tracking-widest border border-foreground/10 mb-6">
- <Sparkles size={12} className="text-primary"/> Introduction
- </div>
- <h1 className="font-display text-5xl md:text-[72px] leading-[1.1] font-light tracking-[-0.04em] mb-6 text-foreground uppercase">Getting Started</h1>
- <p className="font-body-lg text-xl text-muted-foreground leading-relaxed">
+ <div className="w-full min-w-0 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+ <section className="relative space-y-4">
+ <Badge variant="outline" spacing="2x" className="font-mono-label text-[11px]">
+ <Sparkles size={12} className="mr-1.5" /> Introduction
+ </Badge>
+ <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">Getting Started</h1>
+ <p className="text-base sm:text-lg text-foreground/75 leading-relaxed">
  Future UI is a source-code-first component library for Next.js. Every component is yours to own, modify, and distribute — no npm dependency, no version lock-in, no abstraction layer between you and the DOM.
  </p>
  </section>
@@ -217,7 +221,7 @@ const selectedCategory = searchParams.get("category");
  <h2 className="font-display text-2xl text-foreground">Project Structure</h2>
  <p className="text-muted-foreground text-sm -mt-4">After running <code className="text-primary text-xs font-mono px-1.5 py-0.5 rounded bg-foreground/5">init</code> and adding a few components, your project will look like this:</p>
  <div className="bg-card border border-foreground/10 rounded-xl overflow-hidden">
- <div className="p-5 font-mono text-xs text-foreground/80 leading-loose">
+ <div className="p-5 font-mono text-xs text-foreground/80 leading-loose overflow-x-auto">
  <pre>{`your-project/
 ├── src/
 │   ├── app/
@@ -280,14 +284,13 @@ const selectedCategory = searchParams.get("category");
  )}
 
  {activeTab ==="installation"&& (
- <div className="max-w-4xl space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
- <section className="relative">
- <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"/>
- <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 text-foreground/80 text-[10px] font-bold uppercase tracking-widest border border-foreground/10 mb-6">
- <PackageCheck size={12} className="text-primary"/> Deployment
- </div>
- <h1 className="font-display text-5xl md:text-[72px] leading-[1.1] font-light tracking-[-0.04em] mb-6 text-foreground uppercase">Installation</h1>
- <p className="font-body-lg text-xl text-muted-foreground leading-relaxed">
+ <div className="w-full min-w-0 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+ <section className="relative space-y-4">
+ <Badge variant="outline" spacing="2x" className="font-mono-label text-[11px]">
+ <PackageCheck size={12} className="mr-1.5" /> Deployment
+ </Badge>
+ <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">Installation</h1>
+ <p className="text-base sm:text-lg text-foreground/75 leading-relaxed">
  Future UI ships source code through a CLI — no npm package to install, no version lock-in, no dependency bloat. You own every line from the first command.
  </p>
  </section>
@@ -397,10 +400,13 @@ const selectedCategory = searchParams.get("category");
  Every component is a standard React export. Import it like any other local file and use it in your JSX. No context providers, no wrappers, no setup ceremony.
  </p>
  <div className="bg-card border border-foreground/10 rounded-xl overflow-hidden">
- <div className="bg-foreground/5 border-b border-foreground/10 px-4 py-3 flex items-center gap-2">
+ <div className="bg-foreground/5 border-b border-foreground/10 px-4 py-3 flex items-center justify-between gap-2">
  <span className="font-mono text-xs text-muted-foreground">app/page.tsx</span>
+ <button onClick={() => copyText(`import { Button } from "@/components/ui/button"\nimport { Card } from "@/components/ui/card"\nimport { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from "@/components/ui/modal"\n\nexport default function Page() {\n  return (\n    <Card>\n      <Modal>\n        <ModalTrigger asChild>\n          <Button variant="solid" color="indigo">\n            Open Modal\n          </Button>\n        </ModalTrigger>\n        <ModalContent>\n          <ModalHeader>\n            <ModalTitle>Hello Future UI</ModalTitle>\n          </ModalHeader>\n        </ModalContent>\n      </Modal>\n    </Card>\n  )\n}`,"inst-import")} className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none" aria-label="Copy example code">
+ {copiedId ==="inst-import"? <Check size={16} /> : <Copy size={16} />}
+ </button>
  </div>
- <div className="p-4 font-mono text-sm text-foreground/80">
+ <div className="p-4 font-mono text-sm text-foreground/80 overflow-x-auto">
  <pre>{`import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from "@/components/ui/modal"
@@ -424,9 +430,6 @@ export default function Page() {
   )
 }`}</pre>
  </div>
- <button onClick={() => copyText(`import { Button } from "@/components/ui/button"\nimport { Card } from "@/components/ui/card"\nimport { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle } from "@/components/ui/modal"\n\nexport default function Page() {\n  return (\n    <Card>\n      <Modal>\n        <ModalTrigger asChild>\n          <Button variant="solid" color="indigo">\n            Open Modal\n          </Button>\n        </ModalTrigger>\n        <ModalContent>\n          <ModalHeader>\n            <ModalTitle>Hello Future UI</ModalTitle>\n          </ModalHeader>\n        </ModalContent>\n      </Modal>\n    </Card>\n  )\n}`,"inst-import")} className=" absolute top-20 right-4 text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none">
- {copiedId ==="inst-import"? <Check size={16} /> : <Copy size={16} />}
- </button>
  </div>
  </div>
  </div>
@@ -505,14 +508,13 @@ export default function Page() {
  )}
 
  {activeTab ==="philosophy"&& (
- <div className="max-w-4xl space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
- <section className="relative">
- <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"/>
- <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 text-foreground/80 text-[10px] font-bold uppercase tracking-widest border border-foreground/10 mb-6">
- <Layers size={12} className="text-primary"/> Architecture
- </div>
- <h1 className="font-display text-5xl md:text-[72px] leading-[1.1] font-light tracking-[-0.04em] mb-6 text-foreground uppercase">Core Philosophy</h1>
- <p className="font-body-lg text-xl text-muted-foreground leading-relaxed">
+ <div className="w-full min-w-0 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+ <section className="relative space-y-4">
+ <Badge variant="outline" spacing="2x" className="font-mono-label text-[11px]">
+ <Layers size={12} className="mr-1.5" /> Architecture
+ </Badge>
+ <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">Core Philosophy</h1>
+ <p className="text-base sm:text-lg text-foreground/75 leading-relaxed">
  Future UI is not a traditional dependency. It is a curated collection of source code that you copy, paste, and completely own. Every decision — from the CLI distribution model to the animation architecture — follows a set of strict principles.
  </p>
  </section>
@@ -587,14 +589,13 @@ export default function Page() {
  )}
 
  {activeTab ==="theming"&& (
- <div className="max-w-4xl space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
- <section className="relative">
- <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"/>
- <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 text-foreground/80 text-[10px] font-bold uppercase tracking-widest border border-foreground/10 mb-6">
- <Droplets size={12} className="text-primary"/> Design System
- </div>
- <h1 className="font-display text-5xl md:text-[72px] leading-[1.1] font-light tracking-[-0.04em] mb-6 text-foreground uppercase">Theming</h1>
- <p className="font-body-lg text-xl text-muted-foreground leading-relaxed">
+ <div className="w-full min-w-0 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+ <section className="relative space-y-4">
+ <Badge variant="outline" spacing="2x" className="font-mono-label text-[11px]">
+ <Droplets size={12} className="mr-1.5" /> Design System
+ </Badge>
+ <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">Theming</h1>
+ <p className="text-base sm:text-lg text-foreground/75 leading-relaxed">
  Tailwind CSS 4.0 natively handles theming via CSS variables. Future UI uses a precise set of variables to control everything from background depth to luminous highlights.
  </p>
  </section>
@@ -775,14 +776,13 @@ export default function Page() {
  )}
 
  {activeTab === "typography" && (
- <div className="max-w-4xl space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
- <section className="relative">
- <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"/>
- <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 text-foreground/80 text-[10px] font-bold uppercase tracking-widest border border-foreground/10 mb-6">
- <LinkIcon size={12} className="text-primary"/> Typography
- </div>
- <h1 className="font-display text-5xl md:text-[72px] leading-[1.1] font-light tracking-[-0.04em] mb-6 text-foreground uppercase">Typography</h1>
- <p className="font-body-lg text-xl text-muted-foreground leading-relaxed">
+ <div className="w-full min-w-0 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+ <section className="relative space-y-4">
+ <Badge variant="outline" spacing="2x" className="font-mono-label text-[11px]">
+ <LinkIcon size={12} className="mr-1.5" /> Typography
+ </Badge>
+ <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">Typography</h1>
+ <p className="text-base sm:text-lg text-foreground/75 leading-relaxed">
  Our typographic scale is designed for legibility and cinematic impact. We blend geometric sans-serifs for headings with precise monospace fonts for technical data.
  </p>
  </section>
@@ -906,14 +906,13 @@ export default function Page() {
  )}
 
  {activeTab ==="colors"&& (
- <div className="max-w-4xl space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
- <section className="relative">
- <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"/>
- <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-foreground/5 text-foreground/80 text-[10px] font-bold uppercase tracking-widest border border-foreground/10 mb-6">
- <Sparkles size={12} className="text-primary"/> Palette
- </div>
- <h1 className="font-display text-5xl md:text-[72px] leading-[1.1] font-light tracking-[-0.04em] mb-6 text-foreground uppercase">Color Palette</h1>
- <p className="font-body-lg text-xl text-muted-foreground leading-relaxed">
+ <div className="w-full min-w-0 space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+ <section className="relative space-y-4">
+ <Badge variant="outline" spacing="2x" className="font-mono-label text-[11px]">
+ <Sparkles size={12} className="mr-1.5" /> Palette
+ </Badge>
+ <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">Color Palette</h1>
+ <p className="text-base sm:text-lg text-foreground/75 leading-relaxed">
  A semantic color system built on CSS custom properties. Every token maps to both light and dark values through the <code className="text-primary text-xs font-mono px-1.5 py-0.5 rounded bg-foreground/5">:root</code> and <code className="text-primary text-xs font-mono px-1.5 py-0.5 rounded bg-foreground/5">.dark</code> class.
  </p>
  </section>
@@ -1040,113 +1039,171 @@ export default function Page() {
  )}
 
   {activeTab ==="components"&& (
-  <div className="max-w-4xl space-y-16 animate-in fade-in slide-in-from-bottom-4 duration-500">
+  <div className="w-full min-w-0 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
   {/* Hero Section */}
-  <section className="relative">
-  <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/20 rounded-full blur-[120px] pointer-events-none"/>
-  <h1 className="font-display text-5xl md:text-[72px] leading-[1.1] font-light tracking-[-0.04em] mb-4 text-foreground uppercase">The Library</h1>
-  <p className="font-body-lg text-lg text-muted-foreground max-w-2xl leading-relaxed">
- Explore a meticulously engineered ecosystem of high-fidelity primitives. Designed for performance, built for clarity, and optimized for the next generation of spatial interfaces.
+  <section className="space-y-4">
+  <div className="flex flex-wrap items-center gap-2">
+  <Badge variant="outline" color="default" shape="rounded" spacing="2x" className="font-mono-label text-[11px]">
+  v{PACKAGE_VERSION} Stable
+  </Badge>
+  <Badge variant="secondary" color="default" shape="rounded" spacing="2x" className="font-mono-label text-[11px]">
+  TypeScript Native
+  </Badge>
+  </div>
+  <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">
+  Components Library
+  </h1>
+  <p className="text-base sm:text-lg text-foreground/75 leading-relaxed">
+ Explore a curated ecosystem of animated primitives, layout blocks, forms, and 3D modules—fully themeable, zero runtime lock-in, and ready to drop into your Next.js or React app.
  </p>
- <div className="mt-8 flex flex-wrap items-center gap-4">
- <Badge variant="secondary"className="font-mono font-bold tracking-widest text-[10px] px-3 py-1">
- v{PACKAGE_VERSION} STABLE
- </Badge>
- <Badge variant="secondary"className="font-mono font-bold tracking-widest text-[10px] px-3 py-1">
- TYPESCRIPT NATIVE
- </Badge>
- </div>
  </section>
 
   {/* Quick Start */}
   <section>
- <div className="bg-foreground/3 backdrop-blur-2xl border border-foreground/10 p-8 rounded-xl relative overflow-hidden group">
- <div className="flex justify-between items-center mb-4">
- <span className="font-mono text-[13px] text-muted-foreground">Quick Installation</span>
- <div className="flex gap-2">
- <div className="w-3 h-3 rounded-full bg-[#ffb4ab]/40"></div>
- <div className="w-3 h-3 rounded-full bg-[#571bc1]/40"></div>
- <div className="w-3 h-3 rounded-full bg-[#c6c6c6]/40"></div>
+ <Card variant="outline" color="default" theme="default" shape="default" spacing="4x" className="bg-card/60">
+ <CardHeader className="p-4 sm:p-5 pb-3 gap-1">
+ <div className="flex items-center justify-between gap-2">
+ <CardTitle className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
+ <Terminal className="size-4 text-muted-foreground" />
+ <span>Quick Installation</span>
+ </CardTitle>
+ <span className="font-mono-label text-xs text-muted-foreground">CLI</span>
  </div>
- </div>
- <div className="font-mono bg-card/40 p-6 rounded-lg border border-foreground/5 flex items-center justify-between overflow-x-auto">
- <code className="text-primary text-sm whitespace-nowrap mr-4">$ npx futureuikit init</code>
- <button 
+ <CardDescription className="text-xs sm:text-sm text-foreground/70">
+ Initialize Future UI tokens once, then install any component by slug.
+ </CardDescription>
+ </CardHeader>
+ <CardContent className="p-4 sm:p-5 pt-0">
+ <div className="font-mono-label bg-muted/40 px-4 py-3 rounded-lg border border-border/60 flex items-center justify-between gap-3 overflow-x-auto">
+ <code className="text-sm text-foreground whitespace-nowrap">
+ <span className="text-muted-foreground mr-2">$</span>npx futureuikit init
+ </code>
+ <Button
+ type="button"
+ variant="ghost"
+ size="sm"
  onClick={() => copyText("npx futureuikit init","comp-init")}
- className="shrink-0 text-muted-foreground hover:text-foreground transition-colors cursor-pointer select-none"
+ aria-label="Copy init command"
+ className="shrink-0 h-8 w-8 p-0"
  >
- {copiedId ==="comp-init"? <Check size={20} /> : <Copy size={20} />}
- </button>
+ {copiedId ==="comp-init"? <Check size={16} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={16} />}
+ </Button>
  </div>
- <div className="absolute inset-0 bg-linear-to-r from-[#571bc1]/0 via-[#571bc1]/5 to-[#571bc1]/0 transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"/>
- </div>
+ </CardContent>
+ </Card>
  </section>
 
   {/* Component List */}
- <section>
- <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 border-b border-foreground/5 pb-6 gap-6">
- <div className="w-full md:w-auto">
- <h2 className="font-display text-4xl font-light text-foreground uppercase tracking-tight mb-3">
+ <section className="space-y-6">
+ <div className="space-y-4 border-b border-border/60 pb-6">
+ <div className="flex flex-wrap items-center justify-between gap-3">
+ <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+ <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-[-0.02em] capitalize">
  {selectedCategory ? selectedCategory :"Core Primitives"}
  </h2>
- <p className="text-muted-foreground max-w-lg leading-relaxed">The atomic building blocks of the Future UI ecosystem. Refined for extreme performance and aesthetics.</p>
+ {selectedCategory && (
+ <Link
+ href="/components?tab=components"
+ className="text-xs font-medium text-muted-foreground hover:text-foreground underline underline-offset-4"
+ >
+ Clear filter
+ </Link>
+ )}
  </div>
- 
- <div className="flex flex-col items-start sm:items-end gap-4 w-full md:w-auto shrink-0">
- <div className="flex items-center justify-between sm:justify-end w-full gap-3 sm:self-end bg-foreground/5 sm:bg-transparent border border-foreground/10 sm:border-transparent p-3 sm:p-0 rounded-xl">
- <div className="flex items-center gap-2">
- <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse"></div>
- <span className="font-mono text-[11px] font-bold tracking-widest text-muted-foreground uppercase">
- Total Components
- </span>
- </div>
- <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-2 py-1 rounded-md shadow-[0_0_15px_rgba(52,211,153,0.1)]">
- {displayedComponents.length}
- </span>
+ <Badge variant="secondary" color="default" spacing="2x" className="font-mono-label text-xs shrink-0">
+ {displayedComponents.length} {displayedComponents.length === 1 ? "item" : "items"}
+ </Badge>
  </div>
 
- <div className="flex flex-row items-center gap-2 sm:gap-3 w-full">
- <div className="relative group flex-1 sm:flex-none sm:w-75 min-w-0">
-  <Search
-  variant="standard"
-  placeholder="Search components..."
+ <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+ <p className="text-sm sm:text-[15px] text-foreground/75 leading-relaxed min-w-0">The atomic building blocks of the Future UI ecosystem. Refined for performance, accessibility, and cross-component consistency.</p>
+ 
+ <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
+ <div className="relative group flex-1 sm:w-72 min-w-0">
+ <Search
+ variant="standard"
+ placeholder="Search components..."
  value={searchQuery}
  onChange={(e) => setSearchQuery(e.target.value)}
  clearable
  fullWidth
- className="bg-foreground/2 hover:bg-foreground/4 focus-within:bg-foreground/5 backdrop-blur-xl border-foreground/10 rounded-xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)] focus-within:shadow-[0_0_20px_rgba(139,92,246,0.15)]"
+ className="bg-card/80 hover:bg-card border-border/70 rounded-xl"
  />
  <div className="absolute right-2.5 inset-y-0 hidden sm:flex items-center pointer-events-none">
- <kbd className="inline-flex h-5 items-center gap-1 rounded border border-foreground/10 bg-foreground/5 px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-70 group-hover:opacity-100 transition-opacity">
- <span className="text-xs">⌘</span>K
- </kbd>
+ <KbdGroup keys={["⌘", "K"]} size="sm" />
  </div>
  </div>
 
- <div className="flex gap-1 bg-foreground/3 p-1 rounded-xl border border-foreground/10 shrink-0 backdrop-blur-md">
+ <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-xl border border-border/60 shrink-0 self-start sm:self-auto">
  <button 
+ type="button"
  onClick={() => handleViewModeChange("list")}
- className={cn("p-1.5 rounded-md transition-all", viewMode ==="list"?"bg-foreground/10 text-foreground shadow-sm":"text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5")}
+ aria-pressed={viewMode === "list"}
+ className={cn("inline-flex items-center justify-center h-8 px-2.5 rounded-lg transition-colors", viewMode ==="list"?"bg-foreground text-background":"text-muted-foreground hover:text-foreground hover:bg-background/60")}
  title="List View"
+ aria-label="List View"
  >
  <List size={16} />
  </button>
  <button 
+ type="button"
  onClick={() => handleViewModeChange("grid")}
- className={cn("p-1.5 rounded-md transition-all", viewMode ==="grid"?"bg-foreground/10 text-foreground shadow-sm":"text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5")}
+ aria-pressed={viewMode === "grid"}
+ className={cn("inline-flex items-center justify-center h-8 px-2.5 rounded-lg transition-colors", viewMode ==="grid"?"bg-foreground text-background":"text-muted-foreground hover:text-foreground hover:bg-background/60")}
  title="Grid View"
+ aria-label="Grid View"
  >
  <Grid size={16} />
  </button>
  <button 
+ type="button"
  onClick={() => handleViewModeChange("links")}
- className={cn("p-1.5 rounded-md transition-all", viewMode ==="links"?"bg-foreground/10 text-foreground shadow-sm":"text-muted-foreground hover:text-foreground/80 hover:bg-foreground/5")}
+ aria-pressed={viewMode === "links"}
+ className={cn("inline-flex items-center justify-center h-8 px-2.5 rounded-lg transition-colors", viewMode ==="links"?"bg-foreground text-background":"text-muted-foreground hover:text-foreground hover:bg-background/60")}
  title="Links View"
+ aria-label="Links View"
  >
  <LinkIcon size={16} />
  </button>
  </div>
  </div>
+ </div>
+ </div>
+
+ {/* Mobile/Tablet Category Filter Bar (shown when sidebar is hidden below lg) */}
+ <div className="lg:hidden w-full max-w-full min-w-0 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+ <div className="flex items-center flex-nowrap gap-2 w-max py-0.5">
+ <Link
+ href="/components?tab=components"
+ className={cn(
+ "inline-flex items-center shrink-0 whitespace-nowrap h-8 px-3 rounded-full text-xs font-medium border transition-colors",
+ !selectedCategory
+ ? "bg-foreground text-background border-foreground"
+ : "bg-background text-foreground/75 border-border/70 hover:border-foreground/40"
+ )}
+ >
+ All
+ </Link>
+ {availableCategories.map((cat) => {
+ const active = selectedCategory === cat.type;
+ return (
+ <Link
+ key={cat.type}
+ href={`/components?tab=components&category=${encodeURIComponent(cat.type)}`}
+ className={cn(
+ "inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap h-8 px-3 rounded-full text-xs font-medium border transition-colors",
+ active
+ ? "bg-foreground text-background border-foreground"
+ : "bg-background text-foreground/75 border-border/70 hover:border-foreground/40"
+ )}
+ >
+ <span>{cat.type}</span>
+ <span className={cn("font-mono-label text-[10px]", active ? "opacity-80" : "text-muted-foreground")}>
+ {cat.count}
+ </span>
+ </Link>
+ );
+ })}
  </div>
  </div>
 
@@ -1161,7 +1218,7 @@ export default function Page() {
  <Link 
  key={idx}
  href={`/components/${item.slug}`}
- className="block backdrop-blur-2xl border p-4 sm:p-5 rounded-xl transition-all cursor-pointer group bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
+ className="block border p-4 sm:p-5 rounded-xl transition-colors cursor-pointer group bg-card/60 border-border/70 hover:border-foreground/40"
  >
  <div className="flex items-center justify-between gap-4">
  <div className="min-w-0 flex-1 space-y-1">
@@ -1178,9 +1235,9 @@ export default function Page() {
  </span>
  )}
  </div>
- <p className="text-muted-foreground text-xs sm:text-sm leading-snug line-clamp-1">{getShortPreview(item.description, 100)}</p>
+ <p className="text-foreground/75 text-sm leading-relaxed line-clamp-1">{getShortPreview(item.description, 110)}</p>
  </div>
- <ArrowRight className="w-4 h-4 transition-all shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground/80"/>
+ <ArrowRight className="w-4 h-4 transition-transform shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground"/>
  </div>
  </Link>
  );
@@ -1189,18 +1246,18 @@ export default function Page() {
  )}
 
  {viewMode ==="grid"&& (
- <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+ <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
  {displayedComponents.map((item, idx) => {
  const isPremium = isPremiumSlug(item.slug);
  return (
  <Link 
  key={idx}
  href={`/components/${item.slug}`}
- className="flex flex-col justify-between gap-4 backdrop-blur-2xl border p-5 rounded-xl transition-all cursor-pointer group h-full bg-foreground/3 border-foreground/10 hover:bg-foreground/5"
+ className="flex flex-col justify-between gap-4 border p-5 rounded-xl transition-colors cursor-pointer group h-full min-w-0 bg-card/60 border-border/70 hover:border-foreground/40"
  >
- <div className="space-y-2">
+ <div className="space-y-2.5">
  <div className="flex items-center justify-between gap-2 min-h-5">
- <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground font-semibold">
+ <span className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
  {item.type}
  </span>
  {(isPremium || item.isNew) && (
@@ -1219,10 +1276,10 @@ export default function Page() {
  )}
  </div>
  <h4 className="font-display text-base sm:text-lg text-foreground font-semibold tracking-tight leading-snug">{item.title}</h4>
- <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed line-clamp-2">{getShortPreview(item.description, 85)}</p>
+ <p className="text-foreground/75 text-sm leading-relaxed line-clamp-2">{getShortPreview(item.description, 95)}</p>
  </div>
  <div className="flex justify-end">
- <ArrowRight className="w-4 h-4 transition-all shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground/80"/>
+ <ArrowRight className="w-4 h-4 transition-transform shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground"/>
  </div>
  </Link>
  );
@@ -1231,17 +1288,17 @@ export default function Page() {
  )}
 
  {viewMode ==="links"&& (
- <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-x-6 gap-y-3">
+ <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-2.5">
  {displayedComponents.map((item, idx) => {
  const isPremium = isPremiumSlug(item.slug);
  return (
  <Link 
  key={idx}
  href={`/components/${item.slug}`}
- className="group block"
+ className="group block min-w-0"
  >
- <div className="flex items-center justify-between py-2 border-b transition-all gap-3 border-foreground/5 group-hover:border-[#571bc1]/50">
- <span className="text-sm font-medium group-hover:translate-x-1 transition-all flex items-center gap-2 min-w-0 text-muted-foreground group-hover:text-foreground">
+ <div className="flex items-center justify-between py-2.5 border-b transition-colors gap-3 border-border/50 group-hover:border-foreground/40">
+ <span className="text-sm font-medium group-hover:translate-x-0.5 transition-transform flex items-center gap-2 min-w-0 text-foreground/80 group-hover:text-foreground">
  <span className="truncate">{item.title}</span>
  {isPremium && (
  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[9px] font-mono font-bold border rounded tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 shrink-0">
@@ -1253,9 +1310,9 @@ export default function Page() {
  NEW
  </span>
  )}
- <ChevronRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity text-primary shrink-0"/>
+ <ChevronRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity text-foreground shrink-0"/>
  </span>
- <span className="text-[10px] uppercase font-bold transition-colors whitespace-nowrap shrink-0 text-muted-foreground group-hover:text-foreground/80">
+ <span className="font-mono-label text-[11px] uppercase font-medium transition-colors whitespace-nowrap shrink-0 text-muted-foreground group-hover:text-foreground/80">
  {item.type}
  </span>
  </div>
@@ -1266,8 +1323,8 @@ export default function Page() {
  )}
 
  {displayedComponents.length === 0 && (
- <div className="py-20 text-center border rounded-3xl border-dashed border-foreground/10 bg-foreground/1">
- <p className="text-muted-foreground italic uppercase tracking-widest text-sm font-bold opacity-30">No components found in this category.</p>
+ <div className="py-16 text-center border rounded-2xl border-dashed border-border/70 bg-muted/15">
+ <p className="text-muted-foreground text-sm font-medium">No components found matching your filter.</p>
  </div>
  )}
  </>
@@ -1277,6 +1334,5 @@ export default function Page() {
   )}
   </div>
   </div>
-  </>
   );
 }

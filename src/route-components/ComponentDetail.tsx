@@ -151,7 +151,7 @@ export default function ComponentDetail({
 
             <div className="flex items-start gap-8 lg:gap-12 relative z-10 min-w-0">
                 {/* Main Content Area */}
-                <main className="flex-1 min-w-0 max-w-6xl animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-hidden mx-auto w-full">
+                <div className="flex-1 min-w-0 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-hidden w-full">
 
                     <div className="flex flex-col gap-12 min-w-0 w-full">
 
@@ -513,7 +513,7 @@ export default function ComponentDetail({
                         )}
 
                     </div>
-                </main>
+                </div>
             </div>
         </div>
     );
