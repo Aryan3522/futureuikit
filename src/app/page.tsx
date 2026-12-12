@@ -2,7 +2,17 @@ import React from "react";
 import Link from "next/link";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { GlowyButton } from "@/components/ui/glowy-button";
-import { Sparkles, Cpu, Shield, Activity } from "lucide-react";
+import {
+  ActivityIcon,
+  ArrowRightIcon,
+  BotIcon,
+  CpuIcon,
+  LayersIcon,
+  LayoutIcon,
+  RocketIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+} from "@/icons";
 import { AnimatedTerminal } from "@/components/home/animated-terminal";
 import { InteractiveFuture } from "@/components/home/interactive-future";
 import { HeroSection } from "@/components/home/hero-section";
@@ -52,38 +62,142 @@ export default function Home() {
         />
 
         {/* 01 — THE RITUAL: one command */}
-        <section data-journey="ritual" className="py-32 px-6 relative bg-muted/40 dark:bg-foreground/2 border-y border-border">
-          <div className="max-w-5xl mx-auto">
+        <section
+          data-journey="ritual"
+          className="py-24 px-4 sm:px-6 lg:px-8 relative bg-muted/40 dark:bg-foreground/2 border-y border-border"
+        >
+          <div className="w-full">
             <JourneyChapter
               number="01"
               eyebrow="The Ritual"
-              title={<>ONE COMMAND. <span className="text-primary">FULL OWNERSHIP.</span></>}
-              description="No package to install, no black box to fight. The CLI writes real source files into your project — every component becomes your code."
+              title={
+                <>
+                  ONE COMMAND. <span className="text-primary">FULL OWNERSHIP.</span>
+                </>
+              }
+              description="No bloated package to fight or version lock-in. The Future UI CLI writes clean React 19 + Tailwind CSS 4 source files directly into your repository."
             />
-            <div className="flex items-center justify-between mb-8">
-              <div className="flex items-center gap-4">
-                <div className="flex gap-2">
-                  <div className="w-3 h-3 rounded-full bg-border"></div>
-                  <div className="w-3 h-3 rounded-full bg-muted"></div>
-                  <div className="w-3 h-3 rounded-full bg-muted-foreground/30"></div>
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 rounded-full bg-border" />
+                  <div className="w-3 h-3 rounded-full bg-muted" />
+                  <div className="w-3 h-3 rounded-full bg-muted-foreground/30" />
                 </div>
-                <span className="font-mono-label text-xs text-muted-foreground ml-2">terminal</span>
+                <span className="font-mono-label text-xs text-muted-foreground">
+                  terminal
+                </span>
               </div>
-              <span className="font-mono-label text-xs text-muted-foreground">bash</span>
+              <span className="font-mono-label text-xs text-muted-foreground">
+                bash
+              </span>
             </div>
-            <GlassPanel variant="heavy" className="p-1 h-75">
+            <GlassPanel variant="heavy" className="p-2 h-75 rounded-[16px]">
               <AnimatedTerminal />
             </GlassPanel>
           </div>
         </section>
 
+        {/* 01B — REAL-WORLD CLARITY: What you can build */}
+        <section className="py-24 px-4 sm:px-6 lg:px-8 w-full border-b border-border/50">
+          <div className="w-full space-y-12">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-4 max-w-2xl">
+                <span className="inline-block font-mono-label text-xs uppercase tracking-[0.2em] text-muted-foreground">
+                  Real-World Workflows
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-foreground">
+                  Built for the products you ship{" "}
+                  <span className="text-primary">in real life.</span>
+                </h2>
+              </div>
+              <p className="text-sm sm:text-base text-muted-foreground max-w-md leading-relaxed">
+                Stop spending days rebuilding tables, navbars, auth flows, and
+                modals from scratch. Drop in production modules and customize
+                every detail.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+              {[
+                {
+                  icon: LayoutIcon,
+                  tag: "SaaS & Dashboards",
+                  title: "Admin Panels & Portals",
+                  desc: "Ship responsive sidebars, data tables, command palettes, search inputs, and toast notifications that feel fast from day one.",
+                  href: "/components?tab=components",
+                  cta: "Explore UI primitives",
+                },
+                {
+                  icon: BotIcon,
+                  tag: "AI Applications",
+                  title: "Copilots & Workflow UIs",
+                  desc: "Drop in streaming AI chat interfaces, workflow builders, animated loaders, and structured prompt controls without reinventing state.",
+                  href: "/components?tab=components",
+                  cta: "View AI & interactive",
+                },
+                {
+                  icon: RocketIcon,
+                  tag: "Product Launches",
+                  title: "High-Converting Sites",
+                  desc: "Combine 3D hero scenes, glass panels, interactive cards, pricing blocks, and FAQs to launch sites that stand out immediately.",
+                  href: "/components?tab=components",
+                  cta: "Browse launch blocks",
+                },
+                {
+                  icon: LayersIcon,
+                  tag: "Design Systems",
+                  title: "10 Colors × 6 Themes",
+                  desc: "Every component shares one predictable variant, color, theme, shape, and spacing API—staying cohesive across light and dark mode.",
+                  href: "/docs#design-system",
+                  cta: "Read theming guide",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.title}
+                    href={item.href}
+                    className="group flex flex-col justify-between gap-6 p-6 rounded-[16px] border border-border/70 bg-card/50 hover:border-foreground/40 hover:bg-muted/30 transition-colors duration-200"
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="w-10 h-10 rounded-[12px] border border-border/70 bg-background flex items-center justify-center text-foreground shrink-0">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="font-mono-label text-[10px] uppercase tracking-widest text-muted-foreground text-right">
+                          {item.tag}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-xl font-medium text-foreground">
+                        {item.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-xs font-medium text-foreground pt-4 border-t border-border/40">
+                      <span>{item.cta}</span>
+                      <ArrowRightIcon className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1 shrink-0" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* 02 — THE ARSENAL: live component showcase (heavy 3D — lazy loaded) */}
         <section data-journey="arsenal" className="relative">
-          <div className="max-w-7xl mx-auto px-6 pt-32">
+          <div className="w-full px-4 sm:px-6 lg:px-8 pt-24">
             <JourneyChapter
               number="02"
               eyebrow="The Arsenal"
-              title={<>NOT SCREENSHOTS. <span className="text-primary">LIVE MACHINES.</span></>}
+              title={
+                <>
+                  NOT SCREENSHOTS. <span className="text-primary">LIVE MACHINES.</span>
+                </>
+              }
               description="Everything below is running in your browser right now — 3D showcases, workflow builders, AI chat. Scroll through the gallery."
             />
           </div>
@@ -91,97 +205,156 @@ export default function Home() {
         </section>
 
         {/* 03 — THE NUMBERS */}
-        <section data-journey="numbers" className="py-32 px-6 max-w-6xl mx-auto">
-          <JourneyChapter
-            number="03"
-            eyebrow="The Numbers"
-            title={<>LIVE FROM THE <span className="text-primary">REGISTRY.</span></>}
-            description={`Fetched directly from the Future UI registry — ${registryStats.registryCount} free downloadable components, ${registryStats.totalLibraryCount}+ total library items, and ${registryStats.iconsCount}+ animated icons ready to drop into your app.`}
-            align="center"
-          />
-          <RegistryStatsSection initialStats={registryStats} />
+        <section data-journey="numbers" className="py-24 px-4 sm:px-6 lg:px-8 w-full">
+          <div className="w-full">
+            <JourneyChapter
+              number="03"
+              eyebrow="The Numbers"
+              title={
+                <>
+                  LIVE FROM THE <span className="text-primary">REGISTRY.</span>
+                </>
+              }
+              description={`Fetched directly from the Future UI registry — ${registryStats.registryCount} free downloadable components, ${registryStats.totalLibraryCount}+ total library items, and ${registryStats.iconsCount}+ animated icons ready to drop into your app.`}
+              align="center"
+            />
+            <RegistryStatsSection initialStats={registryStats} />
+          </div>
         </section>
 
         {/* 04 — THE CRAFT (Bento Grid) */}
-        <section data-journey="craft" className="py-32 px-6 max-w-7xl mx-auto border-t border-border/50">
+        <section
+          data-journey="craft"
+          className="py-24 px-4 sm:px-6 lg:px-8 w-full border-t border-border/50"
+        >
           <JourneyChapter
             number="04"
             eyebrow="The Craft"
-            title={<>THE FUTURE UI <span className="text-primary">ECOSYSTEM.</span></>}
+            title={
+              <>
+                THE FUTURE UI <span className="text-primary">ECOSYSTEM.</span>
+              </>
+            }
           />
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
             {/* Large Card: 10+ Color Themes */}
-            <TiltPanel className="md:col-span-8 rounded-2xl"><GlassPanel variant="heavy" className="h-full p-10 flex flex-col justify-between group overflow-hidden relative min-h-100">
-              <div className="space-y-4 relative z-10">
-                <Sparkles className="w-8 h-8 text-secondary" />
-                <h3 className="font-display text-2xl">10+ Color Themes on Every Component</h3>
-                <p className="font-display text-muted-foreground max-w-md">
-                  Every Future UI component — free and premium alike — supports 10+ built-in color themes across light and dark modes, so you can drop them straight into any colored website or software.
-                </p>
-              </div>
+            <TiltPanel className="md:col-span-8 rounded-[16px]">
+              <GlassPanel
+                variant="heavy"
+                className="h-full p-8 sm:p-10 flex flex-col justify-between group overflow-hidden relative min-h-64 md:min-h-100 rounded-[16px]"
+              >
+                <div className="space-y-4 relative z-10">
+                  <SparklesIcon className="w-8 h-8 text-secondary" />
+                  <h3 className="font-display text-2xl">
+                    10+ Color Themes on Every Component
+                  </h3>
+                  <p className="font-display text-muted-foreground max-w-md">
+                    Every Future UI component — free and premium alike — supports
+                    10+ built-in color themes across light and dark modes, so you
+                    can drop them straight into any colored website or software.
+                  </p>
+                </div>
 
-              <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-secondary/10 rounded-full blur-3xl group-hover:bg-secondary/20 transition-all duration-1000"></div>
+                <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-secondary/10 rounded-full blur-3xl group-hover:bg-secondary/20 transition-all duration-1000" />
 
-              <div className="relative z-10 mt-12 flex gap-2">
-                <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-2 py-1 rounded text-muted-foreground">TAILWIND_V4</span>
-                <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-2 py-1 rounded text-muted-foreground">FRAMER_MOTION</span>
-                <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-2 py-1 rounded text-muted-foreground">10+_THEMES</span>
-              </div>
-            </GlassPanel></TiltPanel>
+                <div className="relative z-10 mt-12 flex flex-wrap items-center gap-2">
+                  <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-3 py-1 rounded-[4px] text-muted-foreground">
+                    TAILWIND_V4
+                  </span>
+                  <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-3 py-1 rounded-[4px] text-muted-foreground">
+                    FRAMER_MOTION
+                  </span>
+                  <span className="font-mono-label text-[10px] border border-border bg-muted/50 px-3 py-1 rounded-[4px] text-muted-foreground">
+                    10+_THEMES
+                  </span>
+                </div>
+              </GlassPanel>
+            </TiltPanel>
 
             {/* Small Card 1: Ready-to-Use Pages */}
-            <TiltPanel className="md:col-span-4 rounded-2xl"><GlassPanel variant="heavy" className="h-full p-10 space-y-6 hover:border-secondary/50 transition-colors duration-500 min-h-100 flex flex-col justify-center">
-              <Cpu className="w-8 h-8 text-primary" />
-              <h3 className="font-display text-2xl">Ready-to-Use Pages</h3>
-              <p className="font-display text-muted-foreground">
-                Built for React 19 and Next.js App Router. Ship full sections, dashboards, and interactive pages as easily as cutting a cake.
-              </p>
-            </GlassPanel></TiltPanel>
+            <TiltPanel className="md:col-span-4 rounded-[16px]">
+              <GlassPanel
+                variant="heavy"
+                className="h-full p-8 sm:p-10 space-y-6 hover:border-secondary/50 transition-colors duration-500 min-h-64 md:min-h-100 flex flex-col justify-center rounded-[16px]"
+              >
+                <CpuIcon className="w-8 h-8 text-primary" />
+                <h3 className="font-display text-2xl">Ready-to-Use Pages</h3>
+                <p className="font-display text-muted-foreground">
+                  Built for React 19 and Next.js App Router. Ship full sections,
+                  dashboards, and interactive pages without boilerplate.
+                </p>
+              </GlassPanel>
+            </TiltPanel>
 
             {/* Small Card 2: Accessible & Affordable */}
-            <TiltPanel className="md:col-span-4 rounded-2xl"><GlassPanel variant="heavy" className="h-full p-10 space-y-6 hover:border-secondary/50 transition-colors duration-500 min-h-100 flex flex-col justify-center">
-              <Shield className="w-8 h-8 text-primary" />
-              <h3 className="font-display text-2xl">Free Core &amp; Affordable Pro</h3>
-              <p className="font-display text-muted-foreground">
-                Built on Radix UI primitives. Use {registryStats.registryCount} components free under MIT, or unlock flagship paid components with an affordable monthly or yearly plan.
-              </p>
-            </GlassPanel></TiltPanel>
-
-            {/* Medium Card: Global Telemetry */}
-            <TiltPanel className="md:col-span-8 rounded-2xl"><GlassPanel variant="heavy" className="h-full p-10 flex flex-col md:flex-row items-center gap-10 min-h-100">
-              <div className="flex-1 space-y-4">
-                <Activity className="w-8 h-8 text-secondary" />
-                <h3 className="font-display text-2xl">CLI Distribution</h3>
+            <TiltPanel className="md:col-span-4 rounded-[16px]">
+              <GlassPanel
+                variant="heavy"
+                className="h-full p-8 sm:p-10 space-y-6 hover:border-secondary/50 transition-colors duration-500 min-h-64 md:min-h-100 flex flex-col justify-center rounded-[16px]"
+              >
+                <ShieldCheckIcon className="w-8 h-8 text-primary" />
+                <h3 className="font-display text-2xl">
+                  Free Core &amp; Affordable Pro
+                </h3>
                 <p className="font-display text-muted-foreground">
-                  No bloated npm packages. Install exactly what you need directly into your codebase using the custom futureuikit CLI.
+                  Built on Radix UI primitives. Use {registryStats.registryCount}{" "}
+                  components free under MIT, or unlock flagship paid components
+                  with an affordable monthly or yearly plan.
                 </p>
-                <Link href="/components" className="inline-block mt-4">
-                  <span className="text-xs font-label-caps text-primary border-b border-border pb-1 hover:border-primary transition-all tracking-widest uppercase">
-                    VIEW COMPONENTS
-                  </span>
-                </Link>
-              </div>
-              <div className="w-full md:w-64 h-40 glass-mantle rounded-xl flex items-center justify-center overflow-hidden border border-border">
-                <div className="w-full h-full opacity-30 flex items-end gap-1 px-4 py-4">
-                  <div className="bg-primary w-full h-[20%] rounded-t-sm animate-pulse"></div>
-                  <div className="bg-secondary w-full h-[60%] rounded-t-sm"></div>
-                  <div className="bg-primary w-full h-[40%] rounded-t-sm animate-pulse" style={{ animationDelay: '200ms' }}></div>
-                  <div className="bg-primary w-full h-[80%] rounded-t-sm"></div>
-                  <div className="bg-secondary w-full h-[30%] rounded-t-sm animate-pulse" style={{ animationDelay: '400ms' }}></div>
+              </GlassPanel>
+            </TiltPanel>
+
+            {/* Medium Card: CLI Distribution */}
+            <TiltPanel className="md:col-span-8 rounded-[16px]">
+              <GlassPanel
+                variant="heavy"
+                className="h-full p-8 sm:p-10 flex flex-col md:flex-row items-center gap-8 min-h-64 md:min-h-100 rounded-[16px]"
+              >
+                <div className="flex-1 space-y-4">
+                  <ActivityIcon className="w-8 h-8 text-secondary" />
+                  <h3 className="font-display text-2xl">CLI Distribution</h3>
+                  <p className="font-display text-muted-foreground">
+                    No bloated npm packages. Install exactly what you need
+                    directly into your codebase using the custom futureuikit CLI.
+                  </p>
+                  <Link href="/components" className="inline-block mt-4">
+                    <span className="text-xs font-label-caps text-primary border-b border-border pb-1 hover:border-primary transition-all tracking-widest uppercase">
+                      VIEW COMPONENTS
+                    </span>
+                  </Link>
                 </div>
-              </div>
-            </GlassPanel></TiltPanel>
+                <div className="w-full md:w-64 h-40 glass-mantle rounded-[12px] flex items-center justify-center overflow-hidden border border-border">
+                  <div className="w-full h-full opacity-30 flex items-end gap-1 p-4">
+                    <div className="bg-primary w-full h-[20%] rounded-t-[4px] animate-pulse" />
+                    <div className="bg-secondary w-full h-[60%] rounded-t-[4px]" />
+                    <div
+                      className="bg-primary w-full h-[40%] rounded-t-[4px] animate-pulse"
+                      style={{ animationDelay: "200ms" }}
+                    />
+                    <div className="bg-primary w-full h-[80%] rounded-t-[4px]" />
+                    <div
+                      className="bg-secondary w-full h-[30%] rounded-t-[4px] animate-pulse"
+                      style={{ animationDelay: "400ms" }}
+                    />
+                  </div>
+                </div>
+              </GlassPanel>
+            </TiltPanel>
           </div>
         </section>
 
         {/* 05 — THE PEOPLE */}
         <section data-journey="people" className="relative border-t border-border/50">
-          <div className="max-w-6xl mx-auto px-6 pt-32 -mb-8">
+          <div className="w-full px-4 sm:px-6 lg:px-8 pt-24 -mb-8">
             <JourneyChapter
               number="05"
               eyebrow="The People"
-              title={<>BUILDERS <span className="text-primary">TALK.</span></>}
+              title={
+                <>
+                  BUILDERS <span className="text-primary">TALK.</span>
+                </>
+              }
               align="center"
             />
           </div>
@@ -189,33 +362,52 @@ export default function Home() {
         </section>
 
         {/* 06 — THE ANSWERS */}
-        <section data-journey="answers" className="py-32 px-6 max-w-3xl mx-auto">
+        <section
+          data-journey="answers"
+          className="py-24 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto"
+        >
           <JourneyChapter
             number="06"
             eyebrow="The Answers"
-            title={<>EVERYTHING YOU&apos;D <span className="text-primary">ASK.</span></>}
+            title={
+              <>
+                EVERYTHING YOU&apos;D <span className="text-primary">ASK.</span>
+              </>
+            }
             align="center"
           />
           <FAQ items={FAQ_ITEMS} color="violet" variant="card" />
         </section>
 
         {/* 07 — THE BEGINNING */}
-        <section data-journey="beginning" className="py-40 px-6 text-center relative overflow-hidden">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-secondary/10 blur-[150px] rounded-full pointer-events-none dark:mix-blend-screen"></div>
+        <section
+          data-journey="beginning"
+          className="py-32 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden border-t border-border/50"
+        >
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-150 h-150 bg-secondary/10 blur-[150px] rounded-full pointer-events-none dark:mix-blend-screen" />
 
-          <div className="relative z-10 max-w-2xl mx-auto space-y-10">
-            <span className="font-mono-label text-xs uppercase tracking-[0.3em] text-violet-600 dark:text-violet-400">07 — The Beginning</span>
+          <div className="relative z-10 max-w-2xl mx-auto space-y-8">
+            <span className="font-mono-label text-xs uppercase tracking-[0.28em] text-violet-600 dark:text-violet-400">
+              07 — The Beginning
+            </span>
             <h2 className="font-display text-4xl md:text-5xl font-light text-foreground">
-              READY TO BUILD THE{" "}
-              <InteractiveFuture />
-              ?
+              READY TO BUILD THE <InteractiveFuture />?
             </h2>
             <p className="font-display text-lg text-muted-foreground max-w-xl mx-auto">
-              Stop building boring websites. Start using Future UI to create stunning, interactive, and highly performant web applications today.
+              Stop building generic websites. Start using Future UI to create
+              stunning, interactive, and fast web applications today.
             </p>
-            <div className="pt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/components" className="w-full sm:w-auto">
-                <GlowyButton asDiv className="h-16 px-12 text-sm font-label-caps tracking-[0.2em] luminous-glow w-full">
+            <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link
+                href="/components"
+                className="w-full sm:w-auto inline-flex justify-center"
+              >
+                <GlowyButton
+                  asDiv
+                  spacing="6x"
+                  color="indigo"
+                  className="w-full sm:w-auto text-xs font-label-caps tracking-[0.16em]"
+                >
                   GET STARTED
                 </GlowyButton>
               </Link>
@@ -223,7 +415,7 @@ export default function Home() {
                 href={DISCORD_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-16 w-full sm:w-auto inline-flex items-center justify-center px-10 rounded-full border border-border bg-background/60 hover:bg-foreground hover:text-background font-label-caps text-sm tracking-[0.2em] transition-all duration-300"
+                className="h-12 w-full sm:w-auto inline-flex items-center justify-center px-8 rounded-full border border-border bg-background/60 hover:bg-foreground hover:text-background font-label-caps text-xs font-bold tracking-[0.16em] transition-colors duration-200 whitespace-nowrap"
               >
                 JOIN DISCORD
               </a>

@@ -13,25 +13,25 @@
   "categories": ["developer tools", "utilities", "productivity"],
   "icons": [
     {
-      "src": "/FUI.webp",
+      "src": "/FUI.webp?v=2",
       "sizes": "192x192",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "/icon-192.webp",
+      "src": "/icon-192.webp?v=2",
       "sizes": "192x192",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.webp",
+      "src": "/icon-512.webp?v=2",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "any"
     },
     {
-      "src": "/icon-512.webp",
+      "src": "/icon-512.webp?v=2",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "maskable"

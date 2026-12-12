@@ -96,13 +96,13 @@ export const metadata: Metadata = {
   // ─── Icons ──────────────────────────────────────────────────────────────────
   icons: {
     icon: [
-      { url: "/FUI.ico", sizes: "any" },
-      { url: "/FUI.webp", type: "image/webp" },
-      { url: "/icon-192.webp", sizes: "192x192", type: "image/webp" },
-      { url: "/icon-512.webp", sizes: "512x512", type: "image/webp" },
+      { url: "/FUI.ico?v=2", sizes: "any" },
+      { url: "/FUI.webp?v=2", type: "image/webp" },
+      { url: "/icon-192.webp?v=2", sizes: "192x192", type: "image/webp" },
+      { url: "/icon-512.webp?v=2", sizes: "512x512", type: "image/webp" },
     ],
-    shortcut: "/FUI.webp",
-    apple: "/FUI.webp",
+    shortcut: "/FUI.webp?v=2",
+    apple: "/FUI.webp?v=2",
   },
 
   // ─── Manifest ───────────────────────────────────────────────────────────────

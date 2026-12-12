@@ -1,7 +1,8 @@
 import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CheckCircle2, Crown, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRightIcon } from "@/icons";
+import { ArrowUpRight, CheckCircle2, Crown, Lock, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/components/docs/DocsEssentialsTabs";
 import { DocsFaqAccordion } from "@/components/docs/DocsFaqAccordion";
 import { DocsToc } from "@/components/docs/DocsToc";
+import { componentsList } from "@/data/component-library-data";
 import { getRegistryStats } from "@/lib/registry-stats";
 import {
   DISCORD_URL,
@@ -32,6 +34,16 @@ import {
 } from "@/lib/site-config";
 
 const stats = getRegistryStats();
+
+const directoryCategories = (() => {
+  const counts = new Map<string, number>();
+  for (const item of componentsList) {
+    counts.set(item.type, (counts.get(item.type) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([category, count]) => ({ category, count }))
+    .sort((a, b) => b.count - a.count || a.category.localeCompare(b.category));
+})();
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -60,12 +72,12 @@ const ON_THIS_PAGE = [
 ] as const;
 
 const inlineCodeClass =
-  "font-mono-label text-[0.85em] font-medium px-1 py-0.5 rounded-md bg-muted/80 text-foreground border border-border/60";
+  "font-mono-label text-[0.85em] font-medium px-1 py-1 rounded-[4px] bg-muted/80 text-foreground border border-border/60";
 
 export default function DocsPage() {
   return (
-    <div className="w-full flex items-start gap-8 xl:gap-12 pb-0">
-      {/* Main Reading Column (select-text overrides global user-select: none for docs copyability) */}
+    <div className="w-full flex items-start gap-8 pb-0">
+      {/* Main Reading Column (takes remaining space between equal w-64 left & right columns) */}
       <article className="select-text min-w-0 w-full flex-1 space-y-16">
         {/* Hero */}
         <header className="space-y-6 pt-2">
@@ -78,8 +90,8 @@ export default function DocsPage() {
               Build React &amp; Next.js interfaces you completely own.
             </h1>
             <p className="text-lg sm:text-[1.1875rem] text-foreground/75 leading-relaxed">
-              Future UI is a CLI-powered component system for Next.js, React 19, and Tailwind CSS 4. It copies clean{" "}
-              <Code className={inlineCodeClass}>.tsx</Code> source files directly into your repository—animated with Framer Motion, accessible via Radix UI, and unified under one themeable API.
+              Future UI is a CLI-powered component system for Next.js, React 19, and Tailwind CSS 4. Copy clean{" "}
+              <Code className={inlineCodeClass}>.tsx</Code> source files directly into your repo—designed for SaaS dashboards, AI products, and high-converting launches with Framer Motion, Radix UI, and one unified theme API.
             </p>
           </div>
 
@@ -87,7 +99,7 @@ export default function DocsPage() {
             <Button asChild variant="solid" color="default" size="md">
               <a href="#quick-start">
                 Get Started
-                <ArrowRight className="size-4 ml-1.5" />
+                <ArrowRightIcon className="w-4 h-4 ml-2" />
               </a>
             </Button>
             <Button asChild variant="outline" color="default" size="md">
@@ -95,13 +107,10 @@ export default function DocsPage() {
                 Browse {stats.totalLibraryCount}+ Components
               </Link>
             </Button>
-            <Button asChild variant="link" color="default" size="md">
-              <Link href="/graph">Component Graph</Link>
-            </Button>
           </div>
 
           {/* Typographic Metadata Strip */}
-          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-y border-border/60 py-5">
+          <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-y border-border/60 py-6">
             <div>
               <dt className="text-[13px] font-medium text-foreground/65">Free Registry</dt>
               <dd className="text-2xl font-semibold tracking-tight tabular-nums text-foreground mt-1">
@@ -138,7 +147,7 @@ export default function DocsPage() {
 
         {/* 01 — Overview & Prerequisites */}
         <section id="overview" className="scroll-mt-24 space-y-8">
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-[-0.02em] text-foreground leading-snug">
               What Future UI is
             </h2>
@@ -156,7 +165,7 @@ export default function DocsPage() {
               spacing="4x"
               className="h-full min-w-0 bg-card/60"
             >
-              <CardHeader className="p-5 gap-2.5">
+              <CardHeader className="p-5 gap-2">
                 <CardBadge tone="neutral" className="w-fit font-mono-label text-[11px]">
                   01 · Ownership
                 </CardBadge>
@@ -335,6 +344,33 @@ export default function DocsPage() {
 
           <DocsThemePlayground />
 
+          <div className="rounded-[12px] border border-border/70 bg-card/50 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono-label text-xs uppercase tracking-wider text-foreground font-semibold">
+                Signature Palette · Obsidian &amp; Alabaster + Electric Indigo / Violet
+              </span>
+              <span className="font-mono-label text-[11px] text-muted-foreground">
+                Defined in src/app/globals.css
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {[
+                { name: "Alabaster Bg", token: "--background (light)", swatch: "#FCFCFE" },
+                { name: "Obsidian Bg", token: "--background (dark)", swatch: "#050507" },
+                { name: "Ink / Chalk", token: "--foreground", swatch: "#09090B / #F5F5F5" },
+                { name: "Hairline Border", token: "--border", swatch: "#E1E1E6 / #27272C" },
+                { name: "Electric Indigo", token: "--primary", swatch: "#3B41EE / #7479F7" },
+                { name: "Luminous Violet", token: "--secondary", swatch: "#7C3AED / #AE85FA" },
+              ].map((c) => (
+                <div key={c.name} className="p-3 rounded-[8px] border border-border/60 bg-background/60 space-y-1">
+                  <div className="text-xs font-semibold text-foreground">{c.name}</div>
+                  <div className="font-mono-label text-[10px] text-muted-foreground">{c.token}</div>
+                  <div className="font-mono-label text-[10px] text-foreground/80">{c.swatch}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch pt-2">
             <Card
               variant="outline"
@@ -425,7 +461,7 @@ export default function DocsPage() {
                 Component categories
               </h2>
               <p className="text-[15px] sm:text-base text-foreground/75">
-                {stats.registryCount} free components across {stats.categories.length} categories.
+                {stats.totalLibraryCount}+ components across {directoryCategories.length} categories.
               </p>
             </div>
             <Link
@@ -438,13 +474,13 @@ export default function DocsPage() {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            {stats.categories.map((cat) => (
+            {directoryCategories.map((cat) => (
               <Link
                 key={cat.category}
                 href={`/components?tab=components&category=${encodeURIComponent(cat.category)}`}
                 className="inline-flex items-center gap-2 h-9 rounded-full border border-border/70 bg-background px-4 text-sm font-medium text-foreground hover:border-foreground/50 transition-colors"
               >
-                <span className="capitalize">{cat.category}</span>
+                <span>{cat.category}</span>
                 <Badge variant="secondary" color="default" spacing="2x" className="px-2 py-0 text-xs">
                   {cat.count}
                 </Badge>

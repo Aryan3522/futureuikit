@@ -60,7 +60,7 @@ export const Footer = React.memo(React.forwardRef<HTMLElement, FooterProps>(
 
     return (
       <footer ref={ref} className={cn("w-full border-t border-border bg-background relative z-10 mt-auto", shapeClass, className)} {...props}>
-        <div className={cn("max-w-350 mx-auto flex flex-col md:flex-row justify-between items-center", spacingClass)}>
+        <div className={cn("w-full px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center", spacingClass)}>
           <div className="flex flex-col items-center md:items-start gap-2">
             <span className={cn("font-display text-xl font-bold tracking-tighter", activeTheme.text)}>FUTURE_UI</span>
             <span className="font-mono text-[13px] text-muted-foreground/60">© {new Date().getFullYear()} FUTURE UI. PRECISION ENGINEERED.</span>
