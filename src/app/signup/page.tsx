@@ -35,7 +35,7 @@ export default function SignupPage() {
       email,
       password,
       options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
         data: trimmedNickname
           ? { nickname: trimmedNickname, full_name: trimmedNickname }
           : undefined,
@@ -47,7 +47,7 @@ export default function SignupPage() {
       return;
     }
     if (data.session) {
-      router.push("/account");
+      router.push("/dashboard");
       router.refresh();
     } else {
       setMessage("Check your email to confirm your account.");
