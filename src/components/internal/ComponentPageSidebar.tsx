@@ -197,7 +197,7 @@ const ComponentPageSidebar: React.FC<ComponentPageSidebarProps> = ({
                         >
                             <button onClick={scrollToTop} aria-label="Logo">
                                 <Image
-                                    src="/FUI.webp"
+                                    src="/future-ui-logo.webp"
                                     alt="Logo"
                                     width={32}
                                     height={32}

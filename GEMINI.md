@@ -81,6 +81,9 @@ Every component in this library must feel like it belongs to the same design sys
   * **Shape Variants (`shape`):** `default`, `square`, `rounded`, `sharp`. All components must have shape variants.
   * **Spacing Variants (`spacing`):** `default`, `2x`, `4x`, `6x`, `8x`. Applicable to interactive elements and containers.
 * **Black and White Default:** **Always default `color` to `"default"` (Black and White)**.
+* **Signature Website & Design Token Palette (`src/app/globals.css`):** Future UI uses the **Obsidian & Alabaster + Electric Indigo / Violet** palette:
+  * **Light Mode (Alabaster & Ink):** `--background: 240 20% 99%` (`#FCFCFE`), `--foreground: 240 10% 4%` (`#09090B`), `--muted: 240 5% 95%`, `--border: 240 6% 89%`, `--primary: 239 84% 58%` (Electric Indigo), `--secondary: 262 83% 58%` (Luminous Violet).
+  * **Dark Mode (Obsidian & Chalk):** `--background: 240 10% 2%` (`#050507`), `--foreground: 0 0% 96%` (`#F5F5F5`), `--card: 240 8% 4%`, `--muted: 240 6% 8%`, `--border: 240 5% 16%`, `--primary: 239 90% 72%` (Luminous Indigo), `--secondary: 263 90% 76%` (Soft Violet).
 * **No Shadows:** Do not use `shadow`, `shadow-sm`, `shadow-lg`, or `drop-shadow` in any component.
 * **Theme Alignment:** All components and their 10 colors must be fully theme-aligned (look premium in both light and dark modes).
 * **Spacing Consistency:** The whole website and all components must follow a **44x spacing consistency** strictly.
@@ -123,3 +126,13 @@ A component is NOT considered fully integrated until all required website regist
 * **Generated Files:** Treat generated files (like `src/data/registryData.ts`) as read-only. Never modify them manually.
 * **Deletion Protection:** Never delete files automatically. If deletion is needed: list files, explain why, request approval, and wait.
 * **Hallucination Prevention:** Do not assume schemas for metadata or structures. Always read existing implementations first.
+
+## 8. AI Workflow, Testing & Token Efficiency
+
+1. **Minimize Token Usage:** Always minimize AI token usage to the least possible — locate targets first, read only necessary line ranges, avoid redundant tool calls or verbose commentary, and keep edits focused.
+2. **Strict 3-Step Workflow:**
+   - **Step 1 — Research:** First research what the prompt is asking and determine what has to be done.
+   - **Step 2 — Work:** Start working and complete the requested changes.
+   - **Step 3 — Ask Before Testing:** Do NOT automatically test the website or application after making changes (this overrides any automatic verification/testing instruction elsewhere, such as `npm run lint`, `npm run build`, dev server, or browser checks). Ask the user whether to test the application or not:
+     - If the user says **yes**, test the application.
+     - Otherwise, do not test and wait for the next command.

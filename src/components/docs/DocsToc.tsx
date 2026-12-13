@@ -40,7 +40,7 @@ export function DocsToc({ items }: { items: readonly TocItem[] }) {
   return (
     <aside
       aria-label="On this page"
-      className="hidden xl:block w-48 shrink-0 sticky top-24 self-start pt-2"
+      className="hidden xl:block w-64 shrink-0 sticky top-24 self-start pt-2 pl-6 border-l border-border/40"
     >
       <div className="font-mono-label text-xs font-medium uppercase tracking-wider text-foreground/65 mb-3">
         On this page

@@ -24,3 +24,11 @@ Every AI agent upgrading the project, UI, components, motion, or 3D scenes must 
 - **Design, Audit & Polish:** `frontend-design`, `impeccable`, `design-taste-frontend`, `break-ui`, `fix-layout-shift`, `mobile-native`
 - **Motion & Micro-Interactions (Framer Motion / CSS):** `emil-design-eng`, `animate`, `animation-performance`, `animation-vocabulary`, `apple-design`, `choreograph`, `gestures`, `interrupt-ui`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`, `ask-sonner`
 - **3D & Shaders (Three.js / R3F):** `threejs-fundamentals`, `threejs-react-three-fiber`, `threejs-materials`, `threejs-lighting`, `threejs-shaders`, `threejs-performance`, `threejs-postprocessing`, `threejs-interaction`, `threejs-animation`, `threejs-loaders`, `threejs-geometry`, `threejs-textures`, `threejs-asset-pipeline`
+
+## AI Workflow, Testing & Token Efficiency
+
+1. **Minimize Token Usage:** Always minimize AI token usage to the least possible — use targeted searches and narrow file reads, avoid redundant tool calls, and keep responses concise.
+2. **Strict 3-Step Workflow:**
+   - **Step 1 — Research:** First research what the prompt is asking and what has to be done.
+   - **Step 2 — Work:** Start working and complete the requested changes.
+   - **Step 3 — Ask Before Testing:** Do NOT test the website or application automatically after every change. Ask the user whether to test the application or not — only test if the user says yes; otherwise wait for the next command.

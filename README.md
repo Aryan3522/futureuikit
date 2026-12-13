@@ -22,6 +22,23 @@
 
 ---
 
+## 🎨 Color Palette & Design Tokens
+
+Future UI uses the **Obsidian & Alabaster + Electric Indigo / Violet** signature palette (defined in [`src/app/globals.css`](src/app/globals.css)), pairing a monochrome base (`color="default"`) with restrained indigo and violet accents:
+
+| Token | Light Mode (Alabaster & Ink) | Dark Mode (Obsidian & Chalk) | Role |
+| :--- | :--- | :--- | :--- |
+| `--background` | `hsl(240 20% 99%)` · `#FCFCFE` | `hsl(240 10% 2%)` · `#050507` | Page canvas |
+| `--foreground` | `hsl(240 10% 4%)` · `#09090B` | `hsl(0 0% 96%)` · `#F5F5F5` | Primary ink & headings |
+| `--muted` | `hsl(240 5% 95%)` | `hsl(240 6% 8%)` | Subtle surfaces & tracks |
+| `--border` | `hsl(240 6% 89%)` | `hsl(240 5% 16%)` | 1px hairline borders |
+| `--primary` | `hsl(239 84% 58%)` · `#3B41EE` | `hsl(239 90% 72%)` · `#7479F7` | Electric Indigo accent |
+| `--secondary` | `hsl(262 83% 58%)` · `#7C3AED` | `hsl(263 90% 76%)` · `#AE85FA` | Luminous Violet accent |
+
+All interactive components also support **10 universal color palettes** (`default`, `blue`, `emerald`, `rose`, `amber`, `violet`, `indigo`, `sky`, `slate`, `orange`), **6 themes**, **4 shapes**, and **4x spacing**.
+
+---
+
 ## 🚀 Quick Start
 
 **Step 1: Initialize the Project**
