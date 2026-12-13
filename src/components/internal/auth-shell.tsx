@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
+import { createClient } from "@/lib/supabase-ssr/client";
 
 function GoogleGlyph() {
   return (
@@ -47,6 +48,26 @@ export function AuthShell({
   footerPrompt,
   children,
 }: AuthShellProps) {
+  const [googleLoading, setGoogleLoading] = React.useState(false);
+  const [googleError, setGoogleError] = React.useState<string | null>(null);
+
+  async function signInWithGoogle() {
+    setGoogleLoading(true);
+    setGoogleError(null);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+      },
+    });
+    // On success the browser leaves for Google, so only errors need handling.
+    if (error) {
+      setGoogleError(error.message);
+      setGoogleLoading(false);
+    }
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <main className="min-h-[calc(100vh-64px)] w-full grid grid-cols-1 lg:grid-cols-2 bg-background">
@@ -115,14 +136,24 @@ export function AuthShell({
               <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
 
-            {/* Google One-Click Button (UI only, unconnected) */}
+                        {/* Google One-Click Button */}
             <button
               type="button"
-              className="w-full h-11 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 hover:border-foreground/30 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-3 text-sm font-medium text-foreground cursor-pointer"
+              onClick={signInWithGoogle}
+              disabled={googleLoading}
+              className="w-full h-11 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 hover:border-foreground/30 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-3 text-sm font-medium text-foreground cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <GoogleGlyph />
-              <span>Continue with Google</span>
+              <span>{googleLoading ? "Redirecting..." : "Continue with Google"}</span>
             </button>
+            {googleError && (
+              <div
+                role="alert"
+                className="p-3 rounded-[8px] border border-destructive/40 bg-destructive/10 text-xs text-destructive"
+              >
+                {googleError}
+              </div>
+            )}
 
             {/* Minimal Hairline Separator */}
             <div className="flex items-center gap-4">
