@@ -46,6 +46,10 @@ export default function SignupPage() {
       setError(error.message);
       return;
     }
+    if (data.user && data.user.identities?.length === 0) {
+      setError("An account with this email already exists. Log in or use Google.");
+      return;
+    }
     if (data.session) {
       router.push("/dashboard");
       router.refresh();
