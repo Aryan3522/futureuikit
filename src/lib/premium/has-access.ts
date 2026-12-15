@@ -1,0 +1,15 @@
+import { createClient } from "@supabase/supabase-js";
+
+export async function hasPremiumAccess(userId: string, slug: string) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY; // server-only
+  if (!url || !key) throw new Error("Supabase server env vars are missing");
+
+  const admin = createClient(url, key, { auth: { persistSession: false } });
+  const { data, error } = await admin.rpc("has_premium_access", {
+    p_user: userId,
+    p_slug: slug,
+  });
+  if (error) throw error;
+  return data === true;
+}
