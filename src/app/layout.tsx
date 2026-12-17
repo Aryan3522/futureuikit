@@ -16,8 +16,10 @@ import {
   LINKEDIN_URL,
   NPM_URL,
   PACKAGE_VERSION,
+  PUBLISHED_DATE,
   SITE_NAME,
   SITE_URL,
+  UPDATED_DATE,
 } from "@/lib/site-config";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -34,10 +36,10 @@ export const metadata: Metadata = {
 
   // ─── Primary Meta ───────────────────────────────────────────────────────────
   title: {
-    default: `${SITE_NAME} — React 19 Component Library with Tailwind CSS 4 & Framer Motion`,
+    default: `${SITE_NAME} — React 19 & Next.js Component Library`,
     template: `%s | ${SITE_NAME}`,
   },
-  description: `Future UI is a React 19 & Next.js component library built with Tailwind CSS 4 and Framer Motion. Install ${registryStats.registryCount} free registry components (${registryStats.totalLibraryCount}+ total), ${registryStats.iconsCount}+ animated icons, and ${registryStats.colorThemesCount}+ color themes with a single CLI command.`,
+  description: `Future UI is a React 19 & Next.js component library with Tailwind CSS 4 & Framer Motion. Install ${registryStats.registryCount} free CLI components and ${registryStats.iconsCount}+ animated icons.`,
 
   // ─── Keywords ───────────────────────────────────────────────────────────────
   keywords: [
@@ -72,8 +74,8 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: BASE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — React 19 Component Library with Tailwind CSS 4 & Framer Motion`,
-    description: `Ready-to-use React 19 & Tailwind CSS 4 components and full pages. ${registryStats.registryCount} free CLI components, ${registryStats.iconsCount}+ animated icons, and ${registryStats.colorThemesCount}+ color themes.`,
+    title: `${SITE_NAME} — React 19 & Next.js Component Library`,
+    description: `React 19 & Tailwind CSS 4 UI components for Next.js. ${registryStats.registryCount} free CLI components, ${registryStats.iconsCount}+ animated icons, and ${registryStats.colorThemesCount} color themes.`,
     images: [
       {
         url: "/og-image.png",
@@ -88,8 +90,8 @@ export const metadata: Metadata = {
   // ─── Twitter / X Card ───────────────────────────────────────────────────────
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — React 19 Component Library`,
-    description: `Ship stunning UIs in seconds. ${registryStats.registryCount} free React 19 components + ${registryStats.iconsCount}+ animated icons with Tailwind CSS 4 & Framer Motion.`,
+    title: `${SITE_NAME} — React 19 & Next.js Component Library`,
+    description: `Ship React 19 & Tailwind CSS 4 UIs fast. ${registryStats.registryCount} free CLI components + ${registryStats.iconsCount}+ animated icons with Framer Motion.`,
     images: ["/og-image.png"],
   },
 
@@ -173,11 +175,19 @@ const jsonLd = {
     priceCurrency: "USD",
   },
   author: {
+    "@type": "Person",
+    name: "Aryan Hooda",
+    url: GITHUB_URL,
+    sameAs: [GITHUB_URL, LINKEDIN_URL],
+  },
+  publisher: {
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
     sameAs: [GITHUB_URL, NPM_URL, DISCORD_URL, LINKEDIN_URL],
   },
+  datePublished: PUBLISHED_DATE,
+  dateModified: UPDATED_DATE,
   keywords:
     "React component library, React 19, Tailwind CSS 4, Framer Motion, Next.js UI components, futureuikit, open source",
   softwareVersion: PACKAGE_VERSION,
@@ -196,7 +206,7 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <Script
+        <script
           id="json-ld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

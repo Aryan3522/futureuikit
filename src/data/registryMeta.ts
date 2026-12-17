@@ -568,9 +568,11 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
   "footer": {
     "name": "Footer",
     "type": "components:ui",
-    "description": "A minimal, modern footer component with branding, navigation links, and external social links.",
+    "description": "A modern, interactive multi-column footer component with a runner-switchable CLI installer, balanced library navigation, social links, and back-to-top control.",
     "category": "ui",
-    "dependencies": [],
+    "dependencies": [
+      "lucide-react"
+    ],
     "files": [
       {
         "name": "footer.tsx",

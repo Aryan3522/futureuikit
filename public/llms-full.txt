@@ -564,10 +564,10 @@ Every component below is **free (MIT)** and available from the public registry r
 #### `footer` — Footer
 - **Docs:** https://futureuikit.vercel.app/components/footer
 - **Install:** `npx futureuikit add footer`
-- **Description:** A minimal, modern footer component with branding, navigation links, and external social links.
+- **Description:** A modern, interactive multi-column footer component with a runner-switchable CLI installer, balanced library navigation, social links, and back-to-top control.
 - **Import:** `import { Footer } from "@/components/ui/footer";`
 - **Files Created:** `components/ui/footer.tsx`
-- **Auto-Installed Dependencies:** None
+- **Auto-Installed Dependencies:** `lucide-react`
 - **Design System Support:** 10 color themes, shape variants, spacing variants
 
 #### `pricing` — Pricing

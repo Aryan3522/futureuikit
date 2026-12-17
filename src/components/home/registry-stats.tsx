@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { GlassPanel } from "@/components/ui/glass-panel";
 import { Stats } from "@/components/ui/stats";
 import type { RegistryIndexResponse, RegistryStats } from "@/types";
 
@@ -34,9 +35,12 @@ export function RegistryStatsSection({ initialStats }: { initialStats: RegistryS
   }, [initialStats.categories]);
 
   return (
-    <div className="space-y-12">
+    <GlassPanel
+      variant="heavy"
+      className="w-full rounded-[16px] p-6 sm:p-8 lg:p-10 space-y-8"
+    >
       <Stats
-        color="violet"
+        color="indigo"
         variant="divided"
         items={[
           {
@@ -48,7 +52,7 @@ export function RegistryStatsSection({ initialStats }: { initialStats: RegistryS
             label: "Total in Library",
             value: stats.totalLibraryCount,
             suffix: "+",
-            description: "Free core + Premium components",
+            description: `${stats.registryCount} MIT core + ${stats.premiumCount} Pro`,
           },
           {
             label: "Animated Icons",
@@ -60,30 +64,39 @@ export function RegistryStatsSection({ initialStats }: { initialStats: RegistryS
             label: "Color Themes",
             value: stats.colorThemesCount,
             suffix: "+",
-            description: "Ready for any brand palette",
+            description: "Across 6 unified visual themes",
           },
         ]}
       />
 
       {stats.categories.length > 0 && (
-        <div className="flex flex-col items-center gap-4 pt-4">
-          <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-muted-foreground text-center">
-            Live from Registry · {stats.registryCount} downloadable across {stats.categories.length} categories
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+        <div className="flex flex-col items-center gap-4 pt-8 border-t border-border/60">
+          <div className="inline-flex items-center gap-2 font-mono-label text-[11px] uppercase tracking-[0.2em] text-muted-foreground text-center">
+            <span
+              className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0"
+              aria-hidden="true"
+            />
+            <span>
+              Live from Registry · {stats.registryCount} downloadable across{" "}
+              {stats.categories.length} categories
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 w-full">
             {stats.categories.map(({ category, count }) => (
               <Link
                 key={category}
-                href="/components"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border bg-foreground/5 hover:border-primary/40 hover:bg-primary/10 transition-colors font-mono-label text-[11px] uppercase tracking-wider text-foreground/80"
+                href={`/components?category=${encodeURIComponent(category)}`}
+                className="inline-flex items-center gap-2.5 min-h-11 px-4 rounded-full border border-border/70 bg-background/70 hover:border-primary/50 hover:bg-primary/10 transition-colors font-mono-label text-xs uppercase tracking-wider text-foreground/85"
               >
                 <span>{category}</span>
-                <span className="text-primary font-semibold tabular-nums">{count}</span>
+                <span className="text-primary font-semibold tabular-nums">
+                  {count}
+                </span>
               </Link>
             ))}
           </div>
         </div>
       )}
-    </div>
+    </GlassPanel>
   );
 }

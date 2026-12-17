@@ -690,11 +690,13 @@
       "title": "Footer",
       "type": "registry:ui",
       "category": "ui",
-      "description": "A minimal, modern footer component with branding, navigation links, and external social links.",
+      "description": "A modern, interactive multi-column footer component with a runner-switchable CLI installer, balanced library navigation, social links, and back-to-top control.",
       "install": "npx futureuikit add footer",
       "docsUrl": "https://futureuikit.vercel.app/components/footer",
       "registryUrl": "https://futureuikit.vercel.app/api/registry/footer",
-      "dependencies": [],
+      "dependencies": [
+        "lucide-react"
+      ],
       "files": [
         {
           "path": "components/ui/footer.tsx",
