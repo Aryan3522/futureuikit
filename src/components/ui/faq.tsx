@@ -12,7 +12,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -83,50 +83,51 @@ const FAQ = React.forwardRef<HTMLDivElement, FAQProps>(
                   "rounded-2xl border border-border/60 bg-background transition-colors duration-300 hover:border-border"
               )}
             >
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={`${baseId}-panel-${index}`}
-                id={`${baseId}-trigger-${index}`}
-                onClick={() => toggle(index)}
-                className={cn(
-                  "flex w-full items-center justify-between gap-4 text-left font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-xl",
-                  variant === "list" ? "py-5" : "p-5"
-                )}
-              >
-                <span className="text-sm md:text-base">{item.question}</span>
-                <motion.span
-                  animate={{ rotate: isOpen ? 45 : 0 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                  className={cn("shrink-0", isOpen ? accentMap[color] : "text-muted-foreground")}
-                  aria-hidden="true"
+              <h3 className="m-0">
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`${baseId}-panel-${index}`}
+                  id={`${baseId}-trigger-${index}`}
+                  onClick={() => toggle(index)}
+                  className={cn(
+                    "flex w-full items-center justify-between gap-4 text-left font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-xl",
+                    variant === "list" ? "py-5" : "p-5"
+                  )}
                 >
-                  <Plus className="size-4" />
-                </motion.span>
-              </button>
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    id={`${baseId}-panel-${index}`}
-                    role="region"
-                    aria-labelledby={`${baseId}-trigger-${index}`}
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-                    className="overflow-hidden"
+                  <span className="text-sm md:text-base">{item.question}</span>
+                  <motion.span
+                    animate={{ rotate: isOpen ? 45 : 0 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    className={cn("shrink-0", isOpen ? accentMap[color] : "text-muted-foreground")}
+                    aria-hidden="true"
                   >
-                    <div
-                      className={cn(
-                        "text-sm leading-relaxed text-muted-foreground",
-                        variant === "list" ? "pb-5 pr-8" : "px-5 pb-5 pr-10"
-                      )}
-                    >
-                      {item.answer}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    <Plus className="size-4" />
+                  </motion.span>
+                </button>
+              </h3>
+              <motion.div
+                id={`${baseId}-panel-${index}`}
+                role="region"
+                aria-labelledby={`${baseId}-trigger-${index}`}
+                aria-hidden={!isOpen}
+                initial={false}
+                animate={{
+                  height: isOpen ? "auto" : 0,
+                  opacity: isOpen ? 1 : 0,
+                }}
+                transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+                className={cn("overflow-hidden", !isOpen && "pointer-events-none")}
+              >
+                <div
+                  className={cn(
+                    "text-sm leading-relaxed text-muted-foreground",
+                    variant === "list" ? "pb-5 pr-8" : "px-5 pb-5 pr-10"
+                  )}
+                >
+                  {item.answer}
+                </div>
+              </motion.div>
             </div>
           );
         })}

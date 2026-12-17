@@ -16,20 +16,45 @@ import { cn } from "@/lib/utils";
 
 export const FooterPreview: React.FC = () => {
     const [previewColor, setPreviewColor] = React.useState<any>("default");
+    const [previewVariant, setPreviewVariant] = React.useState<any>("default");
+    const [previewTheme, setPreviewTheme] = React.useState<any>("default");
     const [previewShape, setPreviewShape] = React.useState<any>("default");
     const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
 
     return (
       <PreviewContainer 
         title="Footer" 
-        description="A minimal, modern footer component for Future UI." 
+        description="A modern, interactive multi-column footer component with CLI copy snippet, categorized navigation, and back-to-top control." 
         isVirtualScreen={true}
         align="start" 
         colors={DEFAULT_COLORS} 
         activeColor={previewColor} 
-        onColorChange={setPreviewColor} 
+        onColorChange={setPreviewColor}
+        variants={["default", "solid", "outline", "ghost"]}
+        activeVariant={previewVariant}
+        onVariantChange={setPreviewVariant}
         extraControls={
           <>
+            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full mt-2">
+              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Theme</span>
+              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setPreviewTheme(t)}
+                    className={cn(
+                      "px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300",
+                      previewTheme === t
+                        ? "bg-background text-foreground ring-1 ring-border"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+                    )}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full mt-2">
               <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
               <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
@@ -73,7 +98,13 @@ export const FooterPreview: React.FC = () => {
         }
       >
         <div className="w-full flex items-end min-h-100 mt-auto">
-          <Footer color={previewColor} shape={previewShape} spacing={previewSpacing} />
+          <Footer
+            color={previewColor}
+            variant={previewVariant}
+            theme={previewTheme}
+            shape={previewShape}
+            spacing={previewSpacing}
+          />
         </div>
       </PreviewContainer>
     );

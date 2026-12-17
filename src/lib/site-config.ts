@@ -8,12 +8,22 @@ export const SITE_NAME = "Future UI";
 export const PACKAGE_NAME = pkg.name;
 export const PACKAGE_VERSION = pkg.version;
 
+export const PUBLISHED_DATE = "2026-05-03";
+export const UPDATED_DATE = "2026-12-17";
+
 export const GITHUB_URL = "https://github.com/Aryan3522/future-ui";
 export const NPM_URL = "https://www.npmjs.com/package/futureuikit";
 export const LICENSE_URL =
   "https://github.com/Aryan3522/future-ui/blob/main/LICENSE";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/aryan-hooda-code/";
 export const DISCORD_URL = "https://discord.gg/ExeYKeQNNn";
+
+export const REACT_DOCS_URL = "https://react.dev";
+export const NEXTJS_DOCS_URL = "https://nextjs.org/docs";
+export const TAILWIND_DOCS_URL = "https://tailwindcss.com/docs";
+export const MOTION_DOCS_URL = "https://motion.dev";
+export const RADIX_DOCS_URL = "https://www.radix-ui.com/primitives";
+export const THREEJS_DOCS_URL = "https://threejs.org/docs/";
 
 /**
  * Keep in parity with PREMIUM_SLUGS in bin/sync.mjs.

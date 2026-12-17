@@ -114,7 +114,7 @@ const MarqueeRow = ({ items, reverse = false, speed = 40 }: { items: any[], reve
                       </div>
                     </div>
                     <div>
-                      <h4 className="font-display font-medium text-sm">{item.author}</h4>
+                      <p className="font-display font-medium text-sm">{item.author}</p>
                       <p className="text-muted-foreground text-[10px] font-mono-label mt-0.5">{item.role}</p>
                     </div>
                   </div>

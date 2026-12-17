@@ -65,16 +65,18 @@ export function HeroSection({
 
         {/* 2. Bold Heading: Who This Library Is For */}
         <h1 className="hero-headline font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[1.06] text-foreground">
-          BUILT FOR REACT &amp; NEXT.JS{" "}
-          <span className="text-primary">BUILDERS WHO SHIP.</span>
+          REACT 19 &amp; NEXT.JS COMPONENT LIBRARY{" "}
+          <span className="text-primary">FOR BUILDERS WHO SHIP.</span>
         </h1>
 
         {/* 3. Small Concise Details & Library Counts */}
         <div className="hero-sub flex flex-col items-center gap-4 max-w-xl mx-auto">
           <p className="font-display text-sm sm:text-base text-muted-foreground leading-relaxed">
-            For frontend engineers, indie founders, and product teams who want
-            clean, source-owned components—ready for real SaaS dashboards, AI
-            apps, and high-converting sites.
+            Built with <strong className="font-semibold text-foreground">Tailwind CSS 4</strong> and{" "}
+            <strong className="font-semibold text-foreground">Framer Motion</strong> for frontend engineers and product teams who want clean,{" "}
+            <strong className="font-semibold text-foreground">source-owned components</strong> for{" "}
+            <strong className="font-semibold text-foreground">SaaS dashboards</strong> and{" "}
+            <strong className="font-semibold text-foreground">AI apps</strong>.
           </p>
           <p className="font-mono-label text-xs text-muted-foreground/90 tracking-wide">
             {registryCount} CLI components · {totalLibraryCount}+ blocks ·{" "}

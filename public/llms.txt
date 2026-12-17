@@ -97,7 +97,7 @@
 - `cta-banner` (CTA Banner): A call-to-action section with gradient, glass, and outline styles plus animated entrance. — `npx futureuikit add cta-banner`
 - `error-page` (Error Page): A Future UI Error Page component. — `npx futureuikit add error-page`
 - `faq` (FAQ): A frequently-asked-questions section with smooth height animation and accessible disclosure. — `npx futureuikit add faq`
-- `footer` (Footer): A minimal, modern footer component with branding, navigation links, and external social links. — `npx futureuikit add footer`
+- `footer` (Footer): A modern, interactive multi-column footer component with a runner-switchable CLI installer, balanced library navigation, social links, and back-to-top control. — `npx futureuikit add footer`
 - `pricing` (Pricing): A premium pricing section with tier cards, a monthly/yearly toggle, and a highlighted plan. — `npx futureuikit add pricing`
 - `resizable` (Resizable): A standard Resizable component. — `npx futureuikit add resizable`
 - `scroll-area` (Scroll Area): A standard Scroll Area component. — `npx futureuikit add scroll-area`
