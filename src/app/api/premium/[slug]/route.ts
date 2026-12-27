@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "private, no-store" };
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
@@ -28,7 +28,11 @@ export async function GET(
     if (!source) {
       return NextResponse.json({ error: "Component not found" }, { status: 404, headers: noStore });
     }
-    return NextResponse.json(source, { headers: noStore });
+    const headers = new Headers(noStore);
+    if (new URL(req.url).searchParams.has("download")) {
+      headers.set("Content-Disposition", 'attachment; filename="' + slug + '.json"');
+    }
+    return NextResponse.json(source, { headers });
   } catch(err) {
     console.error("premium route error:", err);
     return NextResponse.json({ error: "Internal error" }, { status: 500, headers: noStore });

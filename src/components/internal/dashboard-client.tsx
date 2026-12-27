@@ -1,5 +1,7 @@
 "use client";
 
+import { TestHistory } from "./test-history";
+import type { TestOrder } from "@/lib/premium/test-orders";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,7 +21,7 @@ import {
   CopyIcon,
   CreditCardIcon,
   LockIcon,
-  MailIcon,
+
   MoonIcon,
   PaletteIcon,
   SearchIcon,
@@ -45,8 +47,9 @@ export interface DashboardUserSummary {
   id: string;
   email: string;
   displayName: string;
-  plan: "free" | "monthly" | "yearly";
+  plan: "lifetime_bundle" | "free" | "monthly" | "yearly";
   ownedSlugs: string[];
+  testOrders?: TestOrder[] | null;
   preferences: {
     autopay: boolean;
     billingCycle: "monthly" | "yearly";
@@ -129,11 +132,8 @@ export function DashboardClient({
   const [signingOut, setSigningOut] = useState(false);
 
   const ownedPaidSet = useMemo(() => {
-    if (user.plan === "monthly" || user.plan === "yearly") {
-      return new Set(items.filter((i) => i.isPremium).map((i) => i.slug));
-    }
     return new Set(user.ownedSlugs);
-  }, [items, user.ownedSlugs, user.plan]);
+  }, [user.ownedSlugs]);
 
   const favoritesSet = useMemo(
     () => new Set(prefs.favorites),
@@ -307,7 +307,7 @@ export function DashboardClient({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: "components", label: "Components", icon: BoxIcon },
-    { id: "billing", label: "Billing & Autopay", icon: CreditCardIcon },
+    { id: "billing", label: "Billing", icon: CreditCardIcon },
     { id: "preferences", label: "Preferences", icon: Settings2Icon },
   ];
 
@@ -441,10 +441,10 @@ export function DashboardClient({
                 Autopay
               </span>
               <p className="font-display text-2xl font-semibold text-foreground">
-                {prefs.autopay ? "Enabled" : "Manual"}
+                Off
               </p>
               <p className="text-xs text-muted-foreground capitalize">
-                {prefs.billingCycle} · {prefs.currency}
+                Prepaid · INR
               </p>
             </div>
           </section>
@@ -663,7 +663,9 @@ export function DashboardClient({
                               <SparklesIcon className="w-4 h-4" />
                             </button>
 
-                            {isOwned ? (
+                            {item.isPremium ? (
+                              <Link className="text-sm underline underline-offset-4" href={`/checkout/${item.slug}`}>{isOwned ? "Get source" : "View pricing"}</Link>
+                            ) : (
                               <button
                                 type="button"
                                 onClick={() => handleCopyCli(item.slug)}
@@ -677,15 +679,6 @@ export function DashboardClient({
                                 <span>
                                   {isCopied ? "Copied" : `${item.slug}`}
                                 </span>
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => setActiveSection("billing")}
-                                className="h-10 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 inline-flex items-center gap-2 text-xs font-medium text-foreground transition-colors cursor-pointer"
-                              >
-                                <CreditCardIcon className="w-4 h-4" />
-                                <span>Get Pro</span>
                               </button>
                             )}
 
@@ -745,189 +738,13 @@ export function DashboardClient({
                 transition={{ duration: 0.16, ease: "easeOut" }}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-6"
               >
-                <div className="lg:col-span-7 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6">
-                  <div className="flex items-center justify-between gap-4 pb-6 border-b border-border">
-                    <div className="space-y-1">
-                      <h2 className="font-display text-xl font-semibold text-foreground">
-                        Payment Preferences &amp; Autopay
-                      </h2>
-                      <p className="text-xs text-muted-foreground">
-                        Configure renewal automation, billing cycle, and invoice details.
-                      </p>
-                    </div>
-                    <span className="px-3 py-1 rounded-full border border-border bg-background font-mono text-xs text-foreground">
-                      {user.plan === "free" ? "Free Core" : `Pro · ${user.plan}`}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 p-4 rounded-[8px] border border-border bg-background">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-foreground">
-                        Automatic Renewal (Autopay)
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Keep active Pro plans renewing automatically each cycle.
-                      </p>
-                    </div>
-                    <Switch
-                      checked={prefs.autopay}
-                      onCheckedChange={(checked) => {
-                        const next = { ...prefs, autopay: checked };
-                        setPrefs(next);
-                        handleSavePreferences(
-                          next,
-                          nickname,
-                          checked ? "Autopay enabled" : "Autopay paused"
-                        );
-                      }}
-                      color="indigo"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 p-4 rounded-[8px] border border-border bg-background">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-foreground">
-                        Email Invoices &amp; Renewal Notices
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Receive PDF receipts and a reminder before any charge.
-                      </p>
-                    </div>
-                    <Switch
-                      checked={prefs.invoiceEmails}
-                      onCheckedChange={(checked) => {
-                        const next = { ...prefs, invoiceEmails: checked };
-                        setPrefs(next);
-                        handleSavePreferences(
-                          next,
-                          nickname,
-                          "Invoice preferences updated"
-                        );
-                      }}
-                      color="indigo"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="billing-email"
-                        className="block text-xs font-medium text-foreground"
-                      >
-                        Invoice Recipient Email
-                      </label>
-                      <div className="relative">
-                        <MailIcon className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <Input
-                          id="billing-email"
-                          type="email"
-                          value={prefs.billingEmail}
-                          onChange={(e) =>
-                            setPrefs((p) => ({
-                              ...p,
-                              billingEmail: e.target.value,
-                            }))
-                          }
-                          placeholder={user.email || "billing@company.com"}
-                          variant="outline"
-                          color="default"
-                          className="h-10 pl-10 rounded-[8px] bg-background"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="tax-id"
-                        className="block text-xs font-medium text-foreground"
-                      >
-                        Tax / GST / VAT ID (Optional)
-                      </label>
-                      <Input
-                        id="tax-id"
-                        type="text"
-                        value={prefs.taxId}
-                        onChange={(e) =>
-                          setPrefs((p) => ({ ...p, taxId: e.target.value }))
-                        }
-                        placeholder="e.g. 27AABCU9603R1ZM"
-                        variant="outline"
-                        color="default"
-                        className="h-10 px-3 rounded-[8px] bg-background"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <span className="block text-xs font-medium text-foreground">
-                        Billing Cycle
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {(["monthly", "yearly"] as const).map((cycle) => (
-                          <button
-                            key={cycle}
-                            type="button"
-                            onClick={() =>
-                              setPrefs((p) => ({ ...p, billingCycle: cycle }))
-                            }
-                            className={cn(
-                              "h-10 rounded-[8px] border text-xs font-medium capitalize transition-colors cursor-pointer",
-                              prefs.billingCycle === cycle
-                                ? "bg-foreground text-background border-foreground"
-                                : "bg-background text-muted-foreground border-border hover:text-foreground"
-                            )}
-                          >
-                            {cycle}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <span className="block text-xs font-medium text-foreground">
-                        Preferred Currency
-                      </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        {(["USD", "INR"] as const).map((cur) => (
-                          <button
-                            key={cur}
-                            type="button"
-                            onClick={() =>
-                              setPrefs((p) => ({ ...p, currency: cur }))
-                            }
-                            className={cn(
-                              "h-10 rounded-[8px] border text-xs font-medium transition-colors cursor-pointer",
-                              prefs.currency === cur
-                                ? "bg-foreground text-background border-foreground"
-                                : "bg-background text-muted-foreground border-border hover:text-foreground"
-                            )}
-                          >
-                            {cur}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end pt-2">
-                    <Button
-                      type="button"
-                      variant="solid"
-                      color="default"
-                      disabled={savingPrefs}
-                      onClick={() =>
-                        handleSavePreferences(
-                          prefs,
-                          nickname,
-                          "Billing settings saved"
-                        )
-                      }
-                      className="h-10 px-6 rounded-[8px] text-xs font-medium"
-                    >
-                      {savingPrefs ? "Saving..." : "Save Billing Settings"}
-                    </Button>
-                  </div>
+                <div className="lg:col-span-7">
+                  {user.testOrders !== undefined ? <TestHistory orders={user.testOrders}/> :
+                    <div className="rounded-xl border border-border p-6">
+                      <h2 className="font-semibold">Your access</h2>
+                      <p className="mt-2 text-sm">Plan · {user.plan}</p>
+                      <p className="text-sm text-muted-foreground">Prepaid passes do not renew automatically.</p>
+                    </div>}
                 </div>
 
                 <div className="lg:col-span-5 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6 h-fit">
@@ -943,7 +760,7 @@ export function DashboardClient({
                       No payment method saved
                     </p>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Cards or UPI mandates added during Pro checkout will appear here for autopay control.
+                      Payment details are handled by Razorpay.
                     </p>
                   </div>
 

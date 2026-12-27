@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { checkoutReturn } from "@/lib/premium/return-path";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import { createClient } from "@/lib/supabase-ssr/client";
@@ -55,10 +56,14 @@ export function AuthShell({
     setGoogleLoading(true);
     setGoogleError(null);
     const supabase = createClient();
+    const params = new URLSearchParams(window.location.search);
+    const checkout = checkoutReturn(params) !== "/dashboard";
+    const intent = checkout ? params.get("checkout") + ":" + (params.get("plan") === "yearly" ? "yearly" : "single") : "";
+    document.cookie = "checkout_intent=" + intent + "; Path=/auth/callback; SameSite=Lax; Max-Age=" + (checkout ? 900 : 0);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=/dashboard`,
+        redirectTo: window.location.origin + "/auth/callback",
       },
     });
     // On success the browser leaves for Google, so only errors need handling.
