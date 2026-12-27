@@ -1,5 +1,6 @@
 "use client";
 
+import { checkoutLogin } from "@/lib/premium/return-path";
 import Script from "next/script";
 import { useState } from "react";
 
@@ -13,12 +14,13 @@ async function post(body: object) {
   const res = await fetch("/api/checkout", {
     method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(body)
   });
+  if (res.status === 401) throw new Error("Session expired");
   if (!res.ok) throw Error("Checkout failed");
   return res.json();
 }
 
-export function Checkout({slug, title, single, yearly, enabled, signedIn, yearlySelected}: {
-  enabled: boolean; signedIn: boolean; yearlySelected: boolean;
+export function Checkout({account, slug, title, single, yearly, enabled, yearlySelected}: {
+  account: string; enabled: boolean; yearlySelected: boolean;
   slug: string; title: string; single: number; yearly: number;
 }) {
   const [kind, choose] = useState(single && !(yearlySelected && yearly) ? "single" : "yearly");
@@ -30,7 +32,7 @@ export function Checkout({slug, title, single, yearly, enabled, signedIn, yearly
     try {
       const Gateway = (window as Window & {Razorpay?: Gateway}).Razorpay;
       if (!Gateway) throw Error();
-      const {id, status, ...options} = await post({slug, kind, amount});
+      const {id, status, ...options} = await post({account, slug, kind, amount});
       if (status === "processing") return set("pending");
       if (status) return window.location.reload();
       new Gateway({
@@ -48,7 +50,13 @@ export function Checkout({slug, title, single, yearly, enabled, signedIn, yearly
           set("pending");
         }
       }).open();
-    } catch { set("failed"); }
+    } catch (error) {
+      if (error instanceof Error && error.message === "Session expired") {
+        window.location.replace(checkoutLogin(slug, kind === "yearly"));
+        return;
+      }
+      set("failed");
+    }
   }
   return (
     <section className="space-y-5">
@@ -71,8 +79,7 @@ export function Checkout({slug, title, single, yearly, enabled, signedIn, yearly
         <span>Total today</span><strong className="text-xl tabular-nums">{money(amount)}</strong>
       </div>
       <p className="text-sm text-muted-foreground">One payment. No automatic renewal.</p>
-      {!signedIn ? <a href={"/login?checkout=" + slug + "&plan=" + kind} className="block w-full rounded-lg bg-foreground py-3 text-center font-medium text-background">Sign in to continue</a>
-      : !enabled ? <p className="text-sm">Only the designated test account can start a payment. Live checkout is disabled.</p>
+      {!enabled ? <p className="text-sm">Only the designated test account can start a payment. Live checkout is disabled.</p>
       : <button disabled={busy} onClick={pay} className="w-full rounded-lg bg-foreground py-3 font-medium text-background disabled:opacity-60 cursor-pointer">
         {state === "loading" ? "Loading Razorpay…" : state === "checking" ? "Verifying payment…" : state === "opening" ? "Opening Razorpay…" : state === "pending" ? "Awaiting confirmation" : "Test payment · " + money(amount)}
       </button>}

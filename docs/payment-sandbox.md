@@ -13,7 +13,7 @@ The application accepts only Razorpay test keys and one allowlisted user UUID. T
 
 ## Local checks
 
-Run `npm run test:payments` with Node 24 or newer. Tests use ephemeral PostgreSQL and no gateway credentials. With the development server running, run `node --test tests/checkout.local.mjs` for navigation, plan preservation and authorization checks. Run `npx tsc --noEmit` for application types.
+Run `npm run test:payments` with Node 24 or newer. Tests use ephemeral PostgreSQL, a loopback authentication fixture and no gateway credentials. They exercise login, checkout redirects, refresh cookie rotation, logout and test payment settlement. Sessions are scoped to the browser origin. Log into the same site where you open checkout. With the development server running, run `node --test tests/checkout.local.mjs` for navigation, plan preservation and authorization checks. Run `npx tsc --noEmit` for application types.
 
 ## Protected branch previews
 

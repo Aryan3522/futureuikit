@@ -9,9 +9,9 @@ export function sandbox(userId: string) {
     process.env.RAZORPAY_KEY_SECRET && process.env.RAZORPAY_WEBHOOK_SECRET);
 }
 
-export async function offers(userId: string | null, slug: string) {
+export async function offers(userId: string, slug: string) {
   if (!isPremiumSlug(slug)) throw Error("Unknown product");
-  const [access, history] = userId ? await Promise.all([library(userId), testHistory(userId)]) : [[], []];
+  const [access, history] = await Promise.all([library(userId), testHistory(userId)]);
   const simulated = testAccess(history, slug);
   const owned = access.some(item => item.slug === slug);
   const admin = premiumAdmin();

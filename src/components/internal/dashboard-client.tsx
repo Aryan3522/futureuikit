@@ -289,10 +289,12 @@ export function DashboardClient({
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      await createClient().auth.signOut();
-    } finally {
-      router.push("/login");
-      router.refresh();
+      const { error } = await createClient().auth.signOut({scope:"local"});
+      if (error) throw error;
+      window.location.replace("/login");
+    } catch {
+      setSigningOut(false);
+      toast({title:"Sign out failed. Check your connection and retry."});
     }
   };
 

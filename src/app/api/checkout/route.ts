@@ -1,3 +1,4 @@
+import { authUnavailable } from "@/lib/supabase-ssr/config";
 import { createClient } from "@/lib/supabase-ssr/server";
 import { premiumAdmin } from "@/lib/premium/has-access";
 import { offers, refreshOrder, razorpay, reconcile, sandbox } from "@/lib/premium/checkout";
@@ -5,11 +6,16 @@ import { signed } from "@/lib/premium/verification";
 
 export async function POST(req: Request) {
   const fail = (status: number) => Response.json({ error: "Checkout unavailable" }, { status });
-  if (req.headers.get("origin") !== new URL(req.url).origin ||
-      !req.headers.get("content-type")?.startsWith("application/json")) return fail(403);
+  // Next.js may normalize the internal URL to localhost in a production build.
+  // Compare against the actual HTTP Host including its port, never a client-supplied return URL.
+  const host = req.headers.get("host");
+  const protocol = new URL(req.url).protocol;
+  if (!host || req.headers.get("origin") !== protocol + "//" + host ||
+      req.headers.get("content-type")?.split(";")[0].trim() !== "application/json") return fail(403);
   try {
-    const { data: { user } } = await (await createClient()).auth.getUser();
-    if (!user || !sandbox(user.id)) return fail(403);
+    const { data: { user }, error } = await (await createClient()).auth.getUser();
+    if (!user) return fail(authUnavailable(error) ? 503 : 401);
+    if (!sandbox(user.id)) return fail(403);
     const admin = premiumAdmin();
     const body = await req.json();
     if (body.action === "verify" || body.action === "refresh") {
@@ -21,8 +27,11 @@ export async function POST(req: Request) {
         body.razorpay_signature, process.env.RAZORPAY_KEY_SECRET!)) return fail(400);
       return Response.json({ status: await reconcile(body.razorpay_payment_id, data.provider_order) });
     }
+    // The submitted account only detects stale tabs. Ownership always comes from getUser().
+    if (body.account !== user.id) return fail(409);
     const { slug, kind } = body;
     if (kind !== "single" && kind !== "yearly") return fail(400);
+    if (typeof slug !== "string") return fail(400);
     const prices = await offers(user.id, slug);
     const amount = kind === "single" ? prices.single : prices.yearly;
     if (!amount || amount !== body.amount) return fail(409);
