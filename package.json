@@ -63,6 +63,8 @@
     "access": "public"
   },
   "scripts": {
+    "predev": "node bin/prepare-premium.mjs --dev",
+    "prebuild": "node bin/prepare-premium.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

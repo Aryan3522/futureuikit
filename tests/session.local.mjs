@@ -7,6 +7,7 @@ import {NextRequest} from "next/server";
 
 const user = {id:"00000000-0000-4000-8000-000000000002",email:"checkout@example.test",aud:"authenticated",user_metadata:{}};
 let refreshes = 0;
+let orders = [];
 const auth = createServer((req,res)=>{
   res.setHeader("Content-Type","application/json");
   const send = value => res.end(JSON.stringify(value));
@@ -18,7 +19,12 @@ const auth = createServer((req,res)=>{
   }
   if (path === "/auth/v1/user" && req.headers.authorization === "Bearer fixture-"+refreshes) return send(user);
   if (path === "/auth/v1/logout") return res.writeHead(204).end();
-  if (path === "/rest/v1/rpc/premium_library" || path === "/rest/v1/checkout_orders") return send([]);
+  if (path === "/rest/v1/rpc/premium_library") return send([]);
+  if (path === "/rest/v1/checkout_orders") {
+    const q = new URL(req.url,"http://localhost").searchParams;
+    return send(orders.filter(o => q.get("user_id")==="eq."+o.user_id &&
+      q.get("mode").includes(o.mode) && (!q.has("status") || q.get("status")==="eq."+o.status)));
+  }
   if (path === "/rest/v1/premium_components") return send([{slug:"kanban",title:"Kanban",component_prices:[{amount:999}]}]);
   if (path === "/rest/v1/component_prices") return send([{amount:999}]);
   if (path === "/rest/v1/plan_prices") return send([{amount:4999}]);
@@ -50,7 +56,9 @@ const cookies = {
 };
 const browser = createBrowserClient(url,"fixture",{cookies,isSingleton:false});
 const {proxy} = await import("../src/proxy.ts");
-const {offers, sandbox} = await import("../src/lib/premium/checkout.ts");
+const {offers} = await import("../src/lib/premium/checkout.ts");
+const {sandbox} = await import("../src/lib/premium/mode.ts");
+const {hasPremiumAccess} = await import("../src/lib/premium/has-access.ts");
 const origin = "http://127.0.0.1:3158";
 const read = async path=>{
   const request = new NextRequest(origin+path,{headers:{
@@ -95,6 +103,19 @@ try {
     assert.match(response.headers.get("cache-control")??"",/no-store/);
   };
   await checkPage();
+  const paid = {user_id:user.id,mode:"test",slug:"kanban",status:"paid",paid_at:new Date().toISOString()};
+  orders = [paid];
+  assert.equal(await hasPremiumAccess(user.id,"kanban"),true);
+  assert.equal((await offers(user.id,"kanban")).single,0);
+  assert.equal(await hasPremiumAccess("other","kanban"),false);
+  process.env.VERCEL_ENV = "production";
+  assert.equal(await hasPremiumAccess(user.id,"kanban"),false);
+  orders = [{...paid,mode:"live",plan_id:"yearly",slug:null}];
+  assert.equal(await hasPremiumAccess(user.id,"kanban"),true);
+  orders[0].status = "refunded";
+  assert.equal(await hasPremiumAccess(user.id,"kanban"),false);
+  delete process.env.VERCEL_ENV;
+  orders = [];
   await redirects("/login?checkout=catalog","/checkout");
   await redirects("/login?checkout=https://example.org","/dashboard");
   await checkPage();

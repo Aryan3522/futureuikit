@@ -1,5 +1,8 @@
 const OWNER = "Aryan3522";
 const REPO = "futureui-pro";
+// Read the manifest and its files from the same reviewed release.
+import release from "./release.json" with { type: "json" };
+const RELEASE = release.commit;
 const SAFE_SLUG = /^[a-z0-9-]+$/;
 const SAFE_FILE = /^[A-Za-z0-9._-]+$/;
 
@@ -12,6 +15,7 @@ interface Manifest {
   category?: string;
   dependencies?: string[];
   files: string[];
+  assets?: string[];
 }
 
 async function fetchRaw(path: string): Promise<string | null> {
@@ -19,7 +23,7 @@ async function fetchRaw(path: string): Promise<string | null> {
   if (!token) throw new Error("GITHUB_PREMIUM_TOKEN is not set");
 
   const res = await fetch(
-    `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}`,
+    `https://api.github.com/repos/${OWNER}/${REPO}/contents/${path}?ref=${RELEASE}`,
     {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -41,13 +45,16 @@ export async function getPremiumSource(slug: string) {
   const manifestText = await fetchRaw(`components/${slug}/manifest.json`);
   if (!manifestText) return null;
   const manifest = JSON.parse(manifestText) as Manifest;
+  if (manifest.slug !== slug || !manifest.files?.includes(slug + ".tsx")) {
+    throw Error("Invalid premium manifest");
+  }
 
   const files = await Promise.all(
     manifest.files.map(async (name) => {
-      if (!SAFE_FILE.test(name)) throw new Error(`Bad file name: ${name}`);
+      if (!SAFE_FILE.test(name) || !/^[\w-]+\.tsx?$/.test(name)) throw Error("Invalid source filename");
       const content = await fetchRaw(`components/${slug}/${name}`);
-      if (content === null) throw new Error(`Missing file: ${name}`);
-      return { name, content: content.trim(), targetPath: `components/ui/${name}` };
+      if (!content?.trim()) throw new Error(`Missing file: ${name}`);
+      return { name, content, targetPath: name === "utils.ts" ? "lib/utils.ts" : `components/ui/${name}` };
     })
   );
 
@@ -58,6 +65,7 @@ export async function getPremiumSource(slug: string) {
     category: manifest.category,
     dependencies: manifest.dependencies ?? [],
     version: manifest.version,
+    assets: manifest.assets ?? [],
     files,
   };
 }

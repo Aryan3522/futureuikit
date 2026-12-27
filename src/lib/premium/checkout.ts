@@ -3,16 +3,12 @@ import { premiumAdmin, library } from "./has-access";
 import { paymentState } from "./verification";
 import { isPremiumSlug } from "@/lib/site-config";
 
-export function sandbox(userId: string) {
-  return Boolean(userId && userId === process.env.CHECKOUT_TEST_USER_ID &&
-    process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") &&
-    process.env.RAZORPAY_KEY_SECRET && process.env.RAZORPAY_WEBHOOK_SECRET);
-}
+import { checkoutEnabled, live, orderMode, sandbox } from "./mode";
 
 export async function offers(userId: string, slug: string) {
   if (!isPremiumSlug(slug)) throw Error("Unknown product");
   const [access, history] = await Promise.all([library(userId), testHistory(userId)]);
-  const simulated = testAccess(history, slug);
+  const simulated = testAccess(sandbox(userId) ? history : [], slug);
   const owned = access.some(item => item.slug === slug);
   const admin = premiumAdmin();
   const [catalog, component, year] = await Promise.all([
@@ -35,7 +31,7 @@ export async function offers(userId: string, slug: string) {
 export async function razorpay(path: string, body?: object) {
   const key = process.env.RAZORPAY_KEY_ID;
   const secret = process.env.RAZORPAY_KEY_SECRET;
-  if (!key?.startsWith("rzp_test_") || !secret) throw Error("Test keys required");
+  if (!key?.startsWith(live() ? "rzp_live_" : "rzp_test_") || !secret) throw Error("Invalid gateway configuration");
   const response = await fetch("https://api.razorpay.com/v1/" + path, {
     method: body ? "POST" : "GET", cache: "no-store", signal: AbortSignal.timeout(10000),
     headers: {
@@ -54,13 +50,30 @@ export async function reconcile(paymentId: string, expectedOrder?: string, refun
   if (expectedOrder && payment.order_id !== expectedOrder) throw Error("Order mismatch");
   const admin = premiumAdmin();
   const {data, error} = await admin.from("checkout_orders").select("*")
-    .eq("mode","test").eq("provider_order", payment.order_id).maybeSingle();
+    .eq("mode",orderMode()).eq("provider_order", payment.order_id).maybeSingle();
   if (error) throw error;
   if (!data && !expectedOrder) return "unrelated";
-  if (!data || !sandbox(data.user_id)) throw Error("Unknown order");
+  if (!data || !checkoutEnabled(data.user_id)) throw Error("Unknown order");
   const status = paymentState(payment, paymentId, data.provider_order, data.amount);
   if (refundEvent && !payment.amount_refunded) return "pending";
   if (status === "pending") return status;
+  if (live()) {
+    // Compare-and-set prevents duplicate delivery or a late capture reversing a refund.
+    const update = admin.from("checkout_orders").update({
+      payment_id: paymentId, status, paid_at: data.paid_at ?? new Date().toISOString()
+    }).eq("mode","live").eq("id",data.id).eq("provider_order",payment.order_id)
+      .eq("amount",payment.amount);
+    const saved = await (status === "paid"
+      ? update.eq("status","pending").is("payment_id",null)
+      : update.in("status",["pending","paid"]).or("payment_id.is.null,payment_id.eq."+paymentId))
+      .select("status").maybeSingle();
+    if (saved.error) throw saved.error;
+    if (saved.data) return saved.data.status;
+    const current = await admin.from("checkout_orders").select("status")
+      .eq("id",data.id).eq("payment_id",paymentId).single();
+    if (!["paid","refunded"].includes(current.data?.status)) throw Error("Payment conflict");
+    return current.data!.status;
+  }
   const result = await admin.rpc("settle_test_checkout", {
     provider_id: data.provider_order, payment: paymentId, paise: data.amount, refunded: status === "refunded"
   });
@@ -69,10 +82,10 @@ export async function reconcile(paymentId: string, expectedOrder?: string, refun
 }
 
 export async function testHistory(userId: string): Promise<TestOrder[]> {
-  if (!sandbox(userId)) return [];
+  if (!checkoutEnabled(userId)) return [];
   const {data,error} = await premiumAdmin().from("checkout_orders")
     .select("id,slug,plan_id,status,amount,created_at,paid_at")
-    .eq("mode","test").eq("user_id",userId).order("created_at",{ascending:false});
+    .eq("mode",orderMode()).eq("user_id",userId).order("created_at",{ascending:false});
   if (error) throw error;
   return data as TestOrder[];
 }

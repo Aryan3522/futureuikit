@@ -49,6 +49,7 @@ export interface DashboardUserSummary {
   displayName: string;
   plan: "lifetime_bundle" | "free" | "monthly" | "yearly";
   ownedSlugs: string[];
+  isTest?: boolean;
   testOrders?: TestOrder[] | null;
   preferences: {
     autopay: boolean;
@@ -666,7 +667,11 @@ export function DashboardClient({
                             </button>
 
                             {item.isPremium ? (
-                              <Link className="text-sm underline underline-offset-4" href={`/checkout/${item.slug}`}>{isOwned ? "Get source" : "View pricing"}</Link>
+                              isOwned ? (
+                                <a className="text-sm underline underline-offset-4" download href={`/api/premium/${item.slug}?download=1`}>Download source</a>
+                              ) : (
+                                <Link className="text-sm underline underline-offset-4" href={`/checkout/${item.slug}`}>View pricing</Link>
+                              )
                             ) : (
                               <button
                                 type="button"
@@ -741,7 +746,7 @@ export function DashboardClient({
                 className="grid grid-cols-1 lg:grid-cols-12 gap-6"
               >
                 <div className="lg:col-span-7">
-                  {user.testOrders !== undefined ? <TestHistory orders={user.testOrders}/> :
+                  {user.testOrders !== undefined ? <TestHistory isTest={user.isTest} orders={user.testOrders}/> :
                     <div className="rounded-xl border border-border p-6">
                       <h2 className="font-semibold">Your access</h2>
                       <p className="mt-2 text-sm">Plan · {user.plan}</p>

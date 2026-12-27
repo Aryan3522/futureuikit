@@ -1,7 +1,8 @@
+import { checkoutEnabled, orderMode } from "@/lib/premium/mode";
 import { authUnavailable } from "@/lib/supabase-ssr/config";
 import { createClient } from "@/lib/supabase-ssr/server";
 import { premiumAdmin } from "@/lib/premium/has-access";
-import { offers, refreshOrder, razorpay, reconcile, sandbox } from "@/lib/premium/checkout";
+import { offers, refreshOrder, razorpay, reconcile } from "@/lib/premium/checkout";
 import { signed } from "@/lib/premium/verification";
 
 export async function POST(req: Request) {
@@ -15,12 +16,12 @@ export async function POST(req: Request) {
   try {
     const { data: { user }, error } = await (await createClient()).auth.getUser();
     if (!user) return fail(authUnavailable(error) ? 503 : 401);
-    if (!sandbox(user.id)) return fail(403);
+    if (!checkoutEnabled(user.id)) return fail(403);
     const admin = premiumAdmin();
     const body = await req.json();
     if (body.action === "verify" || body.action === "refresh") {
       const {data} = await admin.from("checkout_orders").select("provider_order")
-        .eq("mode","test").eq("id", body.id).eq("user_id", user.id).single();
+        .eq("mode",orderMode()).eq("id", body.id).eq("user_id", user.id).single();
       if (!data?.provider_order) return fail(404);
       if (body.action === "refresh") return Response.json({status:await refreshOrder(data.provider_order)});
       if (!signed(data.provider_order + "|" + body.razorpay_payment_id,
@@ -37,11 +38,11 @@ export async function POST(req: Request) {
     if (!amount || amount !== body.amount) return fail(409);
     const single = kind === "single";
     const inserted = await admin.from("checkout_orders").insert({
-      mode: "test", user_id: user.id, slug: single ? slug : null, plan_id: single ? null : "yearly", amount
+      mode: orderMode(), user_id: user.id, slug: single ? slug : null, plan_id: single ? null : "yearly", amount
     }).select().single();
     let order = inserted.data;
     if (inserted.error?.code === "23505") {
-      const pending = await admin.from("checkout_orders").select("*").eq("mode","test").eq("user_id", user.id)
+      const pending = await admin.from("checkout_orders").select("*").eq("mode",orderMode()).eq("user_id", user.id)
         .eq(single ? "slug" : "plan_id", single ? slug : "yearly").eq("status","pending").single();
       order = pending.data;
       if (!order?.provider_order || order.amount !== amount) return fail(409);

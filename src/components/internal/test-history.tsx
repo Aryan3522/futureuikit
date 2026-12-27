@@ -26,12 +26,12 @@ function RefreshOrder({id}: {id:string}) {
   </div>;
 }
 
-export function TestHistory({orders}: {orders:TestOrder[] | null}) {
+export function TestHistory({orders, isTest}: {isTest?:boolean; orders:TestOrder[] | null}) {
   return <section className="rounded-xl border border-border p-5 sm:p-7">
-    <h2 className="text-lg font-semibold">Test payments</h2>
-    <p className="mt-1 text-sm text-muted-foreground">Simulated payments never unlock production downloads or renew automatically.</p>
+    <h2 className="text-lg font-semibold">{isTest ? "Test payments" : "Payments"}</h2>
+    <p className="mt-1 text-sm text-muted-foreground">{isTest ? "Test access applies only to this sandbox." : "Yearly passes do not renew automatically."}</p>
     {!orders ? <p role="alert">History unavailable. Refresh before retrying a payment.</p>
-      : !orders.length ? <p className="pt-5 text-sm">No test orders yet.</p>
+      : !orders.length ? <p className="pt-5 text-sm">No orders yet.</p>
       : <ul className="mt-4 divide-y divide-border">
         {orders.map(order => <li key={order.id} className="flex flex-wrap justify-between gap-3 py-4 text-sm">
           <div>

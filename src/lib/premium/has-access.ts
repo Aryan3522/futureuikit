@@ -1,3 +1,5 @@
+import { sandbox } from "./mode";
+import { testAccess, type TestOrder } from "./test-orders";
 import { createClient } from "@supabase/supabase-js";
 
 export function premiumAdmin() {
@@ -11,14 +13,27 @@ export function premiumAdmin() {
 export async function library(userId: string) {
   const { data, error } = await premiumAdmin().rpc("premium_library", { p_user: userId });
   if (error) throw error;
-  return data as {slug: string; plan_kind: string | null}[];
+  const rows = data as {slug: string; plan_kind: string | null}[];
+  // The verified order is the entitlement. No second grant can survive a refund.
+  const admin = premiumAdmin();
+  const paid = await admin.from("checkout_orders")
+    .select("slug,plan_id,status,paid_at").eq("user_id", userId)
+    .in("mode", sandbox(userId) ? ["test", "live"] : ["live"])
+    .eq("status","paid").not("payment_id","is",null).not("provider_order","is",null);
+  if (paid.error) throw paid.error;
+  if (!paid.data.length) return rows;
+  const catalog = await admin.from("premium_components").select("slug").eq("active",true);
+  if (catalog.error) throw catalog.error;
+  const result = new Map(rows.map(row => [row.slug,row]));
+  for (const {slug} of catalog.data) {
+    const {single, yearly} = testAccess(paid.data as TestOrder[], slug);
+    if (yearly || (single && !result.has(slug))) {
+      result.set(slug,{slug,plan_kind:yearly ? "yearly" : null});
+    }
+  }
+  return [...result.values()];
 }
 
 export async function hasPremiumAccess(userId: string, slug: string) {
-  const { data, error } = await premiumAdmin().rpc("has_premium_access", {
-    p_user: userId,
-    p_slug: slug,
-  });
-  if (error) throw error;
-  return data === true;
+  return (await library(userId)).some(row => row.slug === slug);
 }

@@ -19,8 +19,8 @@ async function post(body: object) {
   return res.json();
 }
 
-export function Checkout({account, slug, title, single, yearly, enabled, yearlySelected}: {
-  account: string; enabled: boolean; yearlySelected: boolean;
+export function Checkout({test, account, slug, title, single, yearly, enabled, yearlySelected}: {
+  test: boolean; account: string; enabled: boolean; yearlySelected: boolean;
   slug: string; title: string; single: number; yearly: number;
 }) {
   const [kind, choose] = useState(single && !(yearlySelected && yearly) ? "single" : "yearly");
@@ -61,7 +61,7 @@ export function Checkout({account, slug, title, single, yearly, enabled, yearlyS
   return (
     <section className="space-y-5">
       {enabled && <Script src="https://checkout.razorpay.com/v1/checkout.js" onReady={() => set(current => current === "loading" ? "ready" : current)} onError={() => set("offline")} />}
-      <p className="rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">Test checkout · No charge or production download.</p>
+      {test && <p className="rounded-lg bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">Test checkout · No real charge. Access is limited to this sandbox.</p>}
       <fieldset className="space-y-3" disabled={busy}>
         <legend className="mb-2 font-medium">Choose your access</legend>
         {([
@@ -81,12 +81,12 @@ export function Checkout({account, slug, title, single, yearly, enabled, yearlyS
       <p className="text-sm text-muted-foreground">One payment. No automatic renewal.</p>
       {!enabled ? <p className="text-sm">Only the designated test account can start a payment. Live checkout is disabled.</p>
       : <button disabled={busy} onClick={pay} className="w-full rounded-lg bg-foreground py-3 font-medium text-background disabled:opacity-60 cursor-pointer">
-        {state === "loading" ? "Loading Razorpay…" : state === "checking" ? "Verifying payment…" : state === "opening" ? "Opening Razorpay…" : state === "pending" ? "Awaiting confirmation" : "Test payment · " + money(amount)}
+        {state === "loading" ? "Loading Razorpay…" : state === "checking" ? "Verifying payment…" : state === "opening" ? "Opening Razorpay…" : state === "pending" ? "Awaiting confirmation" : (test ? "Test payment · " : "Pay ") + money(amount)}
       </button>}
       <div role="status" className="text-sm">
         {state === "offline" && "Razorpay couldn’t load. Refresh to try again."}
         {state === "failed" && "Checkout couldn’t start. Refresh to check current prices and access."}
-        {state === "closed" && "Checkout closed. If you completed payment, check test payments before trying again."}
+        {state === "closed" && "Checkout closed. If you completed payment, check payments before trying again."}
         {state === "pending" && "Confirmation is pending. Check test payments in a moment. Do not pay again."}
       </div>
     </section>

@@ -1,4 +1,5 @@
-import { sandbox, testHistory } from "@/lib/premium/checkout";
+import { checkoutEnabled, live } from "@/lib/premium/mode";
+import { testHistory } from "@/lib/premium/checkout";
 import { library } from "@/lib/premium/has-access";
 import React from "react";
 import { redirect } from "next/navigation";
@@ -74,7 +75,8 @@ export default async function DashboardPage({
       "Builder",
     plan,
     ownedSlugs,
-    testOrders: sandbox(user.id) ? await testHistory(user.id).catch(() => null) : undefined,
+    isTest: !live(),
+    testOrders: checkoutEnabled(user.id) ? await testHistory(user.id).catch(() => null) : undefined,
     preferences: {
       autopay: Boolean(rawPrefs.autopay ?? false),
       billingCycle:
