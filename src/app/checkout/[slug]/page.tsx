@@ -12,9 +12,10 @@ export default async function CheckoutPage({params, searchParams}: {params: Prom
   const { slug } = await params;
   const yearlySelected = (await searchParams).plan === "yearly";
   if (!isPremiumSlug(slug)) notFound();
-  const { data: { user } } = await (await createClient()).auth.getUser();
+  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+  const user = configured ? (await (await createClient()).auth.getUser()).data.user : null;
 
-  const prices = await offers(user?.id ?? null, slug).catch(() => null);
+  const prices = configured ? await offers(user?.id ?? null, slug).catch(() => null) : null;
   const title = componentsList.find(item => item.slug === slug)?.title ?? slug;
   const enabled = !!user && sandbox(user.id);
   return (
@@ -31,7 +32,7 @@ export default async function CheckoutPage({params, searchParams}: {params: Prom
       </div>}
       {prices?.owned && <a download href={"/api/premium/" + slug + "?download=1"}
         className="inline-block rounded-lg bg-foreground px-5 py-3 text-background">Download source (.json)</a>}
-      {!prices ? <p role="alert">We couldn’t check your access. Refresh this page before purchasing.</p>
+      {!prices ? <p role="alert">Checkout is unavailable because pricing or account access could not be verified. No payment was started.</p>
         : (prices.single > 0 || prices.yearly > 0)
         ? <Checkout yearlySelected={yearlySelected} enabled={enabled} signedIn={!!user} slug={slug} title={title} single={prices.single} yearly={prices.yearly}/>
         : !prices.owned && !prices.simulated && <p>This component is not available for purchase yet. <Link className="underline" href="/checkout">See available components</Link></p>}

@@ -6,20 +6,25 @@ import { premiumAdmin } from "@/lib/premium/has-access";
 export const dynamic = "force-dynamic";
 export const metadata = {title:"Checkout", robots:{index:false}};
 
+async function availableProducts() {
+  const { data, error } = await premiumAdmin().from("premium_components")
+    .select("slug,title,component_prices!inner(amount,currency)")
+    .eq("active", true).eq("component_prices.currency", "INR").order("title");
+  if (error) throw error;
+  return data.filter(item => isPremiumSlug(item.slug));
+}
+
 export default async function CheckoutIndex({ searchParams }: {
   searchParams: Promise<{slug?: string; component?: string}>
 }) {
   const query = await searchParams;
   const slug = query.slug ?? query.component;
   if (slug && isPremiumSlug(slug)) redirect("/checkout/" + slug);
-  const { data, error } = await premiumAdmin().from("premium_components")
-    .select("slug,title,component_prices!inner(amount,currency)")
-    .eq("active", true).eq("component_prices.currency", "INR").order("title");
-  const items = data?.filter(item => isPremiumSlug(item.slug)) ?? [];
+  const items = await availableProducts().catch(() => null);
   return <main className="mx-auto max-w-xl space-y-6 px-5 pb-24 pt-32">
     <h1 className="font-display text-3xl font-semibold tracking-tight">Checkout</h1>
     <p className="text-muted-foreground">Choose a component to compare permanent access with a yearly pass.</p>
-    {error ? <p role="alert">Pricing could not be loaded. Please refresh.</p> :
+    {!items ? <p role="alert">Pricing could not be loaded. Please refresh.</p> :
       !items.length ? <p>No components are currently available.</p> :
       <ul className="divide-y divide-border border-y border-border">
         {items.map(item => <li key={item.slug}>
