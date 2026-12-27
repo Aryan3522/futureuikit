@@ -15,6 +15,12 @@ The application accepts only Razorpay test keys and one allowlisted user UUID. T
 
 Run `npm run test:payments` with Node 24 or newer. Tests use ephemeral PostgreSQL and no gateway credentials. With the development server running, run `node --test tests/checkout.local.mjs` for navigation, plan preservation and authorization checks. Run `npx tsc --noEmit` for application types.
 
+## Protected branch previews
+
+Keep Razorpay test credentials and the test user ID scoped to the payment branch. A preview without Supabase settings cannot open checkout. Use an isolated test database for a hosted sandbox and keep the production service role out of preview builds. Register the stable branch origin plus `/auth/callback` for Google login.
+
+Vercel Authentication also intercepts incoming Razorpay notifications. Keep protection enabled and use signed local event tests until a suitable webhook endpoint is available. A browser payment callback and the Billing status check can reconcile captured payments when the test database is configured. Neither replaces webhook delivery for unattended refunds.
+
 ## Before production
 
 Verify the private sources, public repository history and published package contents. Complete provider onboarding, catalog, pricing, tax and refund decisions. Implement live settlement, separate live credentials and verified entitlement writes, operational alerts, stale order reconciliation, disputed payment handling and receipt history. Pending orders are reused per product. A price change or interrupted order creation may require manual reconciliation before retry. Check the provider ledger before closing such orders. Do not enable live payments by simply changing the key prefix.
