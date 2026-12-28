@@ -1,7 +1,8 @@
+import release from "./release.json" with { type: "json" };
+
 const OWNER = "Aryan3522";
 const REPO = "futureui-pro";
 // Read the manifest and its files from the same reviewed release.
-import release from "./release.json" with { type: "json" };
 const RELEASE = release.commit;
 const SAFE_SLUG = /^[a-z0-9-]+$/;
 const SAFE_FILE = /^[A-Za-z0-9._-]+$/;
@@ -31,6 +32,8 @@ async function fetchRaw(path: string): Promise<string | null> {
         "X-GitHub-Api-Version": "2022-11-28",
       },
       next: { revalidate: 300 },
+      signal: AbortSignal.timeout(10000),
+      redirect: "error",
     }
   );
   if (res.status === 404) return null;
@@ -40,12 +43,12 @@ async function fetchRaw(path: string): Promise<string | null> {
 
 /** Returns a RegistryItem-shaped object, or null if the slug is unknown. */
 export async function getPremiumSource(slug: string) {
-  if (!SAFE_SLUG.test(slug)) return null;
+  if (!SAFE_SLUG.test(slug) || !Object.hasOwn(release.files, slug)) return null;
 
   const manifestText = await fetchRaw(`components/${slug}/manifest.json`);
   if (!manifestText) return null;
   const manifest = JSON.parse(manifestText) as Manifest;
-  if (manifest.slug !== slug || !manifest.files?.includes(slug + ".tsx")) {
+  if (manifest.slug !== slug || !Array.isArray(manifest.files) || !manifest.files.includes(slug + ".tsx")) {
     throw Error("Invalid premium manifest");
   }
 

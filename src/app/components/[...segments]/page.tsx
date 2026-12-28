@@ -9,6 +9,7 @@ import { registry } from "@/data/registryData";
 import { registryMeta } from "@/data/registryMeta";
 import { GITHUB_URL, isPremiumSlug, PACKAGE_VERSION, SITE_NAME, SITE_URL } from "@/lib/site-config";
 import { extractComponentPropsSpec } from "@/lib/component-props";
+import { live } from "@/lib/premium/mode";
 
 interface PageProps {
   params: Promise<{
@@ -126,7 +127,9 @@ export default async function Page(props: PageProps) {
         ? registryMeta[component.slug]
         : undefined;
 
-      const initialSourceCode = registryEntry?.files?.[0]?.content?.trim() || "";
+      const initialSourceCode = isPremiumSlug(component.slug)
+        ? ""
+        : registryEntry?.files?.[0]?.content?.trim() || "";
       const dependencies = metaEntry?.dependencies || registryEntry?.dependencies || [];
       const targetPath = metaEntry?.files?.[0]?.targetPath || registryEntry?.files?.[0]?.targetPath;
       const propsSpec = extractComponentPropsSpec(component.slug, initialSourceCode, targetPath);
@@ -164,6 +167,7 @@ export default async function Page(props: PageProps) {
             targetPath={targetPath}
             propsSpec={propsSpec}
             isPremium={isPremiumSlug(component.slug)}
+            purchasesPaused={process.env.VERCEL_ENV === "production" && !live()}
           />
         </>
       );

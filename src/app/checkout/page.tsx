@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isPremiumSlug } from "@/lib/site-config";
 import { premiumAdmin } from "@/lib/premium/has-access";
+import { checkoutEnabled } from "@/lib/premium/mode";
 
 export const dynamic = "force-dynamic";
 export const metadata = {title:"Checkout", robots:{index:false}};
@@ -26,12 +27,14 @@ export default async function CheckoutIndex({ searchParams }: {
   if (!user) {
     return <main className="mx-auto max-w-xl px-5 py-32" role="alert">Sign-in verification is unavailable. Please retry shortly.</main>;
   }
-  const items = await availableProducts().catch(() => null);
+  const enabled = checkoutEnabled(user.id);
+  const items = enabled ? await availableProducts().catch(() => null) : null;
   return <main className="mx-auto max-w-xl space-y-6 px-5 pb-24 pt-32">
     <SessionSync account={user.id} />
     <h1 className="font-display text-3xl font-semibold tracking-tight">Checkout</h1>
-    <p className="text-muted-foreground">Choose a component to compare permanent access with a yearly pass.</p>
-    {!items ? <p role="alert">Pricing could not be loaded. Please refresh.</p> :
+    {enabled && <p className="text-muted-foreground">Choose a component to compare permanent access with a yearly pass.</p>}
+    {!enabled ? <p>New purchases are currently unavailable. <Link className="underline" href="/dashboard">Open my library</Link></p> :
+      !items ? <p role="alert">Pricing could not be loaded. Please refresh.</p> :
       !items.length ? <p>No components are currently available.</p> :
       <ul className="divide-y divide-border border-y border-border">
         {items.map(item => <li key={item.slug}>

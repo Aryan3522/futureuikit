@@ -56,6 +56,7 @@ interface ComponentDetailProps {
     targetPath?: string;
     propsSpec?: ComponentPropsSpec;
     isPremium?: boolean;
+    purchasesPaused?: boolean;
 }
 
 export default function ComponentDetail({
@@ -67,6 +68,7 @@ export default function ComponentDetail({
     targetPath,
     propsSpec,
     isPremium,
+    purchasesPaused = false,
 }: ComponentDetailProps) {
     const premium = isPremium ?? isPremiumSlug(slug);
     const hasPublicCode = !premium && slug !== "icons";
@@ -207,14 +209,16 @@ export default function ComponentDetail({
                                                     <Crown size={14} /> Premium source access
                                                 </div>
                                                 <p className="text-xs text-muted-foreground leading-relaxed">
-                                                    Review pricing and access options for this component.
+                                                    {purchasesPaused
+                                                        ? "New purchases are currently unavailable. Existing owners can sign in to download the source."
+                                                        : "Review pricing and access options for this component."}
                                                 </p>
                                                 <div className="flex flex-wrap gap-2">
                                                     <a
                                                         href={`/checkout/${slug}`}
                                                         className="inline-flex min-h-11 items-center px-5 rounded-lg bg-foreground text-background text-sm font-semibold hover:opacity-90 transition-opacity"
                                                     >
-                                                        Checkout →
+                                                        {purchasesPaused ? "Check access →" : "Checkout →"}
                                                     </a>
                                                 </div>
                                             </div>
