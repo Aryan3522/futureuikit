@@ -36,7 +36,7 @@ export function Checkout({test, account, slug, title, single, yearly, yearlySele
       if (status === "processing") return set("pending");
       if (status) return window.location.reload();
       new Gateway({
-        ...options, name: "Future UI", description: kind === "single" ? title : "Yearly all-access",
+        ...options, name: "MendSpire", description: "Future UI · " + (kind === "single" ? title : "Yearly all-access"),
         modal: { ondismiss: () => set(current => current === "opening" ? "closed" : current) },
         handler: async ({razorpay_payment_id, razorpay_signature}: Result) => {
           set("checking");
@@ -78,7 +78,8 @@ export function Checkout({test, account, slug, title, single, yearly, yearlySele
       <div className="flex items-center justify-between border-t border-dashed border-border pt-5">
         <span>Total today</span><strong className="text-xl tabular-nums">{money(amount)}</strong>
       </div>
-      <p className="text-sm text-muted-foreground">One payment. No automatic renewal.</p>
+      <p className="text-sm text-muted-foreground">Future UI is billed by MendSpire. One payment. No automatic renewal. Public previews are free. Opening or downloading premium source affects eligibility for accidental-purchase refunds.{" "}
+        <a href="/refunds" className="underline underline-offset-4">Cancellation and refund policy</a></p>
       <button disabled={busy} onClick={pay} className="w-full rounded-lg bg-foreground py-3 font-medium text-background disabled:opacity-60 cursor-pointer">
         {state === "loading" ? "Loading Razorpay…" : state === "checking" ? "Verifying payment…" : state === "opening" ? "Opening Razorpay…" : state === "pending" ? "Awaiting confirmation" : (test ? "Test payment · " : "Pay ") + money(amount)}
       </button>

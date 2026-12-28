@@ -1,5 +1,6 @@
 "use client";
 
+import { PremiumSource } from "./premium-source";
 import { TestHistory } from "./test-history";
 import type { TestOrder } from "@/lib/premium/test-orders";
 import React, { useMemo, useState } from "react";
@@ -668,7 +669,7 @@ export function DashboardClient({
 
                             {item.isPremium ? (
                               isOwned ? (
-                                <a className="text-sm underline underline-offset-4" download href={`/api/premium/${item.slug}?download=1`}>Download source</a>
+                                <PremiumSource key={item.slug} slug={item.slug} />
                               ) : (
                                 <Link className="text-sm underline underline-offset-4" href={`/checkout/${item.slug}`}>View pricing</Link>
                               )

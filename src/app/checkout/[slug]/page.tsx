@@ -1,3 +1,4 @@
+import { PremiumSource } from "@/components/internal/premium-source";
 import { checkoutEnabled, live } from "@/lib/premium/mode";
 import { SessionSync } from "../session-sync";
 import Link from "next/link";
@@ -37,8 +38,7 @@ export default async function CheckoutPage({params, searchParams}: {params: Prom
         <h2 className="font-semibold">Test payment verified</h2>
         <p className="text-sm text-muted-foreground">Your test account has download access in this sandbox.</p>
       </div>}
-      {owned && <a download href={"/api/premium/" + slug + "?download=1"}
-        className="inline-block rounded-lg bg-foreground px-5 py-3 text-background">Download source (.json)</a>}
+      {owned && <PremiumSource key={slug} slug={slug} />}
       {!access ? <p role="alert">We couldn’t verify your access. Please refresh before continuing.</p>
         : !enabled ? !owned && <p>New purchases are currently unavailable. You can still download components you own from your library.</p>
         : !prices ? !owned && <p role="alert">Pricing is temporarily unavailable. No payment was started.</p>
