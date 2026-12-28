@@ -10,7 +10,7 @@ import { CodeBlock } from "@/components/shared/codeBlock";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { BrowserWindow } from "@/components/ui/browser-window";
 import type { ComponentPropsSpec } from "@/lib/component-props";
-import { DISCORD_URL, isPremiumSlug } from "@/lib/site-config";
+import { isPremiumSlug } from "@/lib/site-config";
 
 const COLOR_DOT_CLASSES: Record<string, string> = {
     default: "bg-foreground border border-border",
@@ -204,19 +204,17 @@ export default function ComponentDetail({
                                         {premium ? (
                                             <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 flex flex-col gap-3">
                                                 <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                                                    <Crown size={14} /> Included in Premium Plans
+                                                    <Crown size={14} /> Premium source access
                                                 </div>
                                                 <p className="text-xs text-muted-foreground leading-relaxed">
-                                                    This flagship component is part of Future UI&apos;s monthly &amp; yearly Premium plans and is not distributed via the free public CLI.
+                                                    Review pricing and access options for this component.
                                                 </p>
                                                 <div className="flex flex-wrap gap-2">
                                                     <a
-                                                        href={DISCORD_URL}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-mono font-semibold hover:opacity-90 transition-opacity"
+                                                        href={`/checkout/${slug}`}
+                                                        className="inline-flex min-h-11 items-center px-5 rounded-lg bg-foreground text-background text-sm font-semibold hover:opacity-90 transition-opacity"
                                                     >
-                                                        Join Discord for Access →
+                                                        Checkout →
                                                     </a>
                                                 </div>
                                             </div>

@@ -1,8 +1,10 @@
+import { authConfig } from "./config";
 import { createBrowserClient } from "@supabase/ssr";
 
 export function createClient() {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const { url, key } = authConfig();
+  return createBrowserClient(url, key, {
+    isSingleton: typeof window !== "undefined",
+    auth: { persistSession: true, autoRefreshToken: typeof window !== "undefined" },
+  });
 }

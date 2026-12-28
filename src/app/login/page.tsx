@@ -1,8 +1,9 @@
 "use client";
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
+import { checkoutReturn } from "@/lib/premium/return-path";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AuthShell } from "@/components/internal/auth-shell";
@@ -26,7 +27,9 @@ function AuthRedirectToast() {
         color: "indigo",
       });
       if (typeof window !== "undefined") {
-        window.history.replaceState(null, "", "/login");
+        const url = new URL(window.location.href);
+        url.searchParams.delete("reason");
+        window.history.replaceState(null, "", url);
       }
     }
   }, [searchParams, toast]);
@@ -35,7 +38,7 @@ function AuthRedirectToast() {
 }
 
 export default function LoginPage() {
-  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -53,8 +56,7 @@ export default function LoginPage() {
       setError(error.message);
       return;
     }
-    router.push("/dashboard");
-    router.refresh();
+    window.location.replace(checkoutReturn(new URLSearchParams(window.location.search)));
   }
 
   return (

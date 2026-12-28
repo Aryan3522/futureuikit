@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/search-input";
+import { useToast } from "@/hooks/use-toast";
 import { createClient } from "@/lib/supabase-ssr/client";
 import { cn } from "@/lib/utils";
 import { componentsList } from "@/data/component-library-data";
@@ -476,6 +477,7 @@ export const Header = React.memo(
       };
       const pathname = usePathname();
       const router = useRouter();
+      const { toast } = useToast();
 
       useEffect(() => {
         const handle = requestAnimationFrame(() => setMounted(true));
@@ -486,13 +488,7 @@ export const Header = React.memo(
         let subscription: { unsubscribe: () => void } | null = null;
         try {
           const supabase = createClient();
-          supabase.auth.getUser().then(({ data }) => {
-            setUser(data.user ?? null);
-            setAuthChecked(true);
-          }).catch(() => {
-            setAuthChecked(true);
-          });
-
+          // INITIAL_SESSION and later changes arrive in order on the shared client.
           const { data } = supabase.auth.onAuthStateChange((_event, session) => {
             setUser(session?.user ?? null);
             setAuthChecked(true);
@@ -509,12 +505,11 @@ export const Header = React.memo(
 
       const handleSignOut = async () => {
         try {
-          await createClient().auth.signOut();
-        } finally {
-          setUser(null);
-          setIsOpen(false);
-          router.push("/");
-          router.refresh();
+          const { error } = await createClient().auth.signOut({scope:"local"});
+          if (error) throw error;
+          window.location.replace("/");
+        } catch {
+          toast({title:"Sign out failed. Check your connection and retry."});
         }
       };
 
@@ -687,7 +682,7 @@ export const Header = React.memo(
                 />
 
                 {/* Auth CTA (Logged out) or User Avatar Menu (Logged in) */}
-                {authChecked && user ? (
+                {!authChecked ? <span aria-hidden className="inline-block size-9" /> : user ? (
                   <DropdownMenu variant="clean">
                     <DropdownMenuTrigger asChild>
                       <button
@@ -907,7 +902,7 @@ export const Header = React.memo(
                   </nav>
 
                   {/* Mobile Auth Actions */}
-                  {authChecked && user ? (
+                  {!authChecked ? null : user ? (
                     <div className="space-y-3 pt-4 border-t border-border/50">
                       <div className="flex items-center gap-3 px-2">
                         <Avatar

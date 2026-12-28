@@ -1,3 +1,6 @@
+import { checkoutEnabled, live } from "@/lib/premium/mode";
+import { testHistory } from "@/lib/premium/checkout";
+import { library } from "@/lib/premium/has-access";
 import React from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-ssr/server";
@@ -53,13 +56,10 @@ export default async function DashboardPage({
   const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
   const rawPrefs = (meta.preferences ?? {}) as Record<string, unknown>;
 
-  const planRaw = meta.plan;
-  const plan: DashboardUserSummary["plan"] =
-    planRaw === "monthly" || planRaw === "yearly" ? planRaw : "free";
-
-  const ownedSlugs = Array.isArray(meta.owned_components)
-    ? meta.owned_components.filter((s): s is string => typeof s === "string")
-    : [];
+  const access = await library(user.id).catch(() => null);
+  const kind = access?.[0]?.plan_kind;
+  const plan = kind === "monthly" || kind === "yearly" || kind === "lifetime_bundle" ? kind : "free";
+  const ownedSlugs = access?.map(row => row.slug) ?? [];
 
   const favorites = Array.isArray(rawPrefs.favorites)
     ? rawPrefs.favorites.filter((s): s is string => typeof s === "string")
@@ -75,6 +75,8 @@ export default async function DashboardPage({
       "Builder",
     plan,
     ownedSlugs,
+    isTest: !live(),
+    testOrders: checkoutEnabled(user.id) ? await testHistory(user.id).catch(() => null) : undefined,
     preferences: {
       autopay: Boolean(rawPrefs.autopay ?? false),
       billingCycle:
@@ -106,6 +108,8 @@ export default async function DashboardPage({
   };
 
   return (
+    <>
+    {!access && <p role="alert" className="pt-24 text-center">Paid access could not be loaded. Refresh before purchasing.</p>}
     <DashboardClient
       user={userSummary}
       items={items}
@@ -113,5 +117,6 @@ export default async function DashboardPage({
       paidCount={paidCount}
       initialSection={initialSection}
     />
+    </>
   );
 }

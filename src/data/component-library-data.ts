@@ -1412,6 +1412,17 @@ export default function AdvancedSearch() {
 
  ,
  {
+ id: 999,
+ title:"BMW M4",
+ type:"3D",
+ slug:"bmw-m4",
+ category:"layout",
+ description:"An interactive BMW M4 viewer with orbit controls and cinematic lighting.",
+ details:["Rotate the model with orbit controls.", "Requires the model at /models/m4.glb."],
+ codes:{next:'import { BmwM4 } from "@/components/ui/bmw-m4";\n\nexport default function Example() { return <BmwM4 />; }'},
+ usage:["Place the model in public/models/m4.glb."],
+ },
+ {
  id: 50,
  title:"Kanban Board",
  type:"Board",

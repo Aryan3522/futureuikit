@@ -45,3 +45,27 @@ next-env.d.ts
 
 # local planning / notes (not pushed to GitHub)
 /NEXT_STEPS.local.md
+
+# Private preview modules from futureui-pro
+/src/data/registryData.backup.ts
+/src/components/ui/ai-chat.tsx
+/src/components/ui/automotive-carousel.tsx
+/src/components/ui/bmw-m4.tsx
+/src/components/ui/browser-window.tsx
+/src/components/ui/calculator.tsx
+/src/components/ui/cinematic-error.tsx
+/src/components/ui/command-palette.tsx
+/src/components/ui/dynamic-form.tsx
+/src/components/ui/filter-builder.tsx
+/src/components/ui/form-builder.tsx
+/src/components/ui/icon-cloud.tsx
+/src/components/ui/kanban.tsx
+/src/components/ui/noir-hero-3d.tsx
+/src/components/ui/otp-verification.tsx
+/src/components/ui/particles.tsx
+/src/components/ui/project-deck.tsx
+/src/components/ui/puzzle-video.tsx
+/src/components/ui/rich-text-editor.tsx
+/src/components/ui/scifi-helmet.tsx
+/src/components/ui/terminal.tsx
+/src/components/ui/workflow-builder.tsx

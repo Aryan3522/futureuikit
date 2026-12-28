@@ -1,9 +1,7 @@
-import { createClient } from '@supabase/supabase-js'
+import { createClient } from "./supabase-ssr/client";
+import { supabaseUrl, supabaseKey } from "./supabase-ssr/config";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-
-// Only initialize if the keys are present to avoid crashing build/dev
-export const supabase = (supabaseUrl && supabaseAnonKey) 
-  ? createClient(supabaseUrl, supabaseAnonKey)
+// Testimonials share the header's cookie-backed client and refresh lock.
+export const supabase = typeof window !== "undefined" && supabaseUrl && supabaseKey
+  ? createClient()
   : null;
