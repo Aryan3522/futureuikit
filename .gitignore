@@ -47,6 +47,7 @@ next-env.d.ts
 /NEXT_STEPS.local.md
 
 # Private preview modules from futureui-pro
+/src/data/registryData.backup.ts
 /src/components/ui/ai-chat.tsx
 /src/components/ui/automotive-carousel.tsx
 /src/components/ui/bmw-m4.tsx
