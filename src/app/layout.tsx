@@ -10,9 +10,11 @@ import { Metadata, Viewport } from "next";
 import { Agentation } from "agentation";
 import { getRegistryStats } from "@/lib/registry-stats";
 import {
+  BILLING_EMAIL,
   DISCORD_URL,
   GITHUB_URL,
   LICENSE_URL,
+  MENDSPIRE_URL,
   LINKEDIN_URL,
   NPM_URL,
   PACKAGE_VERSION,
@@ -62,7 +64,7 @@ export const metadata: Metadata = {
   // ─── Authorship & Canonical ──────────────────────────────────────────────────
   authors: [{ name: "Aryan Hooda", url: GITHUB_URL }],
   creator: "Aryan Hooda",
-  publisher: SITE_NAME,
+  publisher: "MendSpire",
   category: "Technology",
   alternates: {
     canonical: "/",
@@ -182,9 +184,9 @@ const jsonLd = {
   },
   publisher: {
     "@type": "Organization",
-    name: SITE_NAME,
-    url: SITE_URL,
-    sameAs: [GITHUB_URL, NPM_URL, DISCORD_URL, LINKEDIN_URL],
+    "@id": MENDSPIRE_URL + "#organization",
+    name: "MendSpire",
+    url: MENDSPIRE_URL,
   },
   datePublished: PUBLISHED_DATE,
   dateModified: UPDATED_DATE,
@@ -228,7 +230,19 @@ export default function RootLayout({
           <div className="flex flex-col min-h-screen @container">
             <Header />
             {children}
-            <Footer />
+            <Footer
+              refundHref="/refunds"
+              attribution={
+                <span className="inline-flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  <a href={MENDSPIRE_URL} className="font-medium text-foreground hover:underline underline-offset-4">
+                    A product by MendSpire
+                  </a>
+                  <a href={"mailto:" + BILLING_EMAIL} className="text-muted-foreground hover:underline underline-offset-4">
+                    {BILLING_EMAIL}
+                  </a>
+                </span>
+              }
+            />
           </div>
           {process.env.NODE_ENV === "development" && <Agentation />}
         </AppProviders>

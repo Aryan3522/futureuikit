@@ -1,4 +1,6 @@
-"use client";
+import { BILLING_EMAIL, MENDSPIRE_URL } from "@/lib/site-config";
+
+export const metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
 
 import React from "react";
 import { GlassPanel } from "@/components/ui/glass-panel";
@@ -22,7 +24,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="text-xl text-muted-foreground font-light max-w-2xl mx-auto leading-relaxed">
-            We believe in privacy by design. Transparency and security are at the core of everything we build.
+            Future UI is a product of <a href={MENDSPIRE_URL} className="underline underline-offset-4 text-foreground">MendSpire</a>. MendSpire is the operator and billing entity for Future UI.
           </p>
         </div>
 
@@ -36,10 +38,17 @@ export default function PrivacyPage() {
             </div>
             <div className="space-y-4 text-muted-foreground leading-relaxed relative z-10">
               <p>
-                <strong>Future UI</strong> is a set of open-source components that you install into your own projects. We do not track you, we do not collect your personal data, and we do not monitor how you use the components.
+                When you sign in, MendSpire uses account information such as your email address and user ID to authenticate you and manage your access to Future UI.
               </p>
               <p>
-                When you visit our website, we use basic, privacy-preserving analytics to understand general traffic patterns. This data is fully anonymized and cannot be traced back to any individual user.
+                For purchases, MendSpire uses order IDs, payment references, amounts and transaction status to verify payments, provide access and handle billing enquiries or refunds.
+              </p>
+              <p>
+                For premium source requests, MendSpire records your account ID, the component and release,
+                the time, the action (view or download), and the associated order where available.
+                We use these records to manage access, investigate delivery issues and review refund requests.
+                The website also reports when it displays the code or starts a download.
+                Public component previews and free components do not count as premium source access.
               </p>
             </div>
           </GlassPanel>
@@ -53,7 +62,7 @@ export default function PrivacyPage() {
             </div>
             <div className="space-y-4 text-muted-foreground leading-relaxed relative z-10">
               <p>
-                We do not sell, trade, or otherwise transfer your information to outside parties. Our website may link to third-party services (such as GitHub or Discord) which have their own independent privacy policies. We hold no responsibility or liability for the content and activities of these linked sites.
+                Future UI uses Supabase for account and order records and Razorpay for payment processing. When you use external services such as GitHub or Discord, their own privacy policies apply.
               </p>
             </div>
           </GlassPanel>
@@ -67,10 +76,13 @@ export default function PrivacyPage() {
             </div>
             <div className="space-y-4 text-muted-foreground leading-relaxed relative z-10">
               <p>
-                Because we do not collect your personal data, there is no data for us to delete or modify upon request. If you communicate with us via email or Discord, those platforms will govern the retention of those messages according to their respective policies.
+                To ask about your account information or request a correction or deletion, contact MendSpire. Please do not post private account or payment details in public channels.
               </p>
-              <p className="pt-4 text-sm opacity-70">
-                Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              <p>
+                Email MendSpire at{" "}
+                <a className="underline underline-offset-4 break-all" href={"mailto:" + BILLING_EMAIL}>
+                  {BILLING_EMAIL}
+                </a>.
               </p>
             </div>
           </GlassPanel>

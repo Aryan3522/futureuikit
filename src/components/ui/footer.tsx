@@ -119,6 +119,8 @@ export interface FooterProps extends React.HTMLAttributes<HTMLElement> {
   theme?: FooterTheme;
   shape?: FooterShape;
   spacing?: FooterSpacing;
+  attribution?: React.ReactNode;
+  refundHref?: string;
   brandName?: string;
   tagline?: string;
   statusLabel?: string;
@@ -331,6 +333,8 @@ export const Footer = React.memo(
         theme = "default",
         shape = "default",
         spacing = "default",
+        attribution,
+        refundHref,
         brandName = "FUTURE_UI",
         tagline = "Motion-first React 19 & Tailwind CSS 4 components. Source-owned via CLI with zero runtime overhead.",
         statusLabel = "Registry Online · MIT",
@@ -630,7 +634,7 @@ export const Footer = React.memo(
             <div className="pt-6 border-t border-border/60 flex flex-col @3xl:flex-row justify-between items-start @3xl:items-center gap-4">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span className="font-mono text-xs text-muted-foreground/80">
-                  © {new Date().getFullYear()} FUTURE UI. PRECISION ENGINEERED.
+                  © {new Date().getFullYear()} FUTURE UI.
                 </span>
                 <span
                   aria-hidden="true"
@@ -639,7 +643,7 @@ export const Footer = React.memo(
                   ·
                 </span>
                 <span className="font-mono text-xs text-muted-foreground/60">
-                  React 19 · Next.js · Tailwind CSS 4
+                  {attribution ?? "React 19 · Next.js · Tailwind CSS 4"}
                 </span>
               </div>
 
@@ -662,6 +666,15 @@ export const Footer = React.memo(
                 >
                   Terms
                 </Link>
+
+                {refundHref && (
+                  <Link href={refundHref} className={cn(
+                    "font-mono text-xs text-muted-foreground transition-colors min-h-11 inline-flex items-center",
+                    activeTheme.hoverText
+                  )}>
+                    Cancellation &amp; refunds
+                  </Link>
+                )}
 
                 {showBackToTop && (
                   <button

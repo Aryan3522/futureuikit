@@ -4,6 +4,8 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_APP_URL || "https://futureuikit.vercel.app"
 ).replace(/\/+$/, "");
 
+export const BILLING_EMAIL = "mendspire.support@gmail.com";
+export const MENDSPIRE_URL = "https://mendspire.vercel.app/";
 export const SITE_NAME = "Future UI";
 export const PACKAGE_NAME = pkg.name;
 export const PACKAGE_VERSION = pkg.version;

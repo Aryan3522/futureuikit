@@ -1,4 +1,6 @@
-"use client";
+import { BILLING_EMAIL, MENDSPIRE_URL } from "@/lib/site-config";
+
+export const metadata = { title: "Terms of Service", alternates: { canonical: "/terms" } };
 
 import React from "react";
 import { GlassPanel } from "@/components/ui/glass-panel";
@@ -22,7 +24,7 @@ export default function TermsPage() {
             Terms of Service
           </h1>
           <p className="text-xl text-muted-foreground font-light max-w-2xl mx-auto leading-relaxed">
-            Simple, developer-friendly terms designed to let you build without limits or unnecessary restrictions.
+            Future UI is a product of <a href={MENDSPIRE_URL} className="underline underline-offset-4 text-foreground">MendSpire</a>. MendSpire is the operator and billing entity for Future UI.
           </p>
         </div>
 
@@ -36,10 +38,19 @@ export default function TermsPage() {
             </div>
             <div className="space-y-4 text-muted-foreground leading-relaxed relative z-10">
               <p>
-                <strong>Future UI</strong> is free and open-source. You are granted permission to use the components in any personal, commercial, or enterprise projects without needing to provide attribution (though it is always appreciated).
+                The free Future UI components are available under their published license. Check the license included with each component for usage and attribution requirements.
               </p>
               <p>
-                You may modify, distribute, and build upon the components as you see fit. However, you may not repackage the library as your own competing UI library or component marketplace.
+                When paid services launch, a single-component purchase will provide permanent access to that component.
+                A yearly pass will cover the active premium catalog for one year. Each is a one-time payment with no automatic renewal.
+                MendSpire handles billing and refund requests. See the <a href="/refunds" className="underline underline-offset-4">cancellation and refund policy</a>.
+              </p>
+              <p>
+                Premium source is licensed for your own projects and client work. Do not share account credentials, resell or redistribute the source as a standalone product, or use it to create a competing library.
+                A full refund ends the license granted by that purchase. Stop using and delete copies covered only by the refunded license. Free components retain their published licenses.
+              </p>
+              <p>
+                We record premium source views and downloads. Opening source code or downloading it affects voluntary refunds for accidental purchases. Public previews do not.
               </p>
             </div>
           </GlassPanel>
@@ -72,8 +83,11 @@ export default function TermsPage() {
               <p>
                 When participating in the Future UI community (such as GitHub discussions, issues, or Discord), you agree to treat others with respect and maintain a welcoming environment for developers of all skill levels.
               </p>
-              <p className="pt-4 text-sm opacity-70">
-                Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+              <p>
+                Email MendSpire at{" "}
+                <a className="underline underline-offset-4 break-all" href={"mailto:" + BILLING_EMAIL}>
+                  {BILLING_EMAIL}
+                </a>.
               </p>
             </div>
           </GlassPanel>

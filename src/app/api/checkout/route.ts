@@ -4,6 +4,8 @@ import { createClient } from "@/lib/supabase-ssr/server";
 import { premiumAdmin } from "@/lib/premium/has-access";
 import { offers, refreshOrder, razorpay, reconcile } from "@/lib/premium/checkout";
 import { signed } from "@/lib/premium/verification";
+import { getPremiumSource } from "@/lib/premium/get-premium-source";
+import { isPremiumSlug } from "@/lib/site-config";
 
 export async function POST(req: Request) {
   const fail = (status: number) => Response.json({ error: "Checkout unavailable" }, { status });
@@ -32,11 +34,31 @@ export async function POST(req: Request) {
     if (body.account !== user.id) return fail(409);
     const { slug, kind } = body;
     if (kind !== "single" && kind !== "yearly") return fail(400);
-    if (typeof slug !== "string") return fail(400);
+    if (typeof slug !== "string" || !isPremiumSlug(slug)) return fail(400);
     const prices = await offers(user.id, slug);
     const amount = kind === "single" ? prices.single : prices.yearly;
-    if (!amount || amount !== body.amount) return fail(409);
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount !== body.amount) return fail(409);
     const single = kind === "single";
+    // Avoid collecting payment for a package we cannot currently deliver.
+    let products: string[] = [slug];
+    if (!single) {
+      const catalog = await admin.from("premium_components").select("slug").eq("active", true);
+      if (catalog.error || !catalog.data.length) return fail(503);
+      products = catalog.data.map(row => row.slug);
+      if (!products.includes(slug)) return fail(409);
+    }
+    const available = await Promise.all(products.map(async product =>
+      isPremiumSlug(product) && Boolean(await getPremiumSource(product))
+    ));
+    if (!available.every(Boolean)) return fail(503);
+    // An interrupted request can leave a reservation without a provider order.
+    // Only expire unattached rows. A returned Razorpay order must be reconciled.
+    const stale = await admin.from("checkout_orders").update({status:"failed"})
+      .eq("mode", orderMode()).eq("user_id", user.id).eq("status","pending")
+      .eq(single ? "slug" : "plan_id", single ? slug : "yearly")
+      .is("provider_order",null).is("payment_id",null)
+      .lt("created_at",new Date(Date.now() - 15 * 60_000).toISOString());
+    if (stale.error) return fail(503);
     const inserted = await admin.from("checkout_orders").insert({
       mode: orderMode(), user_id: user.id, slug: single ? slug : null, plan_id: single ? null : "yearly", amount
     }).select().single();
@@ -52,7 +74,8 @@ export async function POST(req: Request) {
       if (!order) throw inserted.error;
       try {
         const remote = await razorpay("orders", { amount, currency: "INR", receipt: order.id });
-        if (!remote.id || remote.amount !== amount || remote.currency !== "INR") throw Error("Invalid order");
+        if (!/^order_[a-zA-Z0-9]+$/.test(remote.id) || remote.amount !== amount ||
+            remote.currency !== "INR" || remote.receipt !== order.id) throw Error("Invalid order");
         const saved = await admin.from("checkout_orders").update({provider_order: remote.id})
           .eq("id",order.id).eq("status","pending").select().single();
         if (!saved.data) throw saved.error;

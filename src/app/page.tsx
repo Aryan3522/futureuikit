@@ -636,8 +636,7 @@ export default function Home() {
                 </h3>
                 <p className="font-display text-muted-foreground">
                   Built on <strong className="text-foreground font-medium">Radix UI</strong> primitives. Use {registryStats.registryCount}{" "}
-                  components free under MIT, or unlock {registryStats.premiumCount} flagship paid components
-                  with a monthly or yearly plan.
+                  components free under MIT. Premium services are in development.
                 </p>
               </GlassPanel>
             </TiltPanel>

@@ -5,10 +5,10 @@ import { isPremiumSlug } from "@/lib/site-config";
 
 import { checkoutEnabled, live, orderMode, sandbox } from "./mode";
 
-export async function offers(userId: string, slug: string) {
+export async function offers(userId: string, slug: string, existingAccess?: Awaited<ReturnType<typeof library>>) {
   if (!isPremiumSlug(slug)) throw Error("Unknown product");
-  const [access, history] = await Promise.all([library(userId), testHistory(userId)]);
-  const simulated = testAccess(sandbox(userId) ? history : [], slug);
+  const access = existingAccess ?? await library(userId);
+  const simulated = testAccess(sandbox(userId) ? await testHistory(userId) : [], slug);
   const owned = access.some(item => item.slug === slug);
   const admin = premiumAdmin();
   const [catalog, component, year] = await Promise.all([
