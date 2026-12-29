@@ -56,7 +56,7 @@ export interface ScrollTextRevealProps
   offset?: NonNullable<Parameters<typeof useScroll>[0]>["offset"];
 }
 
-export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = React.memo(
+export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = React.memo<ScrollTextRevealProps>(
   ({
     children,
     className,

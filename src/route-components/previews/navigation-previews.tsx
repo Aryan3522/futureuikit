@@ -1,28 +1,20 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+
 import React, { useState } from "react";
 import { Header } from "@/components/internal/header";
 import { NavMenu } from "@/components/ui/nav-menu";
 import { SidebarButton } from "@/components/ui/sidebar-button";
 import { Accordion } from "@/components/ui/accordion";
 import { Dock, DockItem, DockDivider } from "@/components/ui/dock";
-import { 
-  CommandPalette, 
-  CommandInput, 
-  CommandList, 
-  CommandEmpty, 
-  CommandGroup, 
-  CommandItem, 
-  CommandSeparator, 
-  CommandShortcut 
-} from "@/components/ui/command-palette";
+
 import { GlobalBreadcrumb } from "@/components/internal/global-breadcrumb";
 import ComponentPageSidebar from "@/components/internal/ComponentPageSidebar";
 import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewContainer";
-import { usePreviewMode } from "../preview-engine/preview-context";
-import { cn } from "@/lib/utils";
-import { Home, User, Settings, Mail, Bell, Search, Monitor, Plus, Filter, MessageSquare, Compass } from "lucide-react";
+
+import { Home, Settings, Mail, Bell, Search, MessageSquare } from "lucide-react";
 
 export const HeaderPreview: React.FC = () => {
     const [previewColor, setPreviewColor] = React.useState<any>("default");
@@ -473,227 +465,7 @@ export const DockPreview: React.FC = () => {
   );
 };
 
-export const CommandPalettePreview: React.FC = () => {
-  const [previewColor, setPreviewColor] = React.useState<any>("default");
-  const [previewVariant, setPreviewVariant] = React.useState<any>("default");
-  const [previewShape, setPreviewShape] = React.useState<any>("default");
-  const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
-  const [position, setPosition] = React.useState<
-    "center" | "top" | "bottom" | "top-left" | "top-right" | "bottom-left" | "bottom-right"
-  >("center");
-  const mode = usePreviewMode();
-  const [open, setOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    if (mode !== "playground") return;
-    const down = (e: KeyboardEvent) => {
-      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
-        e.preventDefault();
-        setOpen((prev) => !prev);
-      }
-    };
-    document.addEventListener("keydown", down);
-    return () => document.removeEventListener("keydown", down);
-  }, [mode]);
-
-  const cmdPill = (active: boolean, uppercase = false) =>
-    cn(
-      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
-      uppercase ? "uppercase" : "capitalize",
-      active
-        ? "bg-background text-foreground ring-1 ring-border"
-        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-    );
-
-  const positions = [
-    { id: "center", label: "Center" },
-    { id: "top", label: "Top" },
-    { id: "bottom", label: "Bottom" },
-    { id: "top-left", label: "Top Left" },
-    { id: "top-right", label: "Top Right" },
-    { id: "bottom-left", label: "Bottom Left" },
-    { id: "bottom-right", label: "Bottom Right" },
-  ] as const;
-
-  return (
-    <PreviewContainer
-      title="Command Palette"
-      description="A powerful command palette for rapid navigation with premium animations and theming."
-      variantLabel="Style Variant"
-      colors={DEFAULT_COLORS}
-      activeColor={previewColor}
-      onColorChange={setPreviewColor}
-      variants={["default", "compact", "floating", "glass", "spotlight"]}
-      activeVariant={previewVariant}
-      onVariantChange={setPreviewVariant}
-      extraControls={
-        <div className="flex flex-col gap-5 w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Position</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {positions.map((pos) => (
-                <button
-                  key={pos.id}
-                  type="button"
-                  onClick={() => setPosition(pos.id)}
-                  className={cmdPill(position === pos.id)}
-                >
-                  {pos.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setPreviewShape(s)} className={cmdPill(previewShape === s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setPreviewSpacing(s)} className={cmdPill(previewSpacing === s, true)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      }
-    >
-      <div className="flex flex-col items-center justify-center w-full h-full min-h-75 gap-3">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className={cn(
-            "w-full max-w-md px-5 py-4 border flex items-center justify-between gap-4 cursor-pointer active:scale-[0.985] transition-[border-color,background-color,transform] duration-150 group bg-card",
-            previewShape === "square"
-              ? "rounded-none"
-              : previewShape === "rounded"
-                ? "rounded-3xl"
-                : previewShape === "sharp"
-                  ? "rounded-md"
-                  : "rounded-2xl",
-            previewColor === "blue"
-              ? "border-blue-500/45 hover:border-blue-500/80 hover:bg-blue-500/5"
-              : previewColor === "emerald"
-                ? "border-emerald-500/45 hover:border-emerald-500/80 hover:bg-emerald-500/5"
-                : previewColor === "rose"
-                  ? "border-rose-500/45 hover:border-rose-500/80 hover:bg-rose-500/5"
-                  : previewColor === "amber"
-                    ? "border-amber-500/50 hover:border-amber-500/85 hover:bg-amber-500/5"
-                    : previewColor === "violet"
-                      ? "border-violet-500/45 hover:border-violet-500/80 hover:bg-violet-500/5"
-                      : previewColor === "indigo"
-                        ? "border-indigo-500/45 hover:border-indigo-500/80 hover:bg-indigo-500/5"
-                        : previewColor === "sky"
-                          ? "border-sky-500/45 hover:border-sky-500/80 hover:bg-sky-500/5"
-                          : previewColor === "slate"
-                            ? "border-slate-500/45 hover:border-slate-500/80 hover:bg-slate-500/5"
-                            : previewColor === "orange"
-                              ? "border-orange-500/45 hover:border-orange-500/80 hover:bg-orange-500/5"
-                              : "border-border hover:border-foreground/40 hover:bg-muted/30"
-          )}
-        >
-          <span className="flex items-center gap-3 text-muted-foreground group-hover:text-foreground transition-colors min-w-0">
-            <Search className="w-4 h-4 shrink-0 opacity-70 group-hover:opacity-100 transition-opacity" />
-            <span className="flex flex-col items-start text-left min-w-0">
-              <span className="text-sm font-medium tracking-tight truncate">Open Command Palette…</span>
-              <span className="font-mono text-[10px] text-muted-foreground capitalize truncate">
-                {previewVariant} · {previewColor} · {previewShape} · {previewSpacing} · {position.replace("-", " ")}
-              </span>
-            </span>
-          </span>
-          <kbd className="shrink-0 inline-flex items-center justify-center rounded-md border border-border bg-background px-2 py-1 font-mono text-[10px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-            ⌘K
-          </kbd>
-        </button>
-
-        <CommandPalette
-          open={open}
-          onOpenChange={setOpen}
-          color={previewColor}
-          variant={previewVariant}
-          shape={previewShape}
-          spacing={previewSpacing}
-          position={position}
-          className={cn(
-            "fui-cmd-palette",
-            `fui-cmd-pos-${position}`,
-            `fui-cmd-v-${previewVariant}`,
-            `fui-cmd-c-${previewColor}`,
-            `fui-cmd-s-${previewShape}`,
-            `fui-cmd-sp-${previewSpacing}`
-          )}
-        >
-          <CommandInput placeholder="Type a command or search…" />
-          <CommandList>
-            <CommandEmpty>No matching commands found.</CommandEmpty>
-            <CommandGroup heading="Suggestions">
-              <CommandItem onSelect={() => setOpen(false)}>
-                <Monitor className="h-4 w-4" />
-                <span>Dashboard</span>
-                <CommandShortcut className="fui-cmd-kbd">⌘D</CommandShortcut>
-              </CommandItem>
-              <CommandItem onSelect={() => setOpen(false)}>
-                <Compass className="h-4 w-4" />
-                <span>Explore Components</span>
-                <CommandShortcut className="fui-cmd-kbd">⌘E</CommandShortcut>
-              </CommandItem>
-              <CommandItem onSelect={() => setOpen(false)}>
-                <MessageSquare className="h-4 w-4" />
-                <span>Send Feedback</span>
-              </CommandItem>
-            </CommandGroup>
-            <CommandSeparator />
-            <CommandGroup heading="Settings">
-              <CommandItem onSelect={() => setOpen(false)}>
-                <User className="h-4 w-4" />
-                <span>Profile</span>
-                <CommandShortcut className="fui-cmd-kbd">⌘P</CommandShortcut>
-              </CommandItem>
-              <CommandItem onSelect={() => setOpen(false)}>
-                <Bell className="h-4 w-4" />
-                <span>Notifications</span>
-                <CommandShortcut className="fui-cmd-kbd">⌘N</CommandShortcut>
-              </CommandItem>
-              <CommandItem onSelect={() => setOpen(false)}>
-                <Settings className="h-4 w-4" />
-                <span>Settings</span>
-                <CommandShortcut className="fui-cmd-kbd">⌘S</CommandShortcut>
-              </CommandItem>
-            </CommandGroup>
-          </CommandList>
-          <div className="fui-cmd-footer">
-            <div className="flex items-center gap-3 font-mono">
-              <span className="inline-flex items-center gap-1.5">
-                <kbd className="rounded border border-border bg-background px-1.5 py-0.5 text-[10px]">↑↓</kbd>
-                <span>Navigate</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <kbd className="rounded border border-border bg-background px-1.5 py-0.5 text-[10px]">↵</kbd>
-                <span>Select</span>
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="inline-flex items-center gap-1.5 font-mono hover:text-foreground transition-colors cursor-pointer"
-            >
-              <kbd className="rounded border border-border bg-background px-1.5 py-0.5 text-[10px]">ESC</kbd>
-              <span>Close</span>
-            </button>
-          </div>
-        </CommandPalette>
-      </div>
-    </PreviewContainer>
-  );
-};
+export const CommandPalettePreview: React.FC = () => <PublicPremiumPreview slug="command-palette" />;
 
 export const GlobalBreadcrumbPreview: React.FC = () => {
     const [previewColor, setPreviewColor] = React.useState<any>("default");

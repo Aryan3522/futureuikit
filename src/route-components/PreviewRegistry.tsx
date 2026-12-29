@@ -1,10 +1,12 @@
 "use client";
 
+import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+
 import React from "react";
-import dynamic from "next/dynamic";
+
 import { GithubIcon, LinkedinIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, type ContextMenuShape, type ContextMenuSpacing } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import VelocityMarquee from "@/components/ui/velocity-marquee";
@@ -107,44 +109,6 @@ import {
   InputOTPPreview,
 } from "./previews";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
-const DynamicProjectDeck = dynamic(() => import('@/components/ui/project-deck'), { ssr: false });
-const DynamicPuzzleVideo = dynamic(() => import('@/components/ui/puzzle-video').then((mod) => mod.PuzzleVideo), { ssr: false });
-
-const DEMO_PROJECTS = [
-  {
-    id: "01",
-    title: "Neon Interface",
-    category: "Web App",
-    description: "A dark mode dashboard with vibrant neon accents and fluid animations.",
-    url: "#",
-    media: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&q=80",
-    type: "image" as const,
-    tags: ["React", "Tailwind", "Framer Motion"],
-    accent: "from-purple-500 to-fuchsia-500",
-  },
-  {
-    id: "02",
-    title: "Glacier System",
-    category: "Design System",
-    description: "A clean, frost-glass inspired component library for modern enterprise apps.",
-    url: "#",
-    media: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
-    type: "image" as const,
-    tags: ["Next.js", "Radix UI", "CSS Modules"],
-    accent: "from-blue-500 to-cyan-500",
-  },
-  {
-    id: "03",
-    title: "Volcanic Analytics",
-    category: "Data Viz",
-    description: "Real-time data visualization platform with fiery gradients and high contrast.",
-    url: "#",
-    media: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80",
-    type: "image" as const,
-    tags: ["D3.js", "WebGL", "TypeScript"],
-    accent: "from-orange-500 to-red-500",
-  },
-];
 
 const VELOCITY_MARQUEE_DEMO_ITEMS = [
   {
@@ -871,189 +835,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
       </PreviewContainer>
     );
   },
-  "puzzle-video": function PuzzleVideoPreview() {
-    const [variant, setVariant] = React.useState<"jigsaw" | "jigsaw-uneven" | "glass">("jigsaw");
-    const [aspectRatio, setAspectRatio] = React.useState<"landscape" | "portrait" | "square" | "video">("video");
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-    const [theme, setTheme] = React.useState<"default" | "modern" | "clean" | "futuristic" | "brutal" | "halftone">("default");
-    const [shape, setShape] = React.useState<"default" | "square" | "rounded" | "sharp">("default");
-    const [spacing, setSpacing] = React.useState<"default" | "2x" | "4x" | "6x" | "8x">("default");
-    const [scatterValue, setScatterValue] = React.useState(0.32);
-
-    const pillClass = (active: boolean, uppercase = false) =>
-      cn(
-        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
-        uppercase ? "uppercase" : "capitalize",
-        active
-          ? "bg-background text-foreground ring-1 ring-border"
-          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-      );
-
-    const stageScrollRef = React.useRef<HTMLDivElement>(null);
-
-    const handleStageWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-      // Allow smooth wheel-scrubbing inside the stage without trapping page scroll at ends
-      if (Math.abs(e.deltaY) < 1) return;
-      const next = Math.max(0, Math.min(1, scatterValue + e.deltaY * 0.0012));
-      if (next !== scatterValue) {
-        setScatterValue(Number(next.toFixed(3)));
-      }
-    };
-
-    const pctAssembled = Math.round((1 - scatterValue) * 100);
-
-    return (
-      <PreviewContainer
-        title="Puzzle Video"
-        description="A video player that shatters into physical 3D jigsaw or glass pieces and smoothly reassembles."
-        variantLabel="Puzzle Style"
-        variants={["jigsaw", "jigsaw-uneven", "glass"]}
-        activeVariant={variant}
-        onVariantChange={setVariant}
-        colors={DEFAULT_COLORS}
-        activeColor={previewColor}
-        onColorChange={setPreviewColor}
-        align="center"
-        contentClassName="p-0 overflow-hidden"
-        extraControls={
-          <div className="flex flex-col gap-5 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Theme
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
-                  <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Aspect Ratio
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["video", "square", "portrait"] as const).map((a) => (
-                  <button key={a} type="button" onClick={() => setAspectRatio(a)} className={pillClass(aspectRatio === a)}>
-                    {a === "video" ? "Landscape" : a}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Shape
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Spacing
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
-                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
-                    {sp}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        }
-      >
-        <div
-          ref={stageScrollRef}
-          onWheel={handleStageWheel}
-          className="relative w-full min-h-[420px] sm:min-h-[500px] lg:min-h-[540px] flex flex-col items-center justify-between gap-4 px-5 py-6 sm:px-10 sm:py-8 overflow-hidden bg-background"
-        >
-          {/* Subtle architectural dot backdrop */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none opacity-45"
-            style={{
-              backgroundImage:
-                "radial-gradient(hsl(var(--foreground) / 0.14) 1px, transparent 1px)",
-              backgroundSize: "24px 24px",
-            }}
-          />
-
-          <div className="relative z-10 w-full flex-1 flex items-center justify-center min-h-[300px] sm:min-h-[380px]">
-            <DynamicPuzzleVideo
-              src="/videos/video.mp4"
-              rows={4}
-              cols={4}
-              position="center"
-              variant={variant}
-              aspectRatio={aspectRatio}
-              color={previewColor}
-              theme={theme}
-              shape={shape}
-              spacing={spacing}
-              scatter={scatterValue}
-              className={
-                aspectRatio === "portrait"
-                  ? "max-w-[200px] sm:max-w-[220px]"
-                  : aspectRatio === "square"
-                    ? "max-w-[280px] sm:max-w-[340px]"
-                    : "max-w-3xl"
-              }
-            />
-          </div>
-
-          {/* Interactive Assemble / Scatter HUD bar */}
-          <div
-            className="relative z-30 w-full max-w-md flex items-center gap-3 px-3 py-2 rounded-xl border"
-            style={{
-              backgroundColor: "hsl(var(--background) / 0.88)",
-              borderColor: "hsl(var(--border))",
-              backdropFilter: "blur(10px)",
-              WebkitBackdropFilter: "blur(10px)",
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setScatterValue(scatterValue > 0.05 ? 0 : 0.72)}
-              className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-wider font-medium rounded-lg border border-border transition-colors whitespace-nowrap cursor-pointer"
-              style={{
-                backgroundColor:
-                  scatterValue <= 0.05 ? "hsl(var(--muted))" : "hsl(var(--foreground))",
-                color:
-                  scatterValue <= 0.05 ? "hsl(var(--foreground))" : "hsl(var(--background))",
-              }}
-            >
-              {scatterValue > 0.05 ? "Assemble" : "Scatter"}
-            </button>
-
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={1 - scatterValue}
-              onChange={(e) => setScatterValue(Number((1 - parseFloat(e.target.value)).toFixed(3)))}
-              aria-label="Puzzle assembly progress"
-              className="flex-1 h-1.5 accent-current cursor-pointer"
-              style={{ color: "hsl(var(--foreground))" }}
-            />
-
-            <span className="font-mono text-[11px] tabular-nums text-muted-foreground min-w-[36px] text-right">
-              {pctAssembled}%
-            </span>
-          </div>
-        </div>
-      </PreviewContainer>
-    );
-  },
+  "puzzle-video": () => <PublicPremiumPreview slug="puzzle-video" />,
   "context-menu": function ContextMenuPreview() {
     const [previewVariant, setPreviewVariant] = React.useState<any>("default");
     const [previewColor, setPreviewColor] = React.useState<any>("default");
@@ -1147,57 +929,5 @@ export const PreviewRegistry: PreviewRegistryMap = {
     );
   },
 
-  "project-deck": function ProjectDeckPreview() {
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-    const [shape, setShape] = React.useState<any>("default");
-    const [spacing, setSpacing] = React.useState<any>("default");
-
-    const pillClass = (active: boolean, uppercase = false) =>
-      cn(
-        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
-        uppercase ? "uppercase" : "capitalize",
-        active
-          ? "bg-background text-foreground ring-1 ring-border"
-          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-      );
-
-    return (
-      <PreviewContainer
-        title="Project Deck"
-        description="A 3D stacked deck of project cards with hover fan-out and flip animation."
-        contentClassName="p-0 bg-[#09090b] overflow-hidden items-stretch justify-stretch"
-        colors={DEFAULT_COLORS}
-        activeColor={previewColor}
-        onColorChange={setPreviewColor}
-        extraControls={
-          <div className="flex flex-col gap-5 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
-                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
-                    {sp}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        }
-      >
-        <div className="w-full h-[540px] sm:h-[600px] lg:h-[640px] relative flex flex-col items-center justify-center bg-[#09090b]">
-          <DynamicProjectDeck projects={DEMO_PROJECTS} color={previewColor} shape={shape} spacing={spacing} className="h-full w-full" />
-        </div>
-      </PreviewContainer>
-    );
-  },
+  "project-deck": () => <PublicPremiumPreview slug="project-deck" />,
 };

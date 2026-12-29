@@ -1,11 +1,12 @@
 "use client";
 
+import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+
 import React from "react";
 import { cn } from "@/lib/utils";
 import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewContainer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Activity, Code, Cpu, Database, Cloud, Zap, Shield, Rocket, Globe, Mail, Fingerprint, Layers, Blocks, Box } from "lucide-react";
 
 import {
   AlertDialog,
@@ -20,8 +21,6 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-
-
 
 import {
   Collapsible,
@@ -44,8 +43,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
-
-import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/components/ui/input-otp";
 
 import {
   Menubar,
@@ -80,7 +77,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 // Custom Future UI imports
-import IconCloud from "@/components/ui/icon-cloud";
+
 import TypingAnimation from "@/components/ui/typing-animation";
 import { Highlighter } from "@/components/ui/highlighter";
 import Text3dFlip from "@/components/ui/text-3d-flip";
@@ -436,7 +433,6 @@ export const MigratedPreviews = {
       </PreviewContainer>
     );
   },
-
 
   "menubar": function MenubarPreview() {
     const [previewColor, setPreviewColor] = React.useState<any>("default");
@@ -1044,96 +1040,7 @@ export const MigratedPreviews = {
     );
   },
 
-  "icon-cloud": function IconCloudPreview() {
-    const [previewContent, setPreviewContent] = React.useState<any>("images");
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-    const [previewShape, setPreviewShape] = React.useState<any>("default");
-    const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
-
-    const slugs = [
-      "typescript", "javascript", "react", "nodedotjs", "nextdotjs",
-      "tailwindcss", "framer", "vercel", "github", "figma",
-      "supabase", "stripe", "prisma", "graphql", "python",
-      "rust", "go", "docker", "kubernetes", "amazonaws"
-    ];
-
-    const images = slugs.map((slug) => `https://cdn.simpleicons.org/${slug}/white`);
-    
-    const icons = [
-      <Activity key="1" />, <Code key="2" />, <Cpu key="3" />, <Database key="4" />,
-      <Cloud key="5" />, <Zap key="6" />, <Shield key="7" />, <Rocket key="8" />,
-      <Globe key="9" />, <Mail key="10" />, <Fingerprint key="11" />, <Layers key="12" />,
-      <Blocks key="13" />, <Box key="14" />, <Activity key="15" />, <Code key="16" />
-    ];
-
-    let currentProps: any = {};
-    if (previewContent === "images") {
-      currentProps.images = images.slice(0, 15);
-    } else if (previewContent === "icons") {
-      currentProps.icons = icons.slice(0, 15);
-    } else if (previewContent === "mixed") {
-      currentProps.images = images.slice(0, 8);
-      currentProps.icons = icons.slice(0, 8);
-    } else if (previewContent === "numbers (10)") {
-      currentProps.count = 10;
-    } else if (previewContent === "numbers (20)") {
-      currentProps.count = 20;
-    } else if (previewContent === "numbers (50)") {
-      currentProps.count = 50;
-    }
-
-    return (
-      <PreviewContainer 
-        title="Icon Cloud" 
-        description="A dynamic, fully data-driven 3D interactive icon cloud."
-        colors={DEFAULT_COLORS}
-        activeColor={previewColor}
-        onColorChange={setPreviewColor}
-        extraControls={
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Content</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["images", "icons", "mixed", "numbers (10)", "numbers (20)", "numbers (50)"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewContent(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewContent === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewShape(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewSpacing(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-                ))}
-              </div>
-            </div>
-          </>
-        }
-      >
-        <div className="flex items-center justify-center min-h-125">
-          {/* Key is used to force re-render when changing sizes for a fresh spin effect (optional) */}
-          <IconCloud 
-            key={`${previewContent}-${previewSpacing}`}
-            color={previewColor} 
-            shape={previewShape} 
-            spacing={previewSpacing}
-            {...currentProps} 
-          />
-        </div>
-      </PreviewContainer>
-    );
-  },
+  "icon-cloud": () => <PublicPremiumPreview slug="icon-cloud" />,
 
   "typing-animation": function TypingAnimationPreview() {
     const [previewColor, setPreviewColor] = React.useState<any>("default");

@@ -68,7 +68,7 @@ function TokenRow({
       ? `npx futureuikit add <slug> --token ${revealed || item.tokenPreview}`
       : `npx futureuikit add ${item.slug} --token ${revealed || item.tokenPreview}`;
 
-  const useToken = async (key: "token" | "cli" | "reveal") => {
+  const handleTokenAction = async (key: "token" | "cli" | "reveal") => {
     setMessage("");
     if (key === "reveal" && revealed) return setRevealed("");
     try {
@@ -159,7 +159,7 @@ function TokenRow({
             color="default"
             size="sm"
             disabled={item.status !== "active"}
-            onClick={() => void useToken("reveal")}
+            onClick={() => void handleTokenAction("reveal")}
             aria-label={revealed ? "Hide token" : "Reveal token"}
             className="h-9 px-3 rounded-lg text-xs cursor-pointer"
           >
@@ -172,7 +172,7 @@ function TokenRow({
             color="default"
             size="sm"
             disabled={item.status !== "active"}
-            onClick={() => void useToken("token")}
+            onClick={() => void handleTokenAction("token")}
             aria-label="Copy token"
             className="h-9 px-3 rounded-lg text-xs cursor-pointer"
           >
@@ -192,7 +192,7 @@ function TokenRow({
           </div>
           <button
             type="button"
-            onClick={() => void useToken("cli")}
+            onClick={() => void handleTokenAction("cli")}
             aria-label="Copy CLI command with token"
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-mono text-[10px] text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0 cursor-pointer"
           >

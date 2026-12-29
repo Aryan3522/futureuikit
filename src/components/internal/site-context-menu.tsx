@@ -69,10 +69,7 @@ export function SiteContextMenu() {
     canScrollUp: false,
   });
 
-  useEffect(() => {
-    setMounted(true);
-    setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent));
-  }, []);
+
 
   const close = useCallback(() => {
     setState((prev) => (prev.open ? { ...prev, open: false } : prev));
@@ -114,109 +111,112 @@ export function SiteContextMenu() {
 
   const mod = isMac ? "⌘" : "Ctrl+";
 
-  const items: MenuItemDef[] = [];
+  const items = React.useMemo(() => {
+    const items: MenuItemDef[] = [];
 
-  items.push(
-    {
-      id: "back",
-      label: "Back",
-      shortcut: isMac ? "⌘[" : "Alt+←",
-      icon: ArrowLeft,
-      onSelect: () => router.back(),
-    },
-    {
-      id: "forward",
-      label: "Forward",
-      shortcut: isMac ? "⌘]" : "Alt+→",
-      icon: ArrowRight,
-      onSelect: () => router.forward(),
-    },
-    {
-      id: "reload",
-      label: "Reload",
-      shortcut: `${mod}R`,
-      icon: RotateCw,
-      onSelect: () => window.location.reload(),
-    }
-  );
-
-  if (state.selectedText) {
-    items.push({
-      id: "copy-selection",
-      label: "Copy",
-      shortcut: `${mod}C`,
-      icon: Copy,
-      separatorBefore: true,
-      onSelect: () => {
-        void copyText(state.selectedText);
-      },
-    });
-  }
-
-  if (state.linkHref) {
     items.push(
       {
-        id: "open-link",
-        label: "Open Link in New Tab",
-        icon: ExternalLink,
-        separatorBefore: !state.selectedText,
+        id: "back",
+        label: "Back",
+        shortcut: isMac ? "⌘[" : "Alt+←",
+        icon: ArrowLeft,
+        onSelect: () => router.back(),
+      },
+      {
+        id: "forward",
+        label: "Forward",
+        shortcut: isMac ? "⌘]" : "Alt+→",
+        icon: ArrowRight,
+        onSelect: () => router.forward(),
+      },
+      {
+        id: "reload",
+        label: "Reload",
+        shortcut: `${mod}R`,
+        icon: RotateCw,
+        onSelect: () => window.location.reload(),
+      }
+    );
+
+    if (state.selectedText) {
+      items.push({
+        id: "copy-selection",
+        label: "Copy",
+        shortcut: `${mod}C`,
+        icon: Copy,
+        separatorBefore: true,
         onSelect: () => {
-          window.open(state.linkHref!, "_blank", "noopener,noreferrer");
+          void copyText(state.selectedText);
+        },
+      });
+    }
+
+    if (state.linkHref) {
+      items.push(
+        {
+          id: "open-link",
+          label: "Open Link in New Tab",
+          icon: ExternalLink,
+          separatorBefore: !state.selectedText,
+          onSelect: () => {
+            window.open(state.linkHref!, "_blank", "noopener,noreferrer");
+          },
+        },
+        {
+          id: "copy-link",
+          label: "Copy Link Address",
+          icon: Link2,
+          onSelect: () => {
+            void copyText(state.linkHref!, "Link copied");
+          },
+        }
+      );
+    }
+
+    items.push(
+      {
+        id: "copy-url",
+        label: "Copy Page URL",
+        icon: Link2,
+        separatorBefore: true,
+        onSelect: () => {
+          void copyText(window.location.href, "Page URL copied");
         },
       },
       {
-        id: "copy-link",
-        label: "Copy Link Address",
-        icon: Link2,
-        onSelect: () => {
-          void copyText(state.linkHref!, "Link copied");
-        },
+        id: "print",
+        label: "Print…",
+        shortcut: `${mod}P`,
+        icon: Printer,
+        onSelect: () => window.print(),
       }
     );
-  }
 
-  items.push(
-    {
-      id: "copy-url",
-      label: "Copy Page URL",
-      icon: Link2,
-      separatorBefore: true,
-      onSelect: () => {
-        void copyText(window.location.href, "Page URL copied");
-      },
-    },
-    {
-      id: "print",
-      label: "Print…",
-      shortcut: `${mod}P`,
-      icon: Printer,
-      onSelect: () => window.print(),
-    }
-  );
-
-  items.push({
-    id: "home",
-    label: "Go to Home",
-    icon: Home,
-    separatorBefore: true,
-    onSelect: () => router.push("/"),
-  });
-
-  if (state.canScrollUp) {
     items.push({
-      id: "scroll-top",
-      label: "Scroll to Top",
-      icon: ArrowUp,
-      onSelect: () => window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" }),
+      id: "home",
+      label: "Go to Home",
+      icon: Home,
+      separatorBefore: true,
+      onSelect: () => router.push("/"),
     });
-  }
 
-  items.push({
-    id: "toggle-theme",
-    label: theme === "dark" ? "Light Mode" : "Dark Mode",
-    icon: theme === "dark" ? Sun : Moon,
-    onSelect: () => toggleTheme(),
-  });
+    if (state.canScrollUp) {
+      items.push({
+        id: "scroll-top",
+        label: "Scroll to Top",
+        icon: ArrowUp,
+        onSelect: () => window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" }),
+      });
+    }
+
+    items.push({
+      id: "toggle-theme",
+      label: theme === "dark" ? "Light Mode" : "Dark Mode",
+      icon: theme === "dark" ? Sun : Moon,
+      onSelect: () => toggleTheme(),
+    });
+    return items;
+  }, [isMac, mod, router, state, copyText, prefersReducedMotion, theme, toggleTheme]);
 
   // Listen in bubble phase so nested component <ContextMenu> demos keep priority
   useEffect(() => {
@@ -231,6 +231,8 @@ export function SiteContextMenu() {
       const href = anchor instanceof HTMLAnchorElement ? anchor.href : null;
 
       setPos({ x: e.clientX, y: e.clientY });
+      setMounted(true);
+      setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent));
       setActiveIndex(0);
       setState({
         open: true,

@@ -119,15 +119,17 @@ export default function ComponentDetail({
   };
 
   useEffect(() => {
-    setProFiles(null);
-    setProNotice("");
-    setProBusy(null);
-    delivered.current = null;
-    if (showCodeTab && window.location.hash === "#source-code") {
-      setPreviewTab("code");
-      document.getElementById("preview")?.scrollIntoView();
-    }
+    const openSource = () => {
+      if (showCodeTab && window.location.hash === "#source-code") {
+        setPreviewTab("code");
+        document.getElementById("preview")?.scrollIntoView();
+      }
+    };
+    const frame = requestAnimationFrame(openSource);
+    window.addEventListener("hashchange", openSource);
     return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openSource);
       proReqRef.current?.abort();
       proReqRef.current = null;
     };

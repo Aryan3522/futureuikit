@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useSyncExternalStore } from "react";
 import { componentsList } from "@/data/component-library-data";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -35,25 +35,37 @@ function getShortPreview(text: string, maxChars = 90): string {
   return `${(lastSpace > 40 ? trimmed.slice(0, lastSpace) : trimmed).trim()}...`;
 }
 
+function subscribeViewMode(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener("future-ui-view-change", notify);
+  return () => {
+    window.removeEventListener("storage", notify);
+    window.removeEventListener("future-ui-view-change", notify);
+  };
+}
+
+function readViewMode(): ViewMode {
+  try {
+    const mode = localStorage.getItem("future-ui-view-mode");
+    return mode === "list" || mode === "links" ? mode : "grid";
+  } catch {
+    return "grid";
+  }
+}
+
 export default function Comps() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const viewMode = useSyncExternalStore(subscribeViewMode, readViewMode, () => "grid");
   const [searchQuery, setSearchQuery] = useState("");
 
   const searchParams = useSearchParams();
   const activeTab = searchParams.get("tab") ?? "components";
   const selectedCategory = searchParams.get("category");
 
-  useEffect(() => {
-    const savedMode = localStorage.getItem("future-ui-view-mode") as ViewMode | null;
-    if (savedMode && ["list", "grid", "links"].includes(savedMode)) {
-      setViewMode(savedMode);
-    }
-  }, []);
 
   const handleViewModeChange = (mode: ViewMode) => {
-    setViewMode(mode);
     localStorage.setItem("future-ui-view-mode", mode);
+    window.dispatchEvent(new Event("future-ui-view-change"));
   };
 
   const copyText = (text: string, id: string) => {

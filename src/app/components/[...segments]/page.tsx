@@ -182,7 +182,7 @@ export default async function Page(props: PageProps) {
             dangerouslySetInnerHTML={{ __html: JSON.stringify(componentJsonLd) }}
           />
           <ComponentDetail
-            key={component.slug}
+            key={JSON.stringify([component.slug, hasOwnedAccess])}
             slug={component.slug}
             type={component.type.toLowerCase()}
             id={String(component.id)}

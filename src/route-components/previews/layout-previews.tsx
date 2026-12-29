@@ -1,17 +1,19 @@
 "use client";
 
+import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+
 import React from "react";
 import { Footer } from "@/components/ui/footer";
 import { PremiumUploadButton } from "@/components/ui/premium-upload-button";
 import { CarouselSlider } from "@/components/ui/carousel-slider";
-import { NoirHero3D } from "@/components/ui/noir-hero-3d";
+
 import { PrimaryButton } from "@/components/ui/primary-button";
 import { GlowyButton } from "@/components/ui/glowy-button";
 import { ClayMorphButton } from "@/components/ui/clay-morph-button";
 import { MinimalButton } from "@/components/ui/minimal-button";
 import { SkeuomorphicButton } from "@/components/ui/SkeuomorphicButton";
 import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewContainer";
-import { Play, Rocket, Settings, Check, Download, Send, Bell, Star } from "lucide-react";
+import { Check, Send, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const FooterPreview: React.FC = () => {
@@ -263,16 +265,7 @@ export const InfiniteSliderPreview: React.FC = () => {
   );
 };
 
-export const NoirHero3DPreview: React.FC = () => {
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-  return (
-    <PreviewContainer title="Noir Hero 3D" description="A premium 3D geometric centerpiece built with React Three Fiber." colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor}>
-      <div className="w-full h-full min-h-125 bg-black rounded-xl overflow-hidden relative">
-        <NoirHero3D className="w-full h-full" color={previewColor} />
-      </div>
-    </PreviewContainer>
-  );
-};
+export const NoirHero3DPreview: React.FC = () => <PublicPremiumPreview slug="noir-hero-3d" />;
 
 export const PrimaryButtonPreview: React.FC = () => {
   const [variant, setVariant] = React.useState<any>("primary");

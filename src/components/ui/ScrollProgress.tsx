@@ -8,7 +8,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { motion, type MotionStyle, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type ScrollProgressColor =
@@ -103,7 +103,7 @@ export const ScrollProgress = React.memo(function ScrollProgress({
         ? "sticky top-0 left-0 right-0 z-30"
         : "absolute top-0 left-0 right-0 z-30";
 
-  const barStyle: React.CSSProperties = {
+  const barStyle: MotionStyle = {
     scaleX: activeScaleX,
     transformOrigin: "left center",
     height: heightPx,

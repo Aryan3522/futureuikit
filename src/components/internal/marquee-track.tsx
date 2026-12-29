@@ -159,8 +159,6 @@ const MarqueeTrack = ({
   const x = useTransform(baseX, (v) => `${wrap(-50, 0, v)}%`);
 
   const directionRef = useRef(1);
-  const boostRef = useRef(velocityBoost);
-  boostRef.current = velocityBoost;
 
   useAnimationFrame((_t, rawDelta) => {
     if (paused || prefersReducedMotion) return;
@@ -171,7 +169,7 @@ const MarqueeTrack = ({
     else if (sv > 40) directionRef.current = 1;
 
     const scrollSpeed = Math.min(4.5, Math.abs(sv) / 380);
-    const manualBoost = boostRef.current;
+    const manualBoost = velocityBoost;
     const effectiveSpeed = Math.max(
       -5,
       Math.min(5, directionRef.current * (1 + scrollSpeed) + manualBoost)

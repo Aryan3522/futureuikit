@@ -95,7 +95,6 @@ export function Checkout({
 
   const amount = kind === "single" ? single : yearly;
   const busy =
-    submittingRef.current ||
     ["loading", "opening", "processing", "verifying", "success", "pending"].includes(state);
   const isPayable = hasPurchasableOption && amount > 0 && !busy;
 

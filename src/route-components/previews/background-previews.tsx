@@ -1,8 +1,10 @@
 "use client";
 
+import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+
 import React from "react";
 import { DotBackground } from "@/components/ui/dot-background";
-import { Particles } from "@/components/ui/particles";
+
 import { PerspectiveGrid } from "@/components/ui/perspective-grid";
 import { PointCursor } from "@/components/ui/PointCursor";
 import { Badge } from "@/components/ui/badge";
@@ -72,28 +74,7 @@ export const DotBackgroundPreview: React.FC = () => {
   );
 };
 
-export const ParticlesPreview: React.FC = () => {
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-  return (
-    <PreviewContainer 
-      title="Particles" 
-      description="A dynamic particle system for beautiful backgrounds." 
-      contentClassName="bg-slate-950 dark:bg-background p-0 border-none" 
-      colors={DEFAULT_COLORS} 
-      activeColor={previewColor} 
-      onColorChange={setPreviewColor} 
-    >
-      <div className="w-full h-full relative overflow-hidden min-h-100">
-        <Particles quantity={150} color={previewColor} />
-        <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
-          <h3 className="text-2xl font-bold text-white dark:text-foreground italic tracking-tighter uppercase">
-            Dynamic Particle System
-          </h3>
-        </div>
-      </div>
-    </PreviewContainer>
-  );
-};
+export const ParticlesPreview: React.FC = () => <PublicPremiumPreview slug="particles" />;
 
 export const PerspectiveGridPreview: React.FC = () => {
   const [previewColor, setPreviewColor] = React.useState<any>("default");
