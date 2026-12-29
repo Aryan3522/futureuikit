@@ -16,6 +16,7 @@ import {
   Plus,
 } from "lucide-react";
 import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewContainer";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   Navbar,
@@ -122,7 +123,7 @@ const PRICING_TIERS = [
 ];
 
 export const PricingPreview: React.FC = () => {
-  const [color, setColor] = React.useState<any>("violet");
+  const [color, setColor] = React.useState<any>("default");
 
   return (
     <PreviewContainer
@@ -139,7 +140,7 @@ export const PricingPreview: React.FC = () => {
 };
 
 export const BentoGridPreview: React.FC = () => {
-  const [color, setColor] = React.useState<any>("blue");
+  const [color, setColor] = React.useState<any>("default");
 
   return (
     <PreviewContainer
@@ -269,37 +270,114 @@ export const FAQPreview: React.FC = () => {
 };
 
 export const CTABannerPreview: React.FC = () => {
-  const [variant, setVariant] = React.useState<any>("gradient");
-  const [color, setColor] = React.useState<any>("violet");
+  const [variant, setVariant] = React.useState<"gradient" | "solid" | "glass" | "outline">("gradient");
+  const [color, setColor] = React.useState<any>("default");
+  const [theme, setTheme] = React.useState<"default" | "modern" | "clean" | "futuristic" | "brutal" | "halftone">("default");
+  const [shape, setShape] = React.useState<"default" | "square" | "rounded" | "sharp">("default");
+  const [spacing, setSpacing] = React.useState<"default" | "2x" | "4x" | "6x" | "8x">("default");
+  const [align, setAlign] = React.useState<"center" | "start">("center");
+
+  const isSolidColored = variant === "solid" && color !== "default";
+
+  const pillClass = (active: boolean, uppercase = false) =>
+    cn(
+      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+      uppercase ? "uppercase" : "capitalize",
+      active
+        ? "bg-background text-foreground ring-1 ring-border"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+    );
 
   return (
     <PreviewContainer
       title="CTA Banner"
-      variants={["gradient", "glass", "outline"] as const}
+      variantLabel="Style Variant"
+      variants={["gradient", "solid", "glass", "outline"] as const}
       activeVariant={variant}
       onVariantChange={setVariant}
       colors={DEFAULT_COLORS}
       activeColor={color}
       onColorChange={setColor}
+      extraControls={
+        <div className="flex flex-col gap-5 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Theme</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
+                <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
+                <button key={s} type="button" onClick={() => setSpacing(s)} className={pillClass(spacing === s, true)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Alignment</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["center", "start"] as const).map((a) => (
+                <button key={a} type="button" onClick={() => setAlign(a)} className={pillClass(align === a)}>
+                  {a}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      }
     >
-      <div className="w-full max-w-3xl p-8">
+      <div className="w-full max-w-3xl py-4 sm:py-8">
         <CTABanner
           variant={variant}
           color={color}
+          theme={theme}
+          shape={shape}
+          spacing={spacing}
+          align={align}
           eyebrow="Ready when you are"
-          title="Build your next site with Future UI"
-          description="102+ premium components, one CLI command away. Copy the source, own the code, ship faster."
+          title="Build your next interface with Future UI"
+          description="Production-ready React components, one CLI command away. Copy the source, own the code, ship faster."
           actions={
             <>
-              <Button size="lg" className={variant === "gradient" ? "bg-white text-black hover:bg-white/90" : undefined}>
+              <Button
+                size="lg"
+                shape={shape}
+                className={
+                  isSolidColored
+                    ? "bg-white text-zinc-950 hover:bg-white/90"
+                    : undefined
+                }
+              >
                 Get started
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                className={variant === "gradient" ? "border-white/40 text-white hover:bg-white/10" : undefined}
+                shape={shape}
+                className={
+                  isSolidColored
+                    ? "border-white/35 bg-transparent text-white hover:bg-white/10"
+                    : undefined
+                }
               >
-                View components
+                Browse components
               </Button>
             </>
           }

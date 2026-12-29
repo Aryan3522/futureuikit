@@ -130,8 +130,8 @@ const hoverGlareCardVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-black/40 backdrop-blur-xl border-white/10 text-foreground",
-        glass: "bg-foreground/[0.02] backdrop-blur-[40px] border-white/5 text-foreground",
+        default: "bg-card/85 dark:bg-black/40 backdrop-blur-xl border-border dark:border-white/10 text-foreground",
+        glass: "bg-foreground/[0.03] backdrop-blur-2xl border-border/60 dark:border-white/10 text-foreground",
         solid: "bg-foreground border-border text-background",
         ghost: "bg-transparent border-transparent hover:bg-foreground/[0.02] text-foreground",
       },

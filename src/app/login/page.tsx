@@ -7,24 +7,21 @@ import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AuthShell } from "@/components/internal/auth-shell";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { createClient } from "@/lib/supabase-ssr/client";
 import { ArrowRightIcon, EyeIcon, EyeOffIcon } from "@/icons";
 
 function AuthRedirectToast() {
   const searchParams = useSearchParams();
-  const { toast } = useToast();
   const shownRef = useRef(false);
 
   useEffect(() => {
     if (shownRef.current) return;
     if (searchParams.get("reason") === "auth-required") {
       shownRef.current = true;
-      toast({
-        title: "Login required",
-        description: "Please login first to access dashboard.",
-        position: "top-right",
-        color: "indigo",
+      toast.warning("Login required", {
+        id: "auth-required",
+        description: "Please login first to access your dashboard.",
       });
       if (typeof window !== "undefined") {
         const url = new URL(window.location.href);
@@ -32,7 +29,7 @@ function AuthRedirectToast() {
         window.history.replaceState(null, "", url);
       }
     }
-  }, [searchParams, toast]);
+  }, [searchParams]);
 
   return null;
 }
@@ -54,8 +51,10 @@ export default function LoginPage() {
     setLoading(false);
     if (error) {
       setError(error.message);
+      toast.error("Sign in failed", { description: error.message });
       return;
     }
+    toast.success("Signed in", { description: "Redirecting to your workspace…" });
     window.location.replace(checkoutReturn(new URLSearchParams(window.location.search)));
   }
 

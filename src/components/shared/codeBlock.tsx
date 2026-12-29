@@ -1,6 +1,7 @@
 "use client";
 
 import React from"react";
+import { toast } from "sonner";
 import { Prism as SyntaxHighlighter } from"react-syntax-highlighter";
 import {
  vscDarkPlus,
@@ -26,39 +27,45 @@ export function CodeBlock({
  className,
 }: CodeBlockProps) {
  const [copied, setCopied] = React.useState(false);
- const { theme } = useTheme();
+ const { theme, mounted } = useTheme();
+ const isDark = mounted ? theme === "dark" : true;
 
  const activeSyntaxStyle =
- theme ==="dark"
+ isDark
  ? vscDarkPlus
  : vs;
 
- const handleCopy = () => {
- navigator.clipboard.writeText(code);
+ const handleCopy = async () => {
+ try {
+ await navigator.clipboard.writeText(code);
  setCopied(true);
+ toast.success("Code copied");
  setTimeout(() => setCopied(false), 1500);
+ } catch {
+ toast.error("Could not copy code", { description: "Check clipboard permissions." });
+ }
  };
 
  return (
- <div className={cn("relative overflow-auto rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-black/40 shadow-sm", className)}>
+ <div className={cn("relative overflow-auto rounded-xl border border-border/80 bg-[#fafafa] text-zinc-900 dark:bg-[#0b0b0f] dark:text-zinc-100", className)}>
  {showHeader && (
- // <div className="flex items-center justify-between px-4 py-3 bg-zinc-100 dark:bg-white/5 border-b border-black/10 dark:border-white/10">
- <div className="flex justify-between items-center px-4 py-3 bg-card border-b border-border">
- <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-muted-foreground">
+ <div className="flex justify-between items-center px-4 py-2.5 bg-muted/25 border-b border-border/70">
+ <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
  {filename || language}
  </span>
 
  <button
  onClick={handleCopy}
- className="text-zinc-500 hover:text-zinc-900 dark:text-muted-foreground dark:hover:text-white transition-colors"
+ aria-label="Copy code"
+ className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
  >
  {copied ? (
  <CheckCircle2
- size={16}
+ size={15}
  className="text-emerald-500"
  />
  ) : (
- <Copy size={16} />
+ <Copy size={15} />
  )}
  </button>
  </div>
@@ -71,9 +78,10 @@ export function CodeBlock({
  wrapLongLines={true}
  customStyle={{
  margin: 0,
- padding:"1.5rem",
- fontSize:"0.85rem",
- lineHeight:"1.6",
+ padding:"1.25rem 1.5rem",
+ fontSize:"0.8125rem",
+ lineHeight:"1.65",
+ backgroundColor: "transparent",
  }}
  codeTagProps={{
  style: {

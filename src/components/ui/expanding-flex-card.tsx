@@ -1,3 +1,5 @@
+"use client";
+
 /**
  * @registry-slug expanding-card
  * @registry-name Expanding Flex Card
@@ -5,7 +7,7 @@
  * @registry-category ui
  * @registry-dependency framer-motion
  */
-"use client";
+
 import React, { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -49,13 +51,42 @@ const colorThemeMap: Record<ExpandingCardColor, { bg: string; text: string; icon
   orange: { bg: "bg-orange-500/80 dark:bg-orange-900/80", border: "border-orange-400/50 dark:border-orange-700/50", text: "text-white", iconBg: "bg-orange-400", iconText: "text-slate-900", gradient: "from-white/10 via-white/40 to-white/80 dark:from-black/10 dark:via-black/40 dark:to-black/90" }
 };
 
+const getRadiusPx = (shape: ExpandingCardShape, state: "open" | "closed" | "mobile"): number => {
+  if (state === "closed") {
+    switch (shape) {
+      case "square":
+        return 0;
+      case "sharp":
+        return 4;
+      case "rounded":
+        return 36;
+      case "default":
+      default:
+        // Matches full visual pill on narrow collapsed cards while animating smoothly (no 9999px snap)
+        return 48;
+    }
+  }
+  // open / mobile: crisp 10–12px corners when expanded
+  switch (shape) {
+    case "square":
+      return 0;
+    case "sharp":
+      return 4;
+    case "rounded":
+      return 12;
+    case "default":
+    default:
+      return 10;
+  }
+};
+
 const getShapeClass = (shape: ExpandingCardShape, state: "open" | "closed" | "mobile" | "content" | "icon") => {
   if (state === "icon") {
     switch (shape) {
       case "square": return "rounded-none";
       case "sharp": return "rounded-sm";
       case "rounded": return "rounded-xl";
-      case "default": return "rounded-2xl";
+      case "default": return "rounded-lg";
     }
   }
   if (state === "content") {
@@ -63,24 +94,11 @@ const getShapeClass = (shape: ExpandingCardShape, state: "open" | "closed" | "mo
       case "square": return "rounded-none";
       case "sharp": return "rounded-sm";
       case "rounded": return "rounded-xl";
-      case "default": return "rounded-2xl";
+      case "default": return "rounded-lg";
     }
   }
-  if (state === "closed") {
-    switch (shape) {
-      case "square": return "rounded-none";
-      case "sharp": return "rounded-[4px]";
-      case "rounded": return "rounded-3xl";
-      case "default": return "rounded-full";
-    }
-  }
-  // open / mobile
-  switch (shape) {
-    case "square": return "rounded-none";
-    case "sharp": return "rounded-[4px]";
-    case "rounded": return "rounded-2xl";
-    case "default": return "rounded-[24px]";
-  }
+  // Card open/closed radii are animated inline via getRadiusPx() for silky interpolation
+  return "";
 };
 
 const getSpacingClass = (spacing: ExpandingCardSpacing, element: "container" | "content" | "bottomOffset") => {
@@ -138,9 +156,9 @@ const getContentVariantClasses = (variant: ExpandingCardVariant, themeInfo: any,
   
   // Solid variant responds to theme
   switch(theme) {
-    case "modern": return `backdrop-blur-xl bg-background/60 border border-white/20${themeInfo.text}`;
+    case "modern": return `backdrop-blur-xl bg-background/60 border border-white/20 ${themeInfo.text}`;
     case "clean": return `bg-transparent ${themeInfo.text}`;
-    case "futuristic": return `bg-black/80 backdrop-blur-md border border-white/20${themeInfo.text}`;
+    case "futuristic": return `bg-black/80 backdrop-blur-md border border-white/20 ${themeInfo.text}`;
     case "brutal": return `bg-background border-2 border-foreground text-foreground`;
     case "halftone": return `bg-background/90 backdrop-blur-sm border-2 border-dashed border-foreground text-foreground`;
     default: return `${themeInfo.bg} ${themeInfo.border} ${themeInfo.text}`;
@@ -185,10 +203,11 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
           background-size: cover;
           background-position: center;
           cursor: pointer;
-          transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+          transition: flex-grow 520ms cubic-bezier(0.32, 0.72, 0, 1), border-radius 520ms cubic-bezier(0.32, 0.72, 0, 1), border-color 240ms ease;
           overflow: hidden;
           height: 100%;
           min-width: 60px;
+          will-change: flex-grow, border-radius;
         }
         .expanding-card.closed {
           flex: 0.5;
@@ -202,7 +221,7 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
           align-items: center;
           pointer-events: none;
           z-index: 20;
-          transition: all 0.3s ease;
+          transition: opacity 260ms cubic-bezier(0.23, 1, 0.32, 1), transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
         }
         
         .card-icon-wrapper {
@@ -213,7 +232,6 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
           justify-content: center;
           flex-shrink: 0;
           font-size: 20px;
-          box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
         }
         .card-info {
           display: flex;
@@ -239,7 +257,7 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
           left: 50%;
           transform: translate(-50%, -50%);
           font-size: 24px;
-          transition: opacity 0.3s ease;
+          transition: opacity 240ms cubic-bezier(0.23, 1, 0.32, 1), transform 280ms cubic-bezier(0.23, 1, 0.32, 1);
           pointer-events: none;
           z-index: 20;
         }
@@ -247,15 +265,17 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
         @media (min-width: 768px) {
           .desktop-only-content {
             opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.4s ease 0.2s;
+            transform: translateY(14px);
+            transition: opacity 220ms cubic-bezier(0.23, 1, 0.32, 1), transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
           }
           .expanding-card.open .desktop-only-content {
             opacity: 1;
             transform: translateY(0);
+            transition: opacity 320ms cubic-bezier(0.23, 1, 0.32, 1) 160ms, transform 360ms cubic-bezier(0.23, 1, 0.32, 1) 160ms;
           }
           .expanding-card.open .closed-icon {
             opacity: 0;
+            transform: translate(-50%, -50%) scale(0.82);
           }
         }
 
@@ -267,6 +287,16 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
           background-position: center;
           overflow: hidden;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+          .expanding-card,
+          .card-content,
+          .closed-icon,
+          .desktop-only-content {
+            transition-duration: 0.01ms !important;
+            transition-delay: 0ms !important;
+          }
+        }
       `}</style>
 
       {isMobile ? (
@@ -275,8 +305,11 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
             {displayOptions.map((opt) => (
               <div
                 key={opt.id}
-                className={cn("mobile-card snap-center shrink-0 w-[85%] sm:w-[60%]", getShapeClass(shape, "mobile"), themeContainerClasses)}
-                style={{ backgroundImage: `url("${opt.img}")` }}
+                className={cn("mobile-card snap-center shrink-0 w-[85%] sm:w-[60%]", themeContainerClasses)}
+                style={{
+                  backgroundImage: `url("${opt.img}")`,
+                  borderRadius: getRadiusPx(shape, "mobile"),
+                }}
               >
                 {theme !== "clean" && <div className={cn("absolute inset-0 bg-linear-to-b pointer-events-none z-10", activeTheme.gradient)} />}
                 <div className={cn("card-content opacity-100 transform-none", getShapeClass(shape, "content"), getSpacingClass(spacing, "content"), getSpacingClass(spacing, "bottomOffset"), contentVariantClasses)}>
@@ -294,33 +327,47 @@ export const ExpandingFlexCard: React.FC<ExpandingFlexCardProps> = React.memo(({
         </div>
       ) : (
         <div className={cn("flex h-[28rem] items-center justify-center", getSpacingClass(spacing, "container"))}>
-          {displayOptions.map((opt) => (
-            <div
-              key={opt.id}
-              onClick={() => setActiveOption(opt.id)}
-              className={cn(
-                "expanding-card",
-                themeContainerClasses,
-                activeOption === opt.id ? "open" : "closed",
-                activeOption === opt.id ? getShapeClass(shape, "open") : getShapeClass(shape, "closed")
-              )}
-              style={{ backgroundImage: `url("${opt.img}")` }}
-            >
-              {theme !== "clean" && <div className={cn("absolute inset-0 bg-linear-to-b pointer-events-none z-10", activeTheme.gradient)} />}
-              
-              <div className={cn("closed-icon", color === "default" || theme === "brutal" ? "text-slate-900 dark:text-white" : "text-white", theme === "clean" && "")}>{opt.icon}</div>
-              
-              <div className={cn("card-content desktop-only-content", getShapeClass(shape, "content"), getSpacingClass(spacing, "content"), getSpacingClass(spacing, "bottomOffset"), contentVariantClasses)}>
-                <div className={cn("card-icon-wrapper", getShapeClass(shape, "icon"), activeTheme.iconBg, activeTheme.iconText)}>
-                  {opt.icon}
-                </div>
-                <div className="card-info flex flex-col">
-                  <div className="card-title">{opt.main}</div>
-                  <div className="card-label">{opt.sub}</div>
+          {displayOptions.map((opt) => {
+            const isOpen = activeOption === opt.id;
+            return (
+              <div
+                key={opt.id}
+                role="button"
+                tabIndex={0}
+                aria-expanded={isOpen}
+                onClick={() => setActiveOption(opt.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveOption(opt.id);
+                  }
+                }}
+                className={cn(
+                  "expanding-card",
+                  themeContainerClasses,
+                  isOpen ? "open" : "closed"
+                )}
+                style={{
+                  backgroundImage: `url("${opt.img}")`,
+                  borderRadius: getRadiusPx(shape, isOpen ? "open" : "closed"),
+                }}
+              >
+                {theme !== "clean" && <div className={cn("absolute inset-0 bg-linear-to-b pointer-events-none z-10", activeTheme.gradient)} />}
+
+                <div className={cn("closed-icon", color === "default" || theme === "brutal" ? "text-slate-900 dark:text-white" : "text-white")}>{opt.icon}</div>
+
+                <div className={cn("card-content desktop-only-content", getShapeClass(shape, "content"), getSpacingClass(spacing, "content"), getSpacingClass(spacing, "bottomOffset"), contentVariantClasses)}>
+                  <div className={cn("card-icon-wrapper", getShapeClass(shape, "icon"), activeTheme.iconBg, activeTheme.iconText)}>
+                    {opt.icon}
+                  </div>
+                  <div className="card-info flex flex-col">
+                    <div className="card-title">{opt.main}</div>
+                    <div className="card-label">{opt.sub}</div>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

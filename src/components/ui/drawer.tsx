@@ -15,8 +15,8 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Slot } from "@radix-ui/react-slot";
-import { AnimatePresence, motion } from "framer-motion";
-import { cva, type VariantProps } from "class-variance-authority";
+import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
+import { cva } from "class-variance-authority";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -114,22 +114,26 @@ export const DrawerTrigger = React.memo(React.forwardRef<
         }));
 DrawerTrigger.displayName = "DrawerTrigger";
 
+// Exact iOS / macOS drawer deceleration curve — zero overshoot, silky settle
+const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
+const EASE_OUT_QUINT = [0.23, 1, 0.32, 1] as const;
+
 const drawerVariants = cva(
-  "fixed z-[2147483647] flex flex-col focus:outline-none",
+  "fixed z-[2147483647] flex flex-col focus:outline-none transform-gpu",
   {
     variants: {
       placement: {
         left: "inset-y-0 left-0 h-full",
         right: "inset-y-0 right-0 h-full",
         top: "inset-x-0 top-0 w-full flex-col",
-        bottom: "inset-x-0 bottom-0 w-full flex-col-reverse",
+        bottom: "inset-x-0 bottom-0 w-full flex-col",
       },
       variant: {
         default: "bg-background border-border",
         floating: "bg-background border border-border rounded-3xl",
-        glass: "bg-background/70 backdrop-blur-2xl border-white/10",
+        glass: "bg-white/88 dark:bg-zinc-950/84 backdrop-blur-md border-border/70",
         compact: "bg-background border-border",
-        elevated: "bg-background border-border",
+        elevated: "bg-card border-border",
       },
       color: {
         default: "border-border",
@@ -159,11 +163,11 @@ const drawerVariants = cva(
       { placement: ["left", "right"], size: "xl", className: "w-[90vw] sm:w-[800px]" },
       { placement: ["left", "right"], size: "full", className: "w-screen" },
 
-      { placement: ["top", "bottom"], size: ["default", "md"], className: "h-auto max-h-[50vh]" },
-      { placement: ["top", "bottom"], size: "sm", className: "h-auto max-h-[30vh]" },
-      { placement: ["top", "bottom"], size: "lg", className: "h-auto max-h-[80vh]" },
-      { placement: ["top", "bottom"], size: "xl", className: "h-[90vh]" },
-      { placement: ["top", "bottom"], size: "full", className: "h-screen" },
+      { placement: ["top", "bottom"], size: ["default", "md"], className: "h-auto max-h-[50dvh]" },
+      { placement: ["top", "bottom"], size: "sm", className: "h-auto max-h-[30dvh]" },
+      { placement: ["top", "bottom"], size: "lg", className: "h-auto max-h-[80dvh]" },
+      { placement: ["top", "bottom"], size: "xl", className: "h-[90dvh]" },
+      { placement: ["top", "bottom"], size: "full", className: "h-[100dvh]" },
 
       {
         placement: ["left", "right"],
@@ -247,6 +251,7 @@ export const DrawerContent = React.memo(React.forwardRef<
           React.HTMLAttributes<HTMLDivElement> & { container?: HTMLElement | null }
         >(({ className, children, container, ...props }, ref) => {
           const { isOpen, setIsOpen, placement, variant, color, size } = useDrawer();
+          const prefersReducedMotion = useReducedMotion() ?? false;
           const contentRef = React.useRef<HTMLDivElement>(null);
           const [mounted, setMounted] = React.useState(false);
 
@@ -258,12 +263,18 @@ export const DrawerContent = React.memo(React.forwardRef<
           // Expose ref
           React.useImperativeHandle(ref, () => contentRef.current!);
 
-          // Scroll lock & Escape key
+          // Scroll lock with scrollbar-width compensation (prevents page jump on frame 1) & Escape key
           React.useEffect(() => {
             if (!isOpen) return;
 
-            const originalStyle = window.getComputedStyle(document.body).overflow;
+            const prevOverflow = document.body.style.overflow;
+            const prevPaddingRight = document.body.style.paddingRight;
+            const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+
             document.body.style.overflow = "hidden";
+            if (scrollbarWidth > 0) {
+              document.body.style.paddingRight = `${scrollbarWidth}px`;
+            }
 
             const handleKeyDown = (e: KeyboardEvent) => {
               if (e.key === "Escape") {
@@ -274,79 +285,95 @@ export const DrawerContent = React.memo(React.forwardRef<
             document.addEventListener("keydown", handleKeyDown);
 
             return () => {
-              document.body.style.overflow = originalStyle;
+              document.body.style.overflow = prevOverflow;
+              document.body.style.paddingRight = prevPaddingRight;
               document.removeEventListener("keydown", handleKeyDown);
             };
           }, [isOpen, setIsOpen]);
 
-          // Focus trap
+          // Focus trap (focus deferred until slide finishes so focus paint never drops a frame)
           React.useEffect(() => {
             if (!isOpen || !contentRef.current) return;
 
-            const focusableElements = contentRef.current.querySelectorAll(
-              'a[href], button, textarea, input[type="text"], input[type="radio"], input[type="checkbox"], select, [tabindex]:not([tabindex="-1"])'
+            const node = contentRef.current;
+            const focusableElements = node.querySelectorAll(
+              'a[href], button:not([disabled]), textarea, input:not([disabled]), select, [tabindex]:not([tabindex="-1"])'
             );
-            
-            const firstElement = focusableElements[0] as HTMLElement;
-            const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
 
-            // Focus the first element on open
-            if (firstElement) {
-              setTimeout(() => firstElement.focus({ preventScroll: true }), 50); // slight delay to allow animation to start
-            } else {
-              setTimeout(() => contentRef.current?.focus({ preventScroll: true }), 50);
-            }
+            const firstElement = focusableElements[0] as HTMLElement | undefined;
+            const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement | undefined;
+
+            const focusTimer = window.setTimeout(() => {
+              if (firstElement) {
+                firstElement.focus({ preventScroll: true });
+              } else {
+                node.focus({ preventScroll: true });
+              }
+            }, 340);
 
             const handleTabKey = (e: KeyboardEvent) => {
-              if (e.key !== "Tab") return;
+              if (e.key !== "Tab" || !firstElement || !lastElement) return;
 
               if (e.shiftKey) {
-                if (document.activeElement === firstElement) {
-                  lastElement?.focus({ preventScroll: true });
+                if (document.activeElement === firstElement || document.activeElement === node) {
+                  lastElement.focus({ preventScroll: true });
                   e.preventDefault();
                 }
               } else {
                 if (document.activeElement === lastElement) {
-                  firstElement?.focus({ preventScroll: true });
+                  firstElement.focus({ preventScroll: true });
                   e.preventDefault();
                 }
               }
             };
 
             document.addEventListener("keydown", handleTabKey);
-            return () => document.removeEventListener("keydown", handleTabKey);
+            return () => {
+              window.clearTimeout(focusTimer);
+              document.removeEventListener("keydown", handleTabKey);
+            };
           }, [isOpen]);
 
-          const animationVariants: any = {
+          const isFloating = variant === "floating";
+          const offsetX = prefersReducedMotion
+            ? 0
+            : placement === "left"
+              ? isFloating ? "-106%" : "-100%"
+              : placement === "right"
+                ? isFloating ? "106%" : "100%"
+                : 0;
+          const offsetY = prefersReducedMotion
+            ? 0
+            : placement === "top"
+              ? isFloating ? "-106%" : "-100%"
+              : placement === "bottom"
+                ? isFloating ? "106%" : "100%"
+                : 0;
+
+          const animationVariants: Variants = {
             hidden: {
-              x: placement === "left" ? "-100%" : placement === "right" ? "100%" : 0,
-              y: placement === "top" ? "-100%" : placement === "bottom" ? "100%" : 0,
-              opacity: variant === "floating" ? 0 : 1,
-              scale: variant === "floating" ? 0.95 : 1,
+              x: offsetX,
+              y: offsetY,
+              opacity: prefersReducedMotion || isFloating ? 0 : 1,
+              scale: prefersReducedMotion ? 1 : isFloating ? 0.96 : 1,
             },
             visible: {
               x: 0,
               y: 0,
               opacity: 1,
               scale: 1,
-              transition: {
-                type: "spring",
-                damping: 24,
-                stiffness: 200,
-                mass: 0.8,
-              },
+              transition: prefersReducedMotion
+                ? { duration: 0.14, ease: EASE_OUT_QUINT }
+                : { duration: 0.34, ease: EASE_DRAWER },
             },
             exit: {
-              x: placement === "left" ? "-100%" : placement === "right" ? "100%" : 0,
-              y: placement === "top" ? "-100%" : placement === "bottom" ? "100%" : 0,
-              opacity: variant === "floating" ? 0 : 1,
-              scale: variant === "floating" ? 0.95 : 1,
-              transition: {
-                type: "spring",
-                damping: 24,
-                stiffness: 200,
-                mass: 0.8,
-              },
+              x: offsetX,
+              y: offsetY,
+              opacity: prefersReducedMotion || isFloating ? 0 : 1,
+              scale: prefersReducedMotion ? 1 : isFloating ? 0.96 : 1,
+              transition: prefersReducedMotion
+                ? { duration: 0.12, ease: EASE_OUT_QUINT }
+                : { duration: 0.24, ease: EASE_DRAWER },
             },
           };
 
@@ -358,34 +385,34 @@ export const DrawerContent = React.memo(React.forwardRef<
           return createPortal(
             <AnimatePresence>
               {isOpen && (
-                <>
-                  {/* Backdrop */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                    className={cn(`${positionClass} inset-0 z-[2147483647] bg-background/80 backdrop-blur-sm`)}
-                    onClick={() => setIsOpen(false)}
-                    aria-hidden="true"
-                  />
-
-                  {/* Drawer Content */}
-                  <motion.div
-                    ref={contentRef}
-                    variants={animationVariants}
-                    initial="hidden"
-                    animate="visible"
-                    exit="exit"
-                    role="dialog"
-                    aria-modal="true"
-                    tabIndex={-1}
-                    className={cn(drawerVariants({ placement, variant, color, size }).replace("fixed", positionClass), className)}
-                    {...(props as any)}
-                  >
-                    {children}
-                  </motion.div>
-                </>
+                <motion.div
+                  key="drawer-backdrop"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1, transition: { duration: prefersReducedMotion ? 0.12 : 0.24, ease: EASE_OUT_QUINT } }}
+                  exit={{ opacity: 0, transition: { duration: prefersReducedMotion ? 0.1 : 0.18, ease: EASE_OUT_QUINT } }}
+                  style={{ willChange: "opacity" }}
+                  className={cn(`${positionClass} inset-0 z-[2147483647] bg-black/45 dark:bg-black/68`)}
+                  onClick={() => setIsOpen(false)}
+                  aria-hidden="true"
+                />
+              )}
+              {isOpen && (
+                <motion.div
+                  key="drawer-panel"
+                  ref={contentRef}
+                  variants={animationVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
+                  role="dialog"
+                  aria-modal="true"
+                  tabIndex={-1}
+                  style={{ willChange: "transform, opacity", contain: "layout paint style" }}
+                  className={cn(drawerVariants({ placement, variant, color, size }).replace("fixed", positionClass), className)}
+                  {...(props as React.ComponentProps<typeof motion.div>)}
+                >
+                  {children}
+                </motion.div>
               )}
             </AnimatePresence>,
             target

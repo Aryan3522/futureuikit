@@ -1,8 +1,8 @@
-import { JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Syne } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import AppProviders from "@/next/AppProviders";
-import { Footer } from "@/components/ui/footer";
+import { SiteFooter } from "@/components/internal/site-footer";
 import { Header } from "@/components/internal/header";
 import Script from "next/script";
 import React from "react";
@@ -10,7 +10,6 @@ import { Metadata, Viewport } from "next";
 import { Agentation } from "agentation";
 import { getRegistryStats } from "@/lib/registry-stats";
 import {
-  BILLING_EMAIL,
   DISCORD_URL,
   GITHUB_URL,
   LICENSE_URL,
@@ -27,6 +26,13 @@ import {
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-syne",
   display: "swap",
 });
 
@@ -205,7 +211,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${jetbrainsMono.variable}`}
+      className={`${GeistSans.variable} ${jetbrainsMono.variable} ${syne.variable}`}
     >
       <head>
         <script
@@ -222,7 +228,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className="antialiased bg-background text-foreground overflow-x-clip selection:bg-secondary/30"
+        className="antialiased bg-background text-foreground overflow-x-clip selection:bg-primary/25"
         suppressHydrationWarning
       >
         <div className="fixed inset-0 noise-overlay z-100" aria-hidden="true" />
@@ -230,19 +236,7 @@ export default function RootLayout({
           <div className="flex flex-col min-h-screen @container">
             <Header />
             {children}
-            <Footer
-              refundHref="/refunds"
-              attribution={
-                <span className="inline-flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                  <a href={MENDSPIRE_URL} className="font-medium text-foreground hover:underline underline-offset-4">
-                    A product by MendSpire
-                  </a>
-                  <a href={"mailto:" + BILLING_EMAIL} className="text-muted-foreground hover:underline underline-offset-4">
-                    {BILLING_EMAIL}
-                  </a>
-                </span>
-              }
-            />
+            <SiteFooter />
           </div>
           {process.env.NODE_ENV === "development" && <Agentation />}
         </AppProviders>

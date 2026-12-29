@@ -9,8 +9,8 @@ export default function DocsLayout({
 }) {
   return (
     <div className="flex-1 bg-background text-foreground flex flex-col font-body-md overflow-clip relative">
-      {/* Main Layout Area — Full-width aligned to Header */}
-      <div className="flex-1 w-full flex items-start px-4 sm:px-6 lg:px-8">
+      {/* Main Layout Area — Locked to global 1400px container spine */}
+      <div className="flex-1 mx-auto w-full max-w-[1400px] flex items-start px-4 sm:px-6 lg:px-8">
         {/* Persistent Left Sidebar */}
         <Suspense fallback={<div className="w-64 shrink-0 hidden lg:block border-r border-border/40" />}>
           <DocsSidebar />

@@ -64,6 +64,7 @@ export function getRegistryStats(): RegistryStats {
 export function getRegistryIndex(): RegistryIndexResponse {
   const stats = getRegistryStats();
   const components: RegistryIndexComponent[] = Object.keys(registry)
+    .filter(slug => !PREMIUM_SLUGS.has(slug))
     .sort()
     .map((slug) => {
       const entry = registry[slug];

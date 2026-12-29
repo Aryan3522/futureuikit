@@ -1,295 +1,292 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform, useSpring, useMotionValue, useAnimationFrame } from "framer-motion";
-import { GlassPanel } from "@/components/ui/glass-panel";
-import { Star, Plus } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Plus, ShieldCheck, Code2, Zap, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Modal, ModalTrigger, ModalContent, ModalHeader, ModalTitle, ModalDescription, ModalBody, ModalFooter, ModalClose } from "@/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalClose,
+  ModalContent,
+  ModalDescription,
+  ModalFooter,
+  ModalHeader,
+  ModalTitle,
+  ModalTrigger,
+} from "@/components/ui/modal";
 import { supabase } from "@/lib/supabase";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
+import { DISCORD_URL } from "@/lib/site-config";
 
-const initialTestimonialsData = [
+interface RealTestimonial {
+  id: string | number;
+  quote: string;
+  author: string;
+  role: string;
+  avatar: string;
+}
+
+const HONEST_HIGHLIGHTS = [
   {
-    id: 1,
-    quote: "Future UI completely transformed our development workflow. We built our new SaaS dashboard in half the time.",
-    author: "Elena Rodriguez",
-    role: "Lead Engineer @ TechNova",
-    avatar: "ER",
-    rating: 5,
+    icon: Code2,
+    title: "Source-owned files",
+    body: "Every free component lands directly in your repository as editable TypeScript—no black-box wrapper package.",
   },
   {
-    id: 2,
-    quote: "The attention to detail in the micro-animations is unmatched. Our users immediately noticed the premium feel of our app.",
-    author: "Marcus Chen",
-    role: "Product Designer @ Nexus",
-    avatar: "MC",
-    rating: 5,
+    icon: ShieldCheck,
+    title: "MIT core, zero lock-in",
+    body: "Use the public CLI registry and animated icons in personal and commercial projects at zero cost.",
   },
   {
-    id: 3,
-    quote: "Finally, a component library that treats Framer Motion as a first-class citizen rather than an afterthought. Incredible work.",
-    author: "Sarah Jenkins",
-    role: "Frontend Architect",
-    avatar: "SJ",
-    rating: 5,
+    icon: Zap,
+    title: "Lightweight by default",
+    body: "CSS-first tokens and tree-shaken imports keep production bundles lean with 0 kB runtime overhead.",
   },
   {
-    id: 4,
-    quote: "The CLI distribution model is brilliant. I get exactly the code I need without the bloat of traditional npm packages.",
-    author: "David Kim",
-    role: "Indie Developer",
-    avatar: "DK",
-    rating: 5,
+    icon: Lock,
+    title: "Zero CLI telemetry",
+    body: "No analytics, cookies, or tracking in the CLI—it only fetches the component JSON you request.",
   },
-  {
-    id: 5,
-    quote: "I've tried many UI libraries, but Future UI stands out with its modern aesthetic and seamless integration.",
-    author: "Emily Watson",
-    role: "Fullstack Developer",
-    avatar: "EW",
-    rating: 5,
-  },
-  {
-    id: 6,
-    quote: "The components are highly customizable and accessible out of the box. It saved us countless hours of tweaking.",
-    author: "James Peterson",
-    role: "UI/UX Engineer",
-    avatar: "JP",
-    rating: 5,
-  }
-];
-
-const MarqueeRow = ({ items, reverse = false, speed = 40 }: { items: any[], reverse?: boolean, speed?: number }) => {
-  const baseX = useMotionValue(0);
-
-  // Calculate perfect loop width based on unique items (320px width + 24px gap = 344px)
-  const uniqueCount = items.length || 1;
-  const loopWidth = uniqueCount * 344;
-
-  // Duplicate items enough times to fill a large screen (e.g., 4000px wide) without gaps
-  const multiplyFactor = Math.max(4, Math.ceil(4000 / loopWidth));
-  const duplicatedItems = Array(multiplyFactor).fill(items).flat();
-
-  useAnimationFrame((time, delta) => {
-    // If there are no items, don't animate
-    if (uniqueCount === 0) return;
-    
-    let moveBy = reverse ? speed * (delta / 1000) : -speed * (delta / 1000);
-    let x = baseX.get() + moveBy;
-
-    if (x <= -loopWidth) {
-      x += loopWidth;
-    } else if (x >= 0 && reverse) {
-      x -= loopWidth;
-    }
-
-    baseX.set(x);
-  });
-
-  return (
-    <div className="flex gap-6 relative" style={{ width: "fit-content" }}>
-      <motion.div className="flex gap-6" style={{ x: baseX }}>
-        {duplicatedItems.map((item, index) => {
-          return (
-            <div key={`${item.id}-${index}`}>
-              <GlassPanel
-                variant="mantle"
-                className="w-[320px] p-6 h-full flex flex-col justify-between shrink-0"
-                glow="subtle"
-              >
-                <div className="flex flex-col h-full">
-                  <div className="flex gap-1 mb-4">
-                    {[...Array(item.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 text-secondary fill-secondary" />
-                    ))}
-                  </div>
-                  <p className="font-display text-lg font-light leading-snug text-foreground flex-1 mb-6">
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
-                  <div className="flex items-center gap-4 mt-auto">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary p-[1px]">
-                      <div className="w-full h-full rounded-full bg-background flex items-center justify-center font-display text-sm font-bold">
-                        {item.avatar}
-                      </div>
-                    </div>
-                    <div>
-                      <p className="font-display font-medium text-sm">{item.author}</p>
-                      <p className="text-muted-foreground text-[10px] font-mono-label mt-0.5">{item.role}</p>
-                    </div>
-                  </div>
-                </div>
-              </GlassPanel>
-            </div>
-          );
-        })}
-      </motion.div>
-    </div>
-  );
-};
+] as const;
 
 export function ComponentsMarquee() {
-  const [testimonials, setTestimonials] = useState(initialTestimonialsData);
-  const [formData, setFormData] = useState({ name: "", role: "", quote: "", rating: 5 });
+  const [testimonials, setTestimonials] = useState<RealTestimonial[]>([]);
+  const [showAll, setShowAll] = useState(false);
+  const [formData, setFormData] = useState({ name: "", role: "", quote: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { toast } = useToast();
 
   useEffect(() => {
+    let active = true;
     async function fetchTestimonials() {
       if (!supabase) return;
       const { data, error } = await supabase
-        .from('testimonials')
-        .select('*')
-        .eq('approved', true)
-        .order('created_at', { ascending: false });
-        
-      if (!error && data && data.length > 0) {
-        const mapped = data.map(d => ({
-          id: d.id,
-          quote: d.quote,
-          author: d.author,
-          role: d.role,
-          avatar: d.avatar || d.author.charAt(0).toUpperCase(),
-          rating: d.rating || 5,
-        }));
-        
-        // Ensure there are enough items to loop seamlessly by padding with initials
-        setTestimonials([...mapped, ...initialTestimonialsData]);
-      }
+        .from("testimonials")
+        .select("id,author,role,quote,avatar")
+        .eq("approved", true)
+        .order("created_at", { ascending: false });
+
+      if (!active || error || !data?.length) return;
+      setTestimonials(
+        data.map((row) => ({
+          id: row.id,
+          quote: row.quote,
+          author: row.author,
+          role: row.role || "Developer",
+          avatar: row.avatar || String(row.author || "F").charAt(0).toUpperCase(),
+        }))
+      );
     }
     fetchTestimonials();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleSubmit = async () => {
-    if (!formData.name || !formData.quote) {
-      toast({ title: "Error", description: "Name and Quote are required." });
+    if (!formData.name.trim() || !formData.quote.trim()) {
+      toast.error("Missing fields", { description: "Name and feedback are required." });
       return;
     }
-
     if (!supabase) {
-      toast({ title: "Error", description: "Database is not connected. Please check your .env file." });
+      toast.error("Unavailable", { description: "Feedback service is temporarily unavailable." });
       return;
     }
 
     setIsSubmitting(true);
-    
-    // Create the new testimonial object. Submissions require moderation:
-    // approved stays false until reviewed, so the public marquee can never be
-    // written to directly from the browser.
-    const newTestimonial = {
-      author: formData.name.slice(0, 80),
-      role: formData.role.slice(0, 80),
-      quote: formData.quote.slice(0, 500),
-      rating: Math.min(5, Math.max(1, formData.rating)),
-      avatar: formData.name.charAt(0).toUpperCase(),
-      approved: false
-    };
-
-    const { error } = await supabase.from('testimonials').insert([newTestimonial]);
-
+    const { error } = await supabase.from("testimonials").insert([
+      {
+        author: formData.name.trim().slice(0, 80),
+        role: formData.role.trim().slice(0, 80),
+        quote: formData.quote.trim().slice(0, 500),
+        rating: 5,
+        avatar: formData.name.trim().charAt(0).toUpperCase(),
+        approved: false,
+      },
+    ]);
     setIsSubmitting(false);
 
     if (error) {
-      toast({ title: "Error", description: "Failed to submit testimonial." });
+      toast.error("Submission failed", { description: "Could not submit feedback. Please retry." });
     } else {
-      toast({
-        title: "Thank you!",
-        description: "Your testimonial has been submitted and will appear once approved.",
+      toast.success("Thank you!", {
+        description: "Your feedback was submitted and will appear once approved.",
       });
-      setFormData({ name: "", role: "", quote: "", rating: 5 });
+      setFormData({ name: "", role: "", quote: "" });
     }
   };
 
-  const half = Math.ceil(testimonials.length / 2);
-  const row1Items = testimonials.slice(0, half);
-  const row2Items = testimonials.slice(half);
+  const hasMore = testimonials.length > 8;
+  const visible = showAll ? testimonials : testimonials.slice(0, 8);
 
   return (
-    <section className="py-24 relative overflow-hidden bg-background">
-      <div className="absolute inset-0 bg-secondary/5 blur-[120px] rounded-full w-[500px] h-[500px] -left-64 top-1/2 -translate-y-1/2 pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div>
-            <span className="font-mono-label text-xs text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-              <span className="w-8 h-px bg-secondary/50" /> Testimonials
-            </span>
-            <h2 className="font-display text-4xl md:text-5xl font-light mt-2">COMMUNITY VOICES</h2>
-          </div>
-          <Modal variant="glass" size="md" position="center">
-            <ModalTrigger asChild>
-              <Button variant="outline" className="shrink-0 gap-2 rounded-full h-10 px-6 font-mono-label text-xs uppercase tracking-wider bg-background/50 backdrop-blur-md border-border/50 hover:bg-muted/30">
-                <Plus className="w-4 h-4" />
-                Add Testimonial
-              </Button>
-            </ModalTrigger>
-            <ModalContent>
-              <ModalHeader>
-                <ModalTitle>Add a Testimonial</ModalTitle>
-                <ModalDescription>Share your experience with Future UI.</ModalDescription>
-              </ModalHeader>
-              <ModalBody>
-                <div className="flex flex-col gap-4 mt-2">
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-sm font-medium text-foreground">Name *</label>
-                    <input 
-                      type="text"
-                      className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary"
-                      placeholder="John Doe"
-                      value={formData.name}
-                      onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-sm font-medium text-foreground">Role</label>
-                    <input 
-                      type="text"
-                      className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm focus:outline-none focus:border-primary"
-                      placeholder="Lead Engineer @ TechNova"
-                      value={formData.role}
-                      onChange={e => setFormData({ ...formData, role: e.target.value })}
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-sm font-medium text-foreground">Quote *</label>
-                    <textarea 
-                      className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm min-h-[100px] resize-none focus:outline-none focus:border-primary"
-                      placeholder="Future UI is amazing..."
-                      value={formData.quote}
-                      onChange={e => setFormData({ ...formData, quote: e.target.value })}
-                    />
-                  </div>
-                </div>
-              </ModalBody>
-              <ModalFooter>
-                <ModalClose asChild>
-                  <Button variant="ghost">Cancel</Button>
-                </ModalClose>
-                <ModalClose asChild>
-                  <Button variant="solid" onClick={handleSubmit} disabled={isSubmitting}>Submit</Button>
-                </ModalClose>
-              </ModalFooter>
-            </ModalContent>
-          </Modal>
-        </div>
-
-        <div className="relative w-full overflow-hidden">
-          <div className="flex flex-col gap-6">
-            {/* Row 1 */}
-            <div className="w-full relative flex">
-              <MarqueeRow items={row1Items} speed={60} />
-            </div>
-
-            {/* Row 2 */}
-            <div className="w-full relative flex">
-              <MarqueeRow items={row2Items} reverse speed={50} />
-            </div>
+    <section
+      aria-label="Community feedback"
+      className="py-16 md:py-20 border-b border-border/60"
+    >
+      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 space-y-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
+              {testimonials.length > 0 ? "Community Voices" : "Built For Engineers"}
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tighter text-foreground">
+              {testimonials.length > 0
+                ? "What builders are saying."
+                : "Built in the open with real developers."}
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              {testimonials.length > 0
+                ? "Verified notes submitted by developers using Future UI in real projects."
+                : "We don’t display placeholder reviews. Share your experience and approved notes will appear here."}
+            </p>
           </div>
 
-          {/* Premium Fade Masks - Aligned with container boundaries */}
-          <div className="absolute inset-y-0 left-0 w-24 md:w-48 bg-gradient-to-r from-background via-background/80 to-transparent z-10 pointer-events-none" />
-          <div className="absolute inset-y-0 right-0 w-24 md:w-48 bg-gradient-to-l from-background via-background/80 to-transparent z-10 pointer-events-none" />
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Modal variant="glass" size="md" position="center">
+              <ModalTrigger asChild>
+                <Button
+                  variant="outline"
+                  color="default"
+                  size="md"
+                  className="h-10 rounded-lg gap-2 text-xs font-medium cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Share feedback</span>
+                </Button>
+              </ModalTrigger>
+              <ModalContent>
+                <ModalHeader>
+                  <ModalTitle>Share your feedback</ModalTitle>
+                  <ModalDescription>
+                    Approved submissions appear on the Future UI community wall.
+                  </ModalDescription>
+                </ModalHeader>
+                <ModalBody>
+                  <div className="flex flex-col gap-4 mt-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-sm font-medium text-foreground">Name *</label>
+                      <input
+                        type="text"
+                        className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                        placeholder="Your name"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-sm font-medium text-foreground">Role / handle</label>
+                      <input
+                        type="text"
+                        className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                        placeholder="Frontend Engineer"
+                        value={formData.role}
+                        onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-sm font-medium text-foreground">Feedback *</label>
+                      <textarea
+                        className="w-full bg-background border border-border rounded-lg px-3 py-2 text-sm min-h-[100px] resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+                        placeholder="How are you using Future UI?"
+                        value={formData.quote}
+                        onChange={(e) => setFormData({ ...formData, quote: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                </ModalBody>
+                <ModalFooter>
+                  <ModalClose asChild>
+                    <Button variant="ghost">Cancel</Button>
+                  </ModalClose>
+                  <ModalClose asChild>
+                    <Button variant="solid" onClick={handleSubmit} disabled={isSubmitting}>
+                      Submit
+                    </Button>
+                  </ModalClose>
+                </ModalFooter>
+              </ModalContent>
+            </Modal>
+
+            <a
+              href={DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:bg-muted/60"
+            >
+              Join Discord
+            </a>
+          </div>
         </div>
+
+        {/* Real approved testimonials → 4-column masonry wall */}
+        {testimonials.length > 0 ? (
+          <div className="relative">
+            <div className="columns-1 sm:columns-2 lg:columns-4 gap-4 space-y-4">
+              {visible.map((item) => (
+                <article
+                  key={item.id}
+                  className="break-inside-avoid rounded-2xl border border-border bg-card p-5 space-y-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-muted/60 font-mono text-xs font-semibold text-foreground">
+                      {item.avatar}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">
+                        {item.author}
+                      </p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {item.role}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-sm leading-relaxed text-foreground/85 select-text">
+                    {item.quote}
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            {hasMore && !showAll && (
+              <div className="relative -mt-20 pt-24 pb-2 flex justify-center bg-gradient-to-t from-background via-background/90 to-transparent">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  onClick={() => setShowAll(true)}
+                  className="rounded-lg h-10 px-6 text-xs font-medium cursor-pointer"
+                >
+                  Show more
+                </Button>
+              </div>
+            )}
+          </div>
+        ) : (
+          /* Honest fallback (zero fake reviews) matching the 4-column layout */
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {HONEST_HIGHLIGHTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <article
+                  key={item.title}
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-6"
+                >
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-muted/40 text-primary">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <div className="space-y-1.5">
+                    <h3 className="font-display text-base font-semibold tracking-tight text-foreground">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {item.body}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

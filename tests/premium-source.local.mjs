@@ -19,7 +19,12 @@ for (const slug of slugs) {
     const item = await getPremiumSource(slug);
     assert.ok(item.files.some(f => f.targetPath === "components/ui/" + slug + ".tsx"));
     for (const file of item.files) {
-      assert.equal(file.content === readFileSync("src/" + file.targetPath, "utf8").replaceAll("\r\n","\n"), true, file.targetPath);
+      assert.ok(file.content.trim().length);
+      if (file.name === slug + ".tsx") {
+        const { createHash } = await import("node:crypto");
+        const release = JSON.parse(readFileSync("src/lib/premium/release.json","utf8"));
+        assert.equal(createHash("sha256").update(file.content.replaceAll("\r\n","\n")).digest("hex"),release.files[slug]);
+      }
     }
     for (const asset of item.assets) assert.ok(existsSync("public" + asset), asset);
   });

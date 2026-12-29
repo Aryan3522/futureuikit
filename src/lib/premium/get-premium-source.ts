@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import release from "./release.json" with { type: "json" };
 
 const OWNER = "Aryan3522";
@@ -31,7 +32,7 @@ async function fetchRaw(path: string): Promise<string | null> {
         Accept: "application/vnd.github.raw+json",
         "X-GitHub-Api-Version": "2022-11-28",
       },
-      next: { revalidate: 300 },
+      cache: "no-store",
       signal: AbortSignal.timeout(10000),
       redirect: "error",
     }
@@ -57,6 +58,10 @@ export async function getPremiumSource(slug: string) {
       if (!SAFE_FILE.test(name) || !/^[\w-]+\.tsx?$/.test(name)) throw Error("Invalid source filename");
       const content = await fetchRaw(`components/${slug}/${name}`);
       if (!content?.trim()) throw new Error(`Missing file: ${name}`);
+      if (name === slug + ".tsx") {
+        const digest = createHash("sha256").update(content.replaceAll("\r\n", "\n")).digest("hex");
+        if (digest !== release.files[slug as keyof typeof release.files]) throw Error("Premium release integrity failure");
+      }
       return { name, content, targetPath: name === "utils.ts" ? "lib/utils.ts" : `components/ui/${name}` };
     })
   );

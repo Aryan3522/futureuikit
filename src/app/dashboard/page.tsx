@@ -1,6 +1,7 @@
 import { checkoutEnabled, live } from "@/lib/premium/mode";
 import { testHistory } from "@/lib/premium/checkout";
 import { library } from "@/lib/premium/has-access";
+import { listUserTokens } from "@/lib/premium/tokens";
 import React from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-ssr/server";
@@ -36,7 +37,7 @@ export default async function DashboardPage({
   const resolvedParams = (await searchParams) ?? {};
   const rawSection = resolvedParams.section;
   const initialSection: DashboardSection =
-    rawSection === "billing" || rawSection === "preferences"
+    rawSection === "billing" || rawSection === "preferences" || rawSection === "tokens"
       ? rawSection
       : "components";
 
@@ -57,6 +58,7 @@ export default async function DashboardPage({
   const rawPrefs = (meta.preferences ?? {}) as Record<string, unknown>;
 
   const access = await library(user.id).catch(() => null);
+  const accessTokens = await listUserTokens(user.id).catch(() => null);
   const kind = access?.[0]?.plan_kind;
   const plan = kind === "monthly" || kind === "yearly" || kind === "lifetime_bundle" ? kind : "free";
   const ownedSlugs = access?.map(row => row.slug) ?? [];
@@ -75,6 +77,7 @@ export default async function DashboardPage({
       "Builder",
     plan,
     ownedSlugs,
+    accessTokens,
     isTest: !live(),
     testOrders: checkoutEnabled(user.id) ? await testHistory(user.id).catch(() => null) : undefined,
     preferences: {

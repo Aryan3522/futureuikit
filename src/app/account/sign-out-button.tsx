@@ -1,11 +1,10 @@
 "use client";
 
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase-ssr/client";
 
 export function SignOutButton() {
-  const {toast} = useToast();
   return (
     <Button
       variant="outline"
@@ -13,9 +12,12 @@ export function SignOutButton() {
         try {
           const { error } = await createClient().auth.signOut({scope:"local"});
           if (error) throw error;
+          toast.success("Signed out");
           window.location.replace("/login");
         } catch {
-          toast({title:"Sign out failed. Check your connection and retry."});
+          toast.error("Sign out failed", {
+            description: "Check your connection and retry.",
+          });
         }
       }}
     >

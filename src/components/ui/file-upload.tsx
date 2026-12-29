@@ -136,10 +136,10 @@ const getSpacingClass = (spacing: FileUploadSpacing, layout: FileUploadLayout, s
 
 const getThemeClasses = (theme: FileUploadTheme, colorInfo: any) => {
   switch (theme) {
-    case "modern": return `backdrop-blur-md bg-muted/30 border border-border/50${colorInfo.text}`;
-    case "clean": return `bg-transparent border-transparent${colorInfo.text}`;
-    case "futuristic": return `bg-black/80 backdrop-blur-md border ${colorInfo.border}text-white`;
-    case "brutal": return `bg-background border-4 ${colorInfo.border}${colorInfo.text}`;
+    case "modern": return `backdrop-blur-md bg-muted/30 border border-border/50 ${colorInfo.text}`;
+    case "clean": return `bg-transparent border-transparent ${colorInfo.text}`;
+    case "futuristic": return `bg-zinc-950/90 backdrop-blur-md border ${colorInfo.border} text-white`;
+    case "brutal": return `bg-background border-4 ${colorInfo.border} ${colorInfo.text}`;
     case "halftone": return `bg-[radial-gradient(circle,rgba(0,0,0,0.1)_1px,transparent_1px)] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.1)_1px,transparent_1px)] bg-[size:16px_16px] border-2 border-dashed ${colorInfo.border} ${colorInfo.text}`;
     default: return "";
   }
@@ -433,7 +433,7 @@ export const UploadDropzone = React.memo(function UploadDropzone({
         <>
           <div className={cn(
             "p-3 rounded-full transition-transform shrink-0", 
-            theme === "futuristic" ? "bg-white/10 text-white" : variant === "solid" ? `${activeTheme.bg} text-white` : `${activeTheme.bgActive} ${activeTheme.text}`,
+            theme === "futuristic" ? "bg-white/10 text-white" : variant === "solid" ? `${activeTheme.bg} ${color === "default" ? "text-background" : "text-white"}` : `${activeTheme.bgActive} ${activeTheme.text}`,
             isDragging && "scale-110"
           )}>
             <UploadCloud className="h-5 w-5" />
@@ -448,7 +448,7 @@ export const UploadDropzone = React.memo(function UploadDropzone({
           <div className={cn(
             "p-4 rounded-full transition-transform duration-300 flex items-center justify-center", 
             size === "sm" ? "p-3" : size === "lg" ? "p-5" : size === "xl" ? "p-6" : "",
-            theme === "futuristic" ? "bg-white/10 text-white" : variant === "solid" ? `${activeTheme.bg} text-white` : `${activeTheme.bgActive} ${activeTheme.text}`,
+            theme === "futuristic" ? "bg-white/10 text-white" : variant === "solid" ? `${activeTheme.bg} ${color === "default" ? "text-background" : "text-white"}` : `${activeTheme.bgActive} ${activeTheme.text}`,
             isDragging && "scale-110"
           )}>
             <UploadCloud className={cn("h-6 w-6 sm:h-8 sm:w-8", size === "sm" && "h-5 w-5 sm:h-5 sm:w-5", size === "lg" && "h-8 w-8 sm:h-10 sm:w-10", size === "xl" && "h-10 w-10 sm:h-12 sm:w-12")} />

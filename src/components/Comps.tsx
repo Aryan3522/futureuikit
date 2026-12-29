@@ -5,13 +5,24 @@ import { componentsList } from "@/data/component-library-data";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Check, Copy, ArrowRight, Grid, List, Link as LinkIcon, ChevronRight, Crown, Terminal } from "lucide-react";
+import {
+  Check,
+  Copy,
+  ArrowRight,
+  Grid,
+  List,
+  Link as LinkIcon,
+  ChevronRight,
+  Crown,
+  Terminal,
+} from "lucide-react";
 import { Search } from "@/components/ui/search";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { KbdGroup } from "@/components/ui/kbd";
 import { CompsDocTabs } from "@/components/internal/CompsDocTabs";
+import { ComponentCardPreview } from "@/components/internal/component-card-preview";
 import { isPremiumSlug, PACKAGE_VERSION } from "@/lib/site-config";
 
 type ViewMode = "list" | "grid" | "links";
@@ -26,8 +37,7 @@ function getShortPreview(text: string, maxChars = 90): string {
 
 export default function Comps() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>("links");
-  const [mounted, setMounted] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
   const [searchQuery, setSearchQuery] = useState("");
 
   const searchParams = useSearchParams();
@@ -35,14 +45,10 @@ export default function Comps() {
   const selectedCategory = searchParams.get("category");
 
   useEffect(() => {
-    const initTimeout = setTimeout(() => {
-      setMounted(true);
-      const savedMode = localStorage.getItem("future-ui-view-mode") as ViewMode;
-      if (savedMode && ["list", "grid", "links"].includes(savedMode)) {
-        setViewMode(savedMode);
-      }
-    }, 0);
-    return () => clearTimeout(initTimeout);
+    const savedMode = localStorage.getItem("future-ui-view-mode") as ViewMode | null;
+    if (savedMode && ["list", "grid", "links"].includes(savedMode)) {
+      setViewMode(savedMode);
+    }
   }, []);
 
   const handleViewModeChange = (mode: ViewMode) => {
@@ -53,10 +59,9 @@ export default function Comps() {
   const copyText = (text: string, id: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 2000);
+    setTimeout(() => setCopiedId(null), 1800);
   };
 
-  // Compute unique categories for mobile filter pills (when sidebar is hidden)
   const availableCategories = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of componentsList) {
@@ -67,10 +72,8 @@ export default function Comps() {
       .sort((a, b) => b.count - a.count || a.type.localeCompare(b.type));
   }, []);
 
-  // Filter components by selected category (case-insensitive so links like ?category=ui match "UI")
-  const matchesCategory = (itemType: string, target: string) => {
-    return itemType.trim().toLowerCase() === target.trim().toLowerCase();
-  };
+  const matchesCategory = (itemType: string, target: string) =>
+    itemType.trim().toLowerCase() === target.trim().toLowerCase();
 
   const resolvedCategoryLabel = useMemo(() => {
     if (!selectedCategory) return null;
@@ -105,8 +108,8 @@ export default function Comps() {
         />
 
         {activeTab === "components" && (
-          <div className="w-full min-w-0 space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Hero Section */}
+          <div className="w-full min-w-0 space-y-10 pb-12">
+            {/* Page Header */}
             <section className="space-y-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline" color="default" shape="rounded" spacing="2x" className="font-mono-label text-[11px]">
@@ -117,30 +120,30 @@ export default function Comps() {
                 </Badge>
               </div>
               <h1 className="font-display text-3xl sm:text-4xl md:text-5xl leading-[1.08] font-semibold tracking-[-0.025em] text-foreground">
-                Components Library
+                Components
               </h1>
               <p className="text-base sm:text-lg text-foreground/75 leading-relaxed max-w-3xl">
-                Production-ready React 19 &amp; Tailwind CSS 4 primitives, layout blocks, forms, and 3D modules. Copy source files into your project with zero runtime lock-in and customize across 10 colors and 6 themes.
+                Production-ready React 19 &amp; Tailwind CSS 4 primitives, layout blocks, forms, and interactive modules. Copy source files straight into your project with zero runtime lock-in.
               </p>
             </section>
 
-            {/* Quick Start & Real-World Workflow */}
+            {/* Quick Install Strip */}
             <section className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-              <Card variant="outline" color="default" theme="default" shape="default" spacing="4x" className="xl:col-span-7 bg-card/60 rounded-[12px]">
-                <CardHeader className="p-4 sm:p-6 pb-3 gap-1">
+              <Card variant="outline" color="default" theme="default" shape="default" spacing="4x" className="xl:col-span-7 bg-card rounded-xl">
+                <CardHeader className="p-4 sm:p-5 pb-3 gap-1">
                   <div className="flex items-center justify-between gap-2">
                     <CardTitle className="text-sm font-semibold tracking-tight text-foreground flex items-center gap-2">
                       <Terminal className="size-4 text-muted-foreground" />
                       <span>Quick Installation</span>
                     </CardTitle>
-                    <span className="font-mono-label text-xs text-muted-foreground">CLI</span>
+                    <span className="font-mono-label text-[11px] text-muted-foreground">CLI</span>
                   </div>
                   <CardDescription className="text-xs sm:text-sm text-foreground/70">
-                    Initialize Future UI tokens once, then install any component directly into your repo by slug.
+                    Initialize Future UI tokens once, then add any component directly by slug.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="p-4 sm:p-6 pt-0">
-                  <div className="font-mono-label bg-muted/40 px-4 py-3 rounded-[8px] border border-border/60 flex items-center justify-between gap-3 overflow-x-auto">
+                <CardContent className="p-4 sm:p-5 pt-0">
+                  <div className="font-mono-label bg-muted/40 px-4 py-2.5 rounded-lg border border-border/60 flex items-center justify-between gap-3 overflow-x-auto">
                     <code className="text-sm text-foreground whitespace-nowrap">
                       <span className="text-muted-foreground mr-2">$</span>npx futureuikit init
                     </code>
@@ -150,22 +153,22 @@ export default function Comps() {
                       size="sm"
                       onClick={() => copyText("npx futureuikit init", "comp-init")}
                       aria-label="Copy init command"
-                      className="shrink-0 h-8 w-8 p-0"
+                      className="shrink-0 h-8 w-8 p-0 cursor-pointer"
                     >
                       {copiedId === "comp-init" ? (
-                        <Check size={16} className="text-emerald-600 dark:text-emerald-400" />
+                        <Check size={15} className="text-emerald-600 dark:text-emerald-400" />
                       ) : (
-                        <Copy size={16} />
+                        <Copy size={15} />
                       )}
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              <div className="xl:col-span-5 grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 sm:p-6 rounded-[12px] border border-border/70 bg-card/40 items-center">
+              <div className="xl:col-span-5 grid grid-cols-3 gap-4 p-4 sm:p-5 rounded-xl border border-border/70 bg-card/50 items-center">
                 {[
                   { step: "01", title: "Initialize", desc: "Run CLI init once" },
-                  { step: "02", title: "Add Block", desc: "Copy owned .tsx code" },
+                  { step: "02", title: "Add Block", desc: "Copy owned .tsx" },
                   { step: "03", title: "Ship Fast", desc: "10 colors × 6 themes" },
                 ].map((s) => (
                   <div key={s.step} className="space-y-1">
@@ -177,13 +180,13 @@ export default function Comps() {
               </div>
             </section>
 
-            {/* Component List */}
+            {/* Directory Header + Search + View Switcher */}
             <section className="space-y-6">
-              <div className="space-y-4 border-b border-border/60 pb-6">
+              <div className="space-y-4 border-b border-border/60 pb-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-3 min-w-0">
-                    <h2 className="font-display text-2xl sm:text-3xl font-semibold text-foreground tracking-[-0.02em]">
-                      {resolvedCategoryLabel ? resolvedCategoryLabel : "Core Primitives"}
+                    <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground tracking-[-0.02em]">
+                      {resolvedCategoryLabel ? resolvedCategoryLabel : "All Components"}
                     </h2>
                     {selectedCategory && (
                       <Link
@@ -199,64 +202,77 @@ export default function Comps() {
                   </Badge>
                 </div>
 
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <p className="text-sm sm:text-[15px] text-foreground/75 leading-relaxed min-w-0">
-                    The atomic building blocks of the Future UI ecosystem. Refined for performance, accessibility, and cross-component consistency.
-                  </p>
-
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto shrink-0">
-                    <div className="relative group flex-1 sm:w-72 min-w-0">
-                      <Search
-                        variant="standard"
-                        placeholder="Search components..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        clearable
-                        fullWidth
-                        className="bg-card/80 hover:bg-card border-border/70 rounded-[12px]"
-                      />
-                      <div className="absolute right-3 inset-y-0 hidden sm:flex items-center pointer-events-none">
-                        <KbdGroup keys={["⌘", "K"]} size="sm" />
-                      </div>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="relative group flex-1 sm:max-w-xs min-w-0">
+                    <Search
+                      variant="standard"
+                      placeholder="Search components…"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      clearable
+                      fullWidth
+                      className="bg-card/80 hover:bg-card border-border/70 rounded-lg"
+                    />
+                    <div className="absolute right-3 inset-y-0 hidden sm:flex items-center pointer-events-none">
+                      <KbdGroup keys={["⌘", "K"]} size="sm" />
                     </div>
+                  </div>
 
-                    <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-[12px] border border-border/60 shrink-0 self-start sm:self-auto">
-                      <button
-                        type="button"
-                        onClick={() => handleViewModeChange("list")}
-                        aria-pressed={viewMode === "list"}
-                        className={cn("inline-flex items-center justify-center h-8 px-3 rounded-[8px] transition-colors", viewMode === "list" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-background/60")}
-                        title="List View"
-                        aria-label="List View"
-                      >
-                        <List size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleViewModeChange("grid")}
-                        aria-pressed={viewMode === "grid"}
-                        className={cn("inline-flex items-center justify-center h-8 px-3 rounded-[8px] transition-colors", viewMode === "grid" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-background/60")}
-                        title="Grid View"
-                        aria-label="Grid View"
-                      >
-                        <Grid size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleViewModeChange("links")}
-                        aria-pressed={viewMode === "links"}
-                        className={cn("inline-flex items-center justify-center h-8 px-3 rounded-[8px] transition-colors", viewMode === "links" ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground hover:bg-background/60")}
-                        title="Links View"
-                        aria-label="Links View"
-                      >
-                        <LinkIcon size={16} />
-                      </button>
-                    </div>
+                  {/* View Mode Switcher: Grid (Cards) / List / Links */}
+                  <div className="inline-flex items-center gap-1 bg-muted/40 p-1 rounded-lg border border-border/60 shrink-0 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={() => handleViewModeChange("grid")}
+                      aria-pressed={viewMode === "grid"}
+                      title="Cards View"
+                      aria-label="Cards View"
+                      className={cn(
+                        "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                        viewMode === "grid"
+                          ? "bg-foreground text-background"
+                          : "text-muted-foreground hover:text-foreground hover:bg-background/60"
+                      )}
+                    >
+                      <Grid size={14} />
+                      <span className="hidden sm:inline">Cards</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleViewModeChange("list")}
+                      aria-pressed={viewMode === "list"}
+                      title="List View"
+                      aria-label="List View"
+                      className={cn(
+                        "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                        viewMode === "list"
+                          ? "bg-foreground text-background"
+                          : "text-muted-foreground hover:text-foreground hover:bg-background/60"
+                      )}
+                    >
+                      <List size={14} />
+                      <span className="hidden sm:inline">List</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleViewModeChange("links")}
+                      aria-pressed={viewMode === "links"}
+                      title="Links View"
+                      aria-label="Links View"
+                      className={cn(
+                        "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                        viewMode === "links"
+                          ? "bg-foreground text-background"
+                          : "text-muted-foreground hover:text-foreground hover:bg-background/60"
+                      )}
+                    >
+                      <LinkIcon size={14} />
+                      <span className="hidden sm:inline">Links</span>
+                    </button>
                   </div>
                 </div>
               </div>
 
-              {/* Mobile/Tablet Category Filter Bar (shown when sidebar is hidden below lg) */}
+              {/* Mobile/Tablet Category Filter Bar */}
               <div className="lg:hidden w-full max-w-full min-w-0 overflow-x-auto touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <div className="flex items-center flex-nowrap gap-2 w-max py-1">
                   <Link
@@ -293,127 +309,178 @@ export default function Comps() {
                 </div>
               </div>
 
-              {/* Display Components Based on View Mode */}
-              {mounted && (
-                <>
-                  {viewMode === "list" && (
-                    <div className="space-y-3">
-                      {displayedComponents.map((item, idx) => {
-                        const isPremium = isPremiumSlug(item.slug);
-                        return (
-                          <Link
-                            key={idx}
-                            href={`/components/${item.slug}`}
-                            className="block border p-4 sm:p-5 rounded-[12px] transition-colors cursor-pointer group bg-card/60 border-border/70 hover:border-foreground/40"
-                          >
-                            <div className="flex items-center justify-between gap-4">
-                              <div className="min-w-0 flex-1 space-y-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <h4 className="font-display text-base sm:text-lg text-foreground font-semibold tracking-tight leading-snug">{item.title}</h4>
-                                  {isPremium && (
-                                    <span className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 shrink-0">
-                                      <Crown size={11} /> PRO
-                                    </span>
-                                  )}
-                                  {item.isNew && (
-                                    <span className="px-2 py-1 text-[10px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
-                                      NEW
-                                    </span>
-                                  )}
-                                </div>
-                                <p className="text-foreground/75 text-sm leading-relaxed line-clamp-1">{getShortPreview(item.description, 110)}</p>
-                              </div>
-                              <ArrowRight className="w-4 h-4 transition-transform shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground" />
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
+              {/* ── 1. CARDS VIEW (Magic UI layout: 3-col, aspect-[16/10], video-ready) ── */}
+              {viewMode === "grid" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {displayedComponents.map((item) => {
+                    const isPremium = isPremiumSlug(item.slug);
+                    return (
+                      <Link
+                        key={item.slug}
+                        href={`/components/${item.slug}`}
+                        className="group flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card transition-colors hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <ComponentCardPreview
+                          item={item}
+                          className="border-b border-border/50"
+                        />
 
-                  {viewMode === "grid" && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
-                      {displayedComponents.map((item, idx) => {
-                        const isPremium = isPremiumSlug(item.slug);
-                        return (
-                          <Link
-                            key={idx}
-                            href={`/components/${item.slug}`}
-                            className="flex flex-col justify-between gap-4 border p-5 rounded-[12px] transition-colors cursor-pointer group h-full min-w-0 bg-card/60 border-border/70 hover:border-foreground/40"
-                          >
-                            <div className="space-y-3">
-                              <div className="flex items-center justify-between gap-2 min-h-5">
-                                <span className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground font-medium">
-                                  {item.type}
-                                </span>
-                                {(isPremium || item.isNew) && (
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    {isPremium && (
-                                      <span className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40">
-                                        <Crown size={11} /> PRO
-                                      </span>
-                                    )}
-                                    {item.isNew && (
-                                      <span className="px-2 py-1 text-[10px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
-                                        NEW
-                                      </span>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                              <h4 className="font-display text-base sm:text-lg text-foreground font-semibold tracking-tight leading-snug">{item.title}</h4>
-                              <p className="text-foreground/75 text-sm leading-relaxed line-clamp-2">{getShortPreview(item.description, 95)}</p>
-                            </div>
-                            <div className="flex justify-end">
-                              <ArrowRight className="w-4 h-4 transition-transform shrink-0 group-hover:translate-x-1 text-muted-foreground group-hover:text-foreground" />
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {viewMode === "links" && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-3">
-                      {displayedComponents.map((item, idx) => {
-                        const isPremium = isPremiumSlug(item.slug);
-                        return (
-                          <Link
-                            key={idx}
-                            href={`/components/${item.slug}`}
-                            className="group block min-w-0"
-                          >
-                            <div className="flex items-center justify-between py-3 border-b transition-colors gap-3 border-border/50 group-hover:border-foreground/40">
-                              <span className="text-sm font-medium group-hover:translate-x-1 transition-transform flex items-center gap-2 min-w-0 text-foreground/80 group-hover:text-foreground">
-                                <span className="truncate">{item.title}</span>
+                        <div className="flex flex-col gap-0.5 px-3.5 py-3 min-w-0">
+                          <div className="flex items-center justify-between gap-2 min-w-0">
+                            <span className="text-sm font-medium tracking-tight text-foreground truncate">
+                              {item.title}
+                            </span>
+                            {(isPremium || item.isNew) && (
+                              <span className="flex items-center gap-1.5 shrink-0">
                                 {isPremium && (
-                                  <span className="inline-flex items-center gap-1 px-2 py-1 text-[9px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 shrink-0">
-                                    <Crown size={9} /> PRO
+                                  <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider border bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30">
+                                    <Crown size={9} /> Pro
                                   </span>
                                 )}
                                 {item.isNew && (
-                                  <span className="px-2 py-1 text-[9px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
-                                    NEW
+                                  <span className="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">
+                                    New
                                   </span>
                                 )}
-                                <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-foreground shrink-0" />
                               </span>
-                              <span className="font-mono-label text-[11px] uppercase font-medium transition-colors whitespace-nowrap shrink-0 text-muted-foreground group-hover:text-foreground/80">
-                                {item.type}
-                              </span>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  )}
+                            )}
+                          </div>
+                          <span className="text-xs text-muted-foreground line-clamp-1">
+                            {getShortPreview(item.description, 88)}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
 
-                  {displayedComponents.length === 0 && (
-                    <div className="py-16 text-center border rounded-[16px] border-dashed border-border/70 bg-muted/15">
-                      <p className="text-muted-foreground text-sm font-medium">No components found matching your filter.</p>
-                    </div>
-                  )}
-                </>
+              {/* ── 2. LIST VIEW (Refined editorial directory rows) ── */}
+              {viewMode === "list" && (
+                <div className="rounded-xl border border-border/70 bg-card divide-y divide-border/50 overflow-hidden">
+                  {displayedComponents.map((item) => {
+                    const isPremium = isPremiumSlug(item.slug);
+                    const cliCmd =
+                      item.slug === "icons"
+                        ? "npm install futureuikit"
+                        : `npx futureuikit add ${item.slug}`;
+                    return (
+                      <div
+                        key={item.slug}
+                        className="group relative flex items-center gap-4 px-4 sm:px-5 py-3.5 transition-colors hover:bg-muted/30"
+                      >
+                        <Link
+                          href={`/components/${item.slug}`}
+                          className="flex flex-1 items-center gap-4 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+                        >
+                          {/* Miniature 16:10 preview thumbnail */}
+                          <ComponentCardPreview
+                            item={item}
+                            compact
+                            className="w-16 sm:w-20 shrink-0 rounded-md border border-border/60"
+                          />
+
+                          {/* Title & concise description */}
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-2 min-w-0">
+                              <h3 className="text-sm sm:text-[15px] font-medium tracking-tight text-foreground truncate">
+                                {item.title}
+                              </h3>
+                              {isPremium && (
+                                <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider border bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 shrink-0">
+                                  <Crown size={9} /> Pro
+                                </span>
+                              )}
+                              {item.isNew && (
+                                <span className="rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider border bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
+                                  New
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-muted-foreground line-clamp-1">
+                              {getShortPreview(item.description, 105)}
+                            </p>
+                          </div>
+
+                          {/* Category column */}
+                          <span className="hidden md:inline-block w-28 text-right font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground shrink-0">
+                            {item.type}
+                          </span>
+                        </Link>
+
+                        {/* Quick CLI Copy (free components only) */}
+                        <div className="flex items-center gap-2 shrink-0">
+                          {!isPremium && (
+                            <button
+                              type="button"
+                              onClick={() => copyText(cliCmd, `list-${item.slug}`)}
+                              aria-label={`Copy install command for ${item.title}`}
+                              title={`Copy: ${cliCmd}`}
+                              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-background hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              {copiedId === `list-${item.slug}` ? (
+                                <Check size={14} className="text-emerald-600 dark:text-emerald-400" />
+                              ) : (
+                                <Copy size={14} />
+                              )}
+                            </button>
+                          )}
+                          <Link
+                            href={`/components/${item.slug}`}
+                            aria-label={`Open ${item.title}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
+                          >
+                            <ArrowRight size={15} />
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* ── 3. LINKS VIEW (Preserved clean directory) ── */}
+              {viewMode === "links" && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-3">
+                  {displayedComponents.map((item) => {
+                    const isPremium = isPremiumSlug(item.slug);
+                    return (
+                      <Link
+                        key={item.slug}
+                        href={`/components/${item.slug}`}
+                        className="group block min-w-0"
+                      >
+                        <div className="flex items-center justify-between py-3 border-b transition-colors gap-3 border-border/50 group-hover:border-foreground/40">
+                          <span className="text-sm font-medium group-hover:translate-x-1 transition-transform flex items-center gap-2 min-w-0 text-foreground/80 group-hover:text-foreground">
+                            <span className="truncate">{item.title}</span>
+                            {isPremium && (
+                              <span className="inline-flex items-center gap-1 px-2 py-1 text-[9px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/40 shrink-0">
+                                <Crown size={9} /> PRO
+                              </span>
+                            )}
+                            {item.isNew && (
+                              <span className="px-2 py-1 text-[9px] font-mono font-bold border rounded-[4px] tracking-widest uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 shrink-0">
+                                NEW
+                              </span>
+                            )}
+                            <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-foreground shrink-0" />
+                          </span>
+                          <span className="font-mono-label text-[11px] uppercase font-medium transition-colors whitespace-nowrap shrink-0 text-muted-foreground group-hover:text-foreground/80">
+                            {item.type}
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+
+              {displayedComponents.length === 0 && (
+                <div className="py-16 text-center border rounded-2xl border-dashed border-border/70 bg-muted/15">
+                  <p className="text-muted-foreground text-sm font-medium">
+                    No components found matching your filter.
+                  </p>
+                </div>
               )}
             </section>
           </div>

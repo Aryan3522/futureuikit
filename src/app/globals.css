@@ -1,8 +1,12 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+@source not "../data/registryData.backup.ts";
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
   --color-card: hsl(var(--card));
@@ -48,6 +52,14 @@
     from { transform: translateY(0); }
     to { transform: translateY(calc(-100% - var(--gap))); }
   }
+  @keyframes footer-marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes showcase-marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
 
   /* Hero entrance animations — CSS only, no JS required */
   @keyframes hero-fade-up {
@@ -86,6 +98,9 @@
   --input: 240 6% 89%;
   --ring: 239 84% 58%;
   --radius: 0.5rem;
+  --announcement-height: 2.25rem;
+  --header-height: 4rem;
+  --chrome-height: calc(var(--header-height) + var(--announcement-height));
   --duration: 20s;
   --gap: 1rem;
 }
@@ -120,7 +135,17 @@
     -webkit-touch-callout: none;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  code, pre, kbd, samp {
+    font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
   }
   code, pre, .select-text, .select-text * {
     user-select: text !important;
@@ -220,4 +245,688 @@
   .font-mono-label {
     font-family: var(--font-jetbrains-mono), monospace;
   }
+}
+
+@layer components {
+  .font-wordmark {
+    font-family: var(--font-syne), var(--font-geist-sans), sans-serif;
+  }
+  .wordmark-stroke-foreground {
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--foreground) / 0.24);
+    paint-order: stroke fill;
+    transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
+  }
+  .wordmark-stroke-foreground:hover,
+  a:hover .wordmark-stroke-foreground {
+    color: hsl(var(--foreground));
+    -webkit-text-stroke-color: hsl(var(--foreground));
+  }
+  .wordmark-stroke-primary {
+    color: transparent;
+    -webkit-text-stroke: 1px hsl(var(--primary) / 0.36);
+    paint-order: stroke fill;
+    transition: color 0.3s ease, -webkit-text-stroke-color 0.3s ease;
+  }
+  .wordmark-stroke-primary:hover {
+    color: hsl(var(--primary));
+    -webkit-text-stroke-color: hsl(var(--primary));
+  }
+  @media (min-width: 768px) {
+    .wordmark-stroke-foreground {
+      -webkit-text-stroke-width: 1.5px;
+    }
+    .wordmark-stroke-primary {
+      -webkit-text-stroke-width: 1.5px;
+    }
+  }
+  .footer-marquee-track {
+    animation: footer-marquee 46s linear infinite;
+    will-change: transform;
+  }
+  .group\/marquee:hover .footer-marquee-track {
+    animation-play-state: paused;
+  }
+  .showcase-marquee-track {
+    animation: showcase-marquee 42s linear infinite;
+    will-change: transform;
+  }
+  .group\/showcase:hover .showcase-marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* Unlayered overrides so Tailwind v4 never prunes them and they always beat utility z-index */
+.fui-ai-chat-preview .text-whiteml-auto {
+  margin-left: auto;
+  color: #ffffff;
+}
+.fui-ai-chat-preview .text-whiteml-auto * {
+  color: #ffffff;
+}
+.fui-ai-chat-preview .text-primary-foregroundml-auto {
+  margin-left: auto;
+  color: hsl(var(--primary-foreground));
+}
+.fui-ai-chat-preview .text-primary-foregroundml-auto * {
+  color: hsl(var(--primary-foreground));
+}
+.fui-ai-chat-preview div[class*="1E1E1E"] {
+  color: #f4f4f5;
+}
+.fui-ai-chat-preview .prose code {
+  color: inherit;
+}
+
+/* Command Palette: always above header & entire site, centered by default, full variant/color/shape/spacing + motion support */
+@keyframes fui-cmd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fui-cmd-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+div.fixed.inset-0:has(.fui-cmd-palette) {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  z-index: 2147483647 !important;
+  padding: 1.5rem !important;
+  margin: 0 !important;
+  display: flex !important;
+  background-color: rgba(9, 9, 11, 0.38) !important;
+  backdrop-filter: blur(10px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(120%) !important;
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1) !important;
+}
+.dark div.fixed.inset-0:has(.fui-cmd-palette) {
+  background-color: rgba(0, 0, 0, 0.66) !important;
+}
+
+.fui-cmd-palette {
+  --cmd-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --cmd-border: hsl(var(--border));
+  --cmd-divider: hsl(var(--border) / 0.75);
+  --cmd-accent-bg: hsl(var(--muted));
+  --cmd-accent-text: hsl(var(--foreground));
+  --cmd-icon: hsl(var(--muted-foreground));
+  --cmd-radius-dialog: 1rem;
+  --cmd-radius-item: 0.625rem;
+  --cmd-input-py: 1rem;
+  --cmd-input-px: 1.25rem;
+  --cmd-input-text: 0.9375rem;
+  --cmd-input-icon: 1.05rem;
+  --cmd-list-pad: 0.5rem;
+  --cmd-item-py: 0.625rem;
+  --cmd-item-px: 0.75rem;
+  --cmd-item-text: 0.875rem;
+  --cmd-item-gap: 0.625rem;
+  --cmd-group-pt: 0.625rem;
+  --cmd-group-pb: 0.375rem;
+  --cmd-group-text: 10px;
+  --cmd-sep-my: 0.375rem;
+  --cmd-footer-py: 0.625rem;
+
+  position: relative !important;
+  z-index: 2147483647 !important;
+  width: 100% !important;
+  max-width: 40rem !important;
+  max-height: min(78dvh, 600px) !important;
+  margin: 0 !important;
+  border-radius: var(--cmd-radius-dialog) !important;
+  border: 1px solid var(--cmd-border) !important;
+  background-color: hsl(var(--card)) !important;
+  overflow: hidden !important;
+  transition: border-color 180ms var(--cmd-ease-out), background-color 180ms var(--cmd-ease-out), border-radius 180ms var(--cmd-ease-out), max-width 200ms var(--cmd-ease-out) !important;
+}
+
+/* Position options */
+div.fixed.inset-0:has(.fui-cmd-pos-center) {
+  align-items: center !important;
+  justify-content: center !important;
+}
+div.fixed.inset-0:has(.fui-cmd-pos-top) {
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding-top: 12vh !important;
+}
+div.fixed.inset-0:has(.fui-cmd-pos-bottom) {
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding-bottom: 10vh !important;
+}
+div.fixed.inset-0:has(.fui-cmd-pos-top-left) {
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  padding-top: 10vh !important;
+}
+div.fixed.inset-0:has(.fui-cmd-pos-top-right) {
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  padding-top: 10vh !important;
+}
+div.fixed.inset-0:has(.fui-cmd-pos-bottom-left) {
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  padding-bottom: 8vh !important;
+}
+div.fixed.inset-0:has(.fui-cmd-pos-bottom-right) {
+  align-items: flex-end !important;
+  justify-content: flex-end !important;
+  padding-bottom: 8vh !important;
+}
+
+/* Style variants */
+.fui-cmd-palette.fui-cmd-v-default {
+  max-width: 40rem !important;
+  border-width: 1px !important;
+  background-color: hsl(var(--card)) !important;
+}
+.fui-cmd-palette.fui-cmd-v-compact {
+  max-width: 30rem !important;
+  border-width: 1px !important;
+  background-color: hsl(var(--card)) !important;
+}
+.fui-cmd-palette.fui-cmd-v-floating {
+  max-width: 48rem !important;
+  border-width: 1px !important;
+  outline: 1px solid var(--cmd-border) !important;
+  outline-offset: 5px !important;
+  background-color: hsl(var(--card)) !important;
+}
+.fui-cmd-palette.fui-cmd-v-glass {
+  max-width: 42rem !important;
+  border-width: 1px !important;
+  background-color: rgba(252, 252, 254, 0.72) !important;
+  backdrop-filter: blur(28px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
+}
+.dark .fui-cmd-palette.fui-cmd-v-glass {
+  background-color: rgba(14, 14, 18, 0.62) !important;
+}
+.fui-cmd-palette.fui-cmd-v-spotlight {
+  max-width: 44rem !important;
+  border-width: 2px !important;
+  border-top-width: 3px !important;
+  border-top-color: var(--cmd-icon) !important;
+  background-color: hsl(var(--card)) !important;
+}
+
+/* 10-color theme tokens (light & dark mode aware) */
+.fui-cmd-palette.fui-cmd-c-default {
+  --cmd-border: hsl(var(--border));
+  --cmd-divider: hsl(var(--border) / 0.75);
+  --cmd-accent-bg: hsl(var(--muted));
+  --cmd-accent-text: hsl(var(--foreground));
+  --cmd-icon: hsl(var(--muted-foreground));
+}
+.fui-cmd-palette.fui-cmd-c-blue {
+  --cmd-border: rgba(37, 99, 235, 0.45);
+  --cmd-divider: rgba(37, 99, 235, 0.2);
+  --cmd-accent-bg: rgba(37, 99, 235, 0.12);
+  --cmd-accent-text: #1d4ed8;
+  --cmd-icon: #2563eb;
+}
+.dark .fui-cmd-palette.fui-cmd-c-blue {
+  --cmd-border: rgba(96, 165, 250, 0.42);
+  --cmd-accent-bg: rgba(59, 130, 246, 0.18);
+  --cmd-accent-text: #93c5fd;
+  --cmd-icon: #60a5fa;
+}
+.fui-cmd-palette.fui-cmd-c-emerald {
+  --cmd-border: rgba(16, 185, 129, 0.45);
+  --cmd-divider: rgba(16, 185, 129, 0.2);
+  --cmd-accent-bg: rgba(16, 185, 129, 0.12);
+  --cmd-accent-text: #047857;
+  --cmd-icon: #059669;
+}
+.dark .fui-cmd-palette.fui-cmd-c-emerald {
+  --cmd-border: rgba(52, 211, 153, 0.42);
+  --cmd-accent-bg: rgba(16, 185, 129, 0.18);
+  --cmd-accent-text: #6ee7b7;
+  --cmd-icon: #34d399;
+}
+.fui-cmd-palette.fui-cmd-c-rose {
+  --cmd-border: rgba(244, 63, 94, 0.45);
+  --cmd-divider: rgba(244, 63, 94, 0.2);
+  --cmd-accent-bg: rgba(244, 63, 94, 0.12);
+  --cmd-accent-text: #be123c;
+  --cmd-icon: #e11d48;
+}
+.dark .fui-cmd-palette.fui-cmd-c-rose {
+  --cmd-border: rgba(251, 113, 133, 0.42);
+  --cmd-accent-bg: rgba(244, 63, 94, 0.18);
+  --cmd-accent-text: #fda4af;
+  --cmd-icon: #fb7185;
+}
+.fui-cmd-palette.fui-cmd-c-amber {
+  --cmd-border: rgba(245, 158, 11, 0.5);
+  --cmd-divider: rgba(245, 158, 11, 0.24);
+  --cmd-accent-bg: rgba(245, 158, 11, 0.14);
+  --cmd-accent-text: #b45309;
+  --cmd-icon: #d97706;
+}
+.dark .fui-cmd-palette.fui-cmd-c-amber {
+  --cmd-border: rgba(251, 191, 36, 0.44);
+  --cmd-accent-bg: rgba(245, 158, 11, 0.18);
+  --cmd-accent-text: #fcd34d;
+  --cmd-icon: #fbbf24;
+}
+.fui-cmd-palette.fui-cmd-c-violet {
+  --cmd-border: rgba(124, 58, 237, 0.45);
+  --cmd-divider: rgba(124, 58, 237, 0.2);
+  --cmd-accent-bg: rgba(124, 58, 237, 0.12);
+  --cmd-accent-text: #6d28d9;
+  --cmd-icon: #7c3aed;
+}
+.dark .fui-cmd-palette.fui-cmd-c-violet {
+  --cmd-border: rgba(167, 139, 250, 0.44);
+  --cmd-accent-bg: rgba(139, 92, 246, 0.2);
+  --cmd-accent-text: #c4b5fd;
+  --cmd-icon: #a78bfa;
+}
+.fui-cmd-palette.fui-cmd-c-indigo {
+  --cmd-border: rgba(79, 70, 229, 0.45);
+  --cmd-divider: rgba(79, 70, 229, 0.22);
+  --cmd-accent-bg: rgba(79, 70, 229, 0.12);
+  --cmd-accent-text: #4338ca;
+  --cmd-icon: #4f46e5;
+}
+.dark .fui-cmd-palette.fui-cmd-c-indigo {
+  --cmd-border: rgba(129, 140, 248, 0.44);
+  --cmd-accent-bg: rgba(99, 102, 241, 0.2);
+  --cmd-accent-text: #a5b4fc;
+  --cmd-icon: #818cf8;
+}
+.fui-cmd-palette.fui-cmd-c-sky {
+  --cmd-border: rgba(14, 165, 233, 0.45);
+  --cmd-divider: rgba(14, 165, 233, 0.22);
+  --cmd-accent-bg: rgba(14, 165, 233, 0.12);
+  --cmd-accent-text: #0369a1;
+  --cmd-icon: #0284c7;
+}
+.dark .fui-cmd-palette.fui-cmd-c-sky {
+  --cmd-border: rgba(56, 189, 248, 0.44);
+  --cmd-accent-bg: rgba(14, 165, 233, 0.18);
+  --cmd-accent-text: #7dd3fc;
+  --cmd-icon: #38bdf8;
+}
+.fui-cmd-palette.fui-cmd-c-slate {
+  --cmd-border: rgba(71, 85, 105, 0.45);
+  --cmd-divider: rgba(71, 85, 105, 0.22);
+  --cmd-accent-bg: rgba(71, 85, 105, 0.12);
+  --cmd-accent-text: #334155;
+  --cmd-icon: #475569;
+}
+.dark .fui-cmd-palette.fui-cmd-c-slate {
+  --cmd-border: rgba(148, 163, 184, 0.42);
+  --cmd-accent-bg: rgba(100, 116, 139, 0.22);
+  --cmd-accent-text: #cbd5e1;
+  --cmd-icon: #94a3b8;
+}
+.fui-cmd-palette.fui-cmd-c-orange {
+  --cmd-border: rgba(249, 115, 22, 0.48);
+  --cmd-divider: rgba(249, 115, 22, 0.22);
+  --cmd-accent-bg: rgba(249, 115, 22, 0.12);
+  --cmd-accent-text: #c2410c;
+  --cmd-icon: #ea580c;
+}
+.dark .fui-cmd-palette.fui-cmd-c-orange {
+  --cmd-border: rgba(251, 146, 60, 0.44);
+  --cmd-accent-bg: rgba(249, 115, 22, 0.18);
+  --cmd-accent-text: #fdba74;
+  --cmd-icon: #fb923c;
+}
+
+/* Shapes */
+.fui-cmd-palette.fui-cmd-s-default {
+  --cmd-radius-dialog: 1rem;
+  --cmd-radius-item: 0.625rem;
+}
+.fui-cmd-palette.fui-cmd-s-square {
+  --cmd-radius-dialog: 0px;
+  --cmd-radius-item: 0px;
+}
+.fui-cmd-palette.fui-cmd-s-rounded {
+  --cmd-radius-dialog: 1.5rem;
+  --cmd-radius-item: 1rem;
+}
+.fui-cmd-palette.fui-cmd-s-sharp {
+  --cmd-radius-dialog: 0.375rem;
+  --cmd-radius-item: 0.25rem;
+}
+
+/* Spacings */
+.fui-cmd-palette.fui-cmd-sp-2x {
+  --cmd-input-py: 0.625rem;
+  --cmd-input-px: 0.875rem;
+  --cmd-input-text: 0.8125rem;
+  --cmd-input-icon: 0.9rem;
+  --cmd-list-pad: 0.25rem;
+  --cmd-item-py: 0.375rem;
+  --cmd-item-px: 0.625rem;
+  --cmd-item-text: 0.75rem;
+  --cmd-item-gap: 0.5rem;
+  --cmd-group-pt: 0.375rem;
+  --cmd-group-pb: 0.25rem;
+  --cmd-group-text: 9px;
+  --cmd-sep-my: 0.25rem;
+  --cmd-footer-py: 0.4375rem;
+}
+.fui-cmd-palette.fui-cmd-sp-4x,
+.fui-cmd-palette.fui-cmd-sp-default {
+  --cmd-input-py: 1rem;
+  --cmd-input-px: 1.25rem;
+  --cmd-input-text: 0.9375rem;
+  --cmd-input-icon: 1.05rem;
+  --cmd-list-pad: 0.5rem;
+  --cmd-item-py: 0.625rem;
+  --cmd-item-px: 0.75rem;
+  --cmd-item-text: 0.875rem;
+  --cmd-item-gap: 0.625rem;
+  --cmd-group-pt: 0.625rem;
+  --cmd-group-pb: 0.375rem;
+  --cmd-group-text: 10px;
+  --cmd-sep-my: 0.375rem;
+  --cmd-footer-py: 0.625rem;
+}
+.fui-cmd-palette.fui-cmd-sp-6x {
+  --cmd-input-py: 1.25rem;
+  --cmd-input-px: 1.5rem;
+  --cmd-input-text: 1rem;
+  --cmd-input-icon: 1.15rem;
+  --cmd-list-pad: 0.75rem;
+  --cmd-item-py: 0.875rem;
+  --cmd-item-px: 1rem;
+  --cmd-item-text: 0.9375rem;
+  --cmd-item-gap: 0.75rem;
+  --cmd-group-pt: 0.875rem;
+  --cmd-group-pb: 0.5rem;
+  --cmd-group-text: 11px;
+  --cmd-sep-my: 0.5rem;
+  --cmd-footer-py: 0.75rem;
+}
+.fui-cmd-palette.fui-cmd-sp-8x {
+  --cmd-input-py: 1.5rem;
+  --cmd-input-px: 1.75rem;
+  --cmd-input-text: 1.0625rem;
+  --cmd-input-icon: 1.25rem;
+  --cmd-list-pad: 1rem;
+  --cmd-item-py: 1.125rem;
+  --cmd-item-px: 1.25rem;
+  --cmd-item-text: 1rem;
+  --cmd-item-gap: 0.875rem;
+  --cmd-group-pt: 1rem;
+  --cmd-group-pb: 0.625rem;
+  --cmd-group-text: 12px;
+  --cmd-sep-my: 0.625rem;
+  --cmd-footer-py: 0.875rem;
+}
+
+/* Interior rules driven strictly by the CSS variables above */
+.fui-cmd-palette [cmdk-input-wrapper] {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.75rem !important;
+  padding: var(--cmd-input-py) var(--cmd-input-px) !important;
+  border-bottom: 1px solid var(--cmd-divider) !important;
+  background-color: transparent !important;
+  animation: fui-cmd-fade-in 160ms var(--cmd-ease-out) both !important;
+  transition: border-color 180ms var(--cmd-ease-out), padding 180ms var(--cmd-ease-out) !important;
+}
+.fui-cmd-palette [cmdk-input-wrapper] svg {
+  color: var(--cmd-icon) !important;
+  width: var(--cmd-input-icon) !important;
+  height: var(--cmd-input-icon) !important;
+  transition: color 160ms var(--cmd-ease-out), transform 180ms var(--cmd-ease-out) !important;
+}
+.fui-cmd-palette [cmdk-input-wrapper]:focus-within svg {
+  color: var(--cmd-accent-text) !important;
+  transform: scale(1.06);
+}
+.fui-cmd-palette [cmdk-input] {
+  font-family: var(--font-geist-sans), sans-serif !important;
+  font-size: var(--cmd-input-text) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.01em !important;
+  color: hsl(var(--foreground)) !important;
+}
+.fui-cmd-palette [cmdk-input]::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+.fui-cmd-palette [cmdk-list] {
+  padding: var(--cmd-list-pad) !important;
+  max-height: min(52dvh, 420px) !important;
+}
+.fui-cmd-palette [cmdk-group] {
+  padding: 0 !important;
+}
+.fui-cmd-palette [cmdk-group-heading] {
+  font-family: var(--font-jetbrains-mono), monospace !important;
+  font-size: var(--cmd-group-text) !important;
+  font-weight: 500 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.14em !important;
+  color: hsl(var(--muted-foreground)) !important;
+  padding: var(--cmd-group-pt) var(--cmd-item-px) var(--cmd-group-pb) !important;
+}
+.fui-cmd-palette [cmdk-item] {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: var(--cmd-item-gap) !important;
+  margin: 0.125rem 0 !important;
+  padding: var(--cmd-item-py) var(--cmd-item-px) !important;
+  border-radius: var(--cmd-radius-item) !important;
+  background-color: transparent !important;
+  color: hsl(var(--foreground) / 0.85) !important;
+  font-size: var(--cmd-item-text) !important;
+  font-weight: 450 !important;
+  letter-spacing: -0.005em !important;
+  cursor: pointer !important;
+  animation: fui-cmd-item-in 180ms var(--cmd-ease-out) both;
+  transition: background-color 140ms var(--cmd-ease-out), color 140ms var(--cmd-ease-out), transform 120ms var(--cmd-ease-out), padding 160ms var(--cmd-ease-out), border-radius 160ms var(--cmd-ease-out) !important;
+}
+.fui-cmd-palette [cmdk-item]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2px;
+  height: 56%;
+  border-radius: 9999px;
+  background-color: var(--cmd-icon);
+  opacity: 0;
+  transform: translateY(-50%) scaleY(0.3);
+  transition: transform 160ms var(--cmd-ease-out), opacity 140ms var(--cmd-ease-out), background-color 140ms var(--cmd-ease-out);
+}
+.fui-cmd-palette [cmdk-group] [cmdk-item]:nth-of-type(1) { animation-delay: 12ms; }
+.fui-cmd-palette [cmdk-group] [cmdk-item]:nth-of-type(2) { animation-delay: 28ms; }
+.fui-cmd-palette [cmdk-group] [cmdk-item]:nth-of-type(3) { animation-delay: 44ms; }
+.fui-cmd-palette [cmdk-group] [cmdk-item]:nth-of-type(4) { animation-delay: 60ms; }
+.fui-cmd-palette [cmdk-group] [cmdk-item]:nth-of-type(n + 5) { animation-delay: 72ms; }
+.fui-cmd-palette [cmdk-item]:active {
+  transform: scale(0.992);
+}
+.fui-cmd-palette [cmdk-item] svg {
+  color: var(--cmd-icon) !important;
+  width: 1rem !important;
+  height: 1rem !important;
+  margin-right: 0 !important;
+  flex-shrink: 0 !important;
+  transition: color 140ms var(--cmd-ease-out), transform 140ms var(--cmd-ease-out) !important;
+}
+.fui-cmd-palette [cmdk-item][data-selected="true"] {
+  background-color: var(--cmd-accent-bg) !important;
+  color: var(--cmd-accent-text) !important;
+}
+.fui-cmd-palette [cmdk-item][data-selected="true"]::before {
+  opacity: 1;
+  transform: translateY(-50%) scaleY(1);
+}
+.fui-cmd-palette [cmdk-item][data-selected="true"] svg {
+  color: var(--cmd-accent-text) !important;
+  transform: translateX(1.5px);
+}
+.fui-cmd-palette [cmdk-item][data-selected="true"] .fui-cmd-kbd {
+  border-color: var(--cmd-border);
+  color: var(--cmd-accent-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fui-cmd-palette [cmdk-item]:hover {
+    background-color: var(--cmd-accent-bg) !important;
+    color: var(--cmd-accent-text) !important;
+  }
+  .fui-cmd-palette [cmdk-item]:hover::before {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+  }
+  .fui-cmd-palette [cmdk-item]:hover svg {
+    color: var(--cmd-accent-text) !important;
+    transform: translateX(1.5px);
+  }
+  .fui-cmd-palette [cmdk-item]:hover .fui-cmd-kbd {
+    border-color: var(--cmd-border);
+    color: var(--cmd-accent-text);
+  }
+}
+.fui-cmd-palette [cmdk-separator] {
+  height: 1px !important;
+  margin: var(--cmd-sep-my) var(--cmd-item-px) !important;
+  background-color: var(--cmd-divider) !important;
+  transition: background-color 180ms var(--cmd-ease-out), margin 160ms var(--cmd-ease-out) !important;
+}
+.fui-cmd-palette .fui-cmd-kbd {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--cmd-divider);
+  background-color: hsl(var(--background));
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  transition: border-color 140ms var(--cmd-ease-out), color 140ms var(--cmd-ease-out), background-color 140ms var(--cmd-ease-out);
+}
+.fui-cmd-palette .fui-cmd-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 1rem !important;
+  border-top: 1px solid var(--cmd-divider) !important;
+  background-color: var(--cmd-accent-bg) !important;
+  padding: var(--cmd-footer-py) var(--cmd-input-px) !important;
+  font-size: 11px !important;
+  color: hsl(var(--muted-foreground)) !important;
+  animation: fui-cmd-fade-in 180ms var(--cmd-ease-out) 60ms both !important;
+  transition: border-color 180ms var(--cmd-ease-out), background-color 180ms var(--cmd-ease-out), padding 160ms var(--cmd-ease-out) !important;
+}
+.fui-cmd-palette .fui-cmd-footer kbd {
+  border-color: var(--cmd-divider) !important;
+  color: var(--cmd-accent-text) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fui-cmd-palette,
+  .fui-cmd-palette [cmdk-input-wrapper],
+  .fui-cmd-palette [cmdk-input-wrapper] svg,
+  .fui-cmd-palette [cmdk-item],
+  .fui-cmd-palette [cmdk-item]::before,
+  .fui-cmd-palette [cmdk-item] svg,
+  .fui-cmd-palette .fui-cmd-kbd,
+  .fui-cmd-palette .fui-cmd-footer {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fui-cmd-palette [cmdk-item]:active,
+  .fui-cmd-palette [cmdk-item] svg,
+  .fui-cmd-palette [cmdk-input-wrapper]:focus-within svg {
+    transform: none !important;
+  }
+}
+
+/* Automotive Carousel preview: mobile-safe touch behavior, optional orbit, crisp motion */
+.fui-auto-carousel-preview {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+.fui-auto-carousel-preview button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fui-auto-carousel-preview[data-orbit="false"] .z-20 {
+  pointer-events: none !important;
+  touch-action: pan-y !important;
+}
+.fui-auto-carousel-preview[data-orbit="true"] .z-20,
+.fui-auto-carousel-preview[data-orbit="true"] canvas {
+  pointer-events: auto !important;
+  touch-action: none !important;
+  cursor: grab;
+}
+.fui-auto-carousel-preview[data-orbit="true"] canvas:active {
+  cursor: grabbing;
+}
+.fui-auto-carousel-preview .z-40 .h-1 {
+  transition: width 320ms cubic-bezier(0.23, 1, 0.32, 1), background-color 220ms ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fui-auto-carousel-preview .animate-pulse {
+    animation: none !important;
+  }
+  .fui-auto-carousel-preview .z-40 .h-1 {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Future UI Sonner Toaster (zero drop shadows, crisp hairline borders) ── */
+[data-sonner-toaster] [data-sonner-toast] {
+  box-shadow: none !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  font-size: 0.875rem !important;
+  line-height: 1.4 !important;
+}
+[data-sonner-toaster] [data-sonner-toast][data-type="normal"],
+[data-sonner-toaster] [data-sonner-toast]:not([data-type]) {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+[data-sonner-toaster] [data-sonner-toast] [data-close-button] {
+  box-shadow: none !important;
+  border: 1px solid hsl(var(--border)) !important;
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+[data-sonner-toaster] [data-sonner-toast] .fui-sonner-title {
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+}
+[data-sonner-toaster] [data-sonner-toast] .fui-sonner-description {
+  font-size: 0.75rem !important;
+  opacity: 0.85 !important;
 }

@@ -1,15 +1,26 @@
+"use client";
+
 /**
  * @registry-slug dot-background
  * @registry-name Dot Background
  * @registry-description A Future UI Dot Background component.
  * @registry-category ui
  */
-"use client";
 
 import React from "react";
 import { cn } from "@/lib/utils";
 
-export type DotBackgroundColor = "default" | "blue" | "emerald" | "rose" | "amber" | "violet" | "indigo" | "sky" | "slate" | "orange";
+export type DotBackgroundColor =
+  | "default"
+  | "blue"
+  | "emerald"
+  | "rose"
+  | "amber"
+  | "violet"
+  | "indigo"
+  | "sky"
+  | "slate"
+  | "orange";
 export type DotBackgroundSize = "default" | "sm" | "md" | "lg" | "xl";
 export type DotBackgroundTheme = "default" | "modern" | "clean";
 
@@ -26,85 +37,96 @@ export interface DotBackgroundProps {
 }
 
 const colorThemeMap: Record<DotBackgroundColor, { dotColor: string }> = {
-  default: { dotColor: "var(--foreground)" },
-  blue: { dotColor: "#2563eb" }, // Blue-600
-  emerald: { dotColor: "#16a34a" }, // Emerald-600
-  rose: { dotColor: "#e11d48" }, // Rose-600
-  amber: { dotColor: "#d97706" }, // Amber-600
-  violet: { dotColor: "#7c3aed" }, // Violet-600
-  indigo: { dotColor: "#4f46e5" }, // Indigo-600
-  sky: { dotColor: "#0284c7" }, // Sky-600
-  slate: { dotColor: "#475569" }, // Slate-600
-  orange: { dotColor: "#ea580c" }, // Orange-600
+  default: { dotColor: "currentColor" },
+  blue: { dotColor: "#2563eb" },
+  emerald: { dotColor: "#10b981" },
+  rose: { dotColor: "#f43f5e" },
+  amber: { dotColor: "#f59e0b" },
+  violet: { dotColor: "#7c3aed" },
+  indigo: { dotColor: "#4f46e5" },
+  sky: { dotColor: "#0ea5e9" },
+  slate: { dotColor: "#64748b" },
+  orange: { dotColor: "#f97316" },
 };
 
 const getSizeConfig = (size: DotBackgroundSize, defaultDotSize: number, defaultGap: number) => {
   if (defaultDotSize !== 1 || defaultGap !== 20) return { dotSize: defaultDotSize, gap: defaultGap };
   switch (size) {
-    case "sm": return { dotSize: 1, gap: 12 };
-    case "md": return { dotSize: 1.5, gap: 18 };
-    case "lg": return { dotSize: 2, gap: 24 };
-    case "xl": return { dotSize: 3, gap: 32 };
-    default: return { dotSize: 1, gap: 20 };
+    case "sm":
+      return { dotSize: 1, gap: 12 };
+    case "md":
+      return { dotSize: 1.5, gap: 18 };
+    case "lg":
+      return { dotSize: 2, gap: 24 };
+    case "xl":
+      return { dotSize: 2.5, gap: 32 };
+    default:
+      return { dotSize: 1.25, gap: 20 };
   }
 };
 
-const getThemeConfig = (theme: DotBackgroundTheme, maskOpacity: number, dotColorStr: string) => {
-  let maskImage = `radial-gradient(ellipse at center, black, transparent 80%)`;
-  let bgClass = "bg-background";
-  let opacity = maskOpacity;
-  let filter = "";
-
+const getThemeConfig = (theme: DotBackgroundTheme, maskOpacity: number) => {
   switch (theme) {
+    case "modern":
+      return {
+        maskImage: "radial-gradient(ellipse 75% 70% at 50% 45%, black 35%, transparent 100%)",
+        opacity: Math.min(1, maskOpacity * 1.25),
+      };
     case "clean":
-      maskImage = "none";
-      opacity = maskOpacity * 0.5;
-      break;
+      return {
+        maskImage: "none",
+        opacity: maskOpacity * 0.55,
+      };
+    case "default":
+    default:
+      return {
+        maskImage: "radial-gradient(ellipse at center, black 15%, transparent 82%)",
+        opacity: maskOpacity,
+      };
   }
-  return { maskImage, bgClass, opacity, filter };
 };
 
-export const DotBackground: React.FC<DotBackgroundProps> = React.memo(({
-  className,
-  dotSize = 1,
-  gap = 20,
-  dotColor,
-  maskOpacity = 0.5,
-  children,
-  color = "default",
-  size = "default",
-  theme = "default",
-}) => {
-  const activeTheme = colorThemeMap[color];
-  // Convert standard foreground variable correctly if not explicitly provided
-  const actualDotColor = dotColor || (color === "default" ? "currentColor" : activeTheme.dotColor);
-  const sizeConfig = getSizeConfig(size, dotSize, gap);
-  const themeConfig = getThemeConfig(theme, maskOpacity, actualDotColor);
+export const DotBackground: React.FC<DotBackgroundProps> = React.memo(
+  ({
+    className,
+    dotSize = 1,
+    gap = 20,
+    dotColor,
+    maskOpacity = 0.5,
+    children,
+    color = "default",
+    size = "default",
+    theme = "default",
+  }) => {
+    const activeTheme = colorThemeMap[color] ?? colorThemeMap.default;
+    const actualDotColor = dotColor || (color === "default" ? "currentColor" : activeTheme.dotColor);
+    const sizeConfig = getSizeConfig(size, dotSize, gap);
+    const themeConfig = getThemeConfig(theme, maskOpacity);
 
-  return (
-    <div
-      className={cn(
-        "relative w-full h-full overflow-hidden flex items-center justify-center transition-colors duration-500",
-        themeConfig.bgClass,
-        className
-      )}
-    >
+    return (
       <div
-        className="absolute inset-0 pointer-events-none transition-all duration-500"
-        style={{
-          backgroundImage: `radial-gradient(${actualDotColor} ${sizeConfig.dotSize}px, transparent ${sizeConfig.dotSize}px)`,
-          backgroundSize: `${sizeConfig.gap}px ${sizeConfig.gap}px`,
-          maskImage: themeConfig.maskImage,
-          WebkitMaskImage: themeConfig.maskImage,
-          opacity: themeConfig.opacity,
-          filter: themeConfig.filter,
-        }}
-      />
-      
-      <div className="relative z-10 w-full h-full flex items-center justify-center">
-        {children}
+        className={cn(
+          "relative w-full h-full flex-1 min-h-0 overflow-hidden flex items-center justify-center bg-background text-foreground transition-colors duration-200",
+          className
+        )}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none transition-[opacity,background-size] duration-200"
+          style={{
+            backgroundImage: `radial-gradient(${actualDotColor} ${sizeConfig.dotSize}px, transparent ${sizeConfig.dotSize}px)`,
+            backgroundSize: `${sizeConfig.gap}px ${sizeConfig.gap}px`,
+            maskImage: themeConfig.maskImage,
+            WebkitMaskImage: themeConfig.maskImage,
+            opacity: themeConfig.opacity,
+          }}
+        />
+
+        <div className="relative z-10 w-full h-full flex-1 min-h-0 flex items-center justify-center">
+          {children}
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 DotBackground.displayName = "DotBackground";

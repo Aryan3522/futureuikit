@@ -1,13 +1,13 @@
 {
-  "commit": "6e184054e24e5da784a431709c3c38af06767bad",
+  "commit": "4550e7091ebf0b29fea82e7ae0c9de27c7bc4360",
   "files": {
     "ai-chat": "9403378f2ea3d6384b126d0d02c7e8ac60fba031c082f2a26e564a00d6a63fce",
-    "automotive-carousel": "a16691b07ed5b919bcf3cf4e00f476c91c20167800ba8e3cdcb7ceef99f93b8c",
+    "automotive-carousel": "be2ea12a76f59ce610aca8703a574f9a18c1348a542863ad1f9daeba735bc785",
     "bmw-m4": "6e3f2aea4ebf7f8c477becc06a0a7bf2bdd07f67f0c39e0557a435447d536913",
-    "browser-window": "d93c0eeeade2ebf6a80932647387f49ff8d8e9ef52514a357b712bb1a4cee3d3",
-    "calculator": "f4a2a70d8faa6b81eea7cd53fe96ddee0f867479ad1bcf74bc1b5f9cb592289e",
+    "browser-window": "3746a70aea82fc49ac92149835c5301ec67d4b168d286074ec3e022b14c9a1e3",
+    "calculator": "5793c45f771ca024820fc49f357f2fb982ad58772a9a6ae42de62e7bdc9085b6",
     "cinematic-error": "68c57c443402745657897056618a64ab31af25215b886e37970b4de75371f209",
-    "command-palette": "d9b9171a77585e96eaca1ec931533b4806d21c93616896e094a2503a7f7b185f",
+    "command-palette": "69eecdbc5bec1d5bd7639caf4affd2daf226a8bfc741ed89ca74b21ae026bd17",
     "dynamic-form": "c54d18b54ec29e80f9f1dedf586d228b584dbca838195a49ab2c17b822e412cf",
     "filter-builder": "2003c1181a53574485383c0a4ada796bc37cd31c259f9c130aa5fbcf49428dd2",
     "form-builder": "accd0e95ce0b477c0e0ee3d8ff2141b5ffd58c3dd0157a5f05ade8efd36203f1",

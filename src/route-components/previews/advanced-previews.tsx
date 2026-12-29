@@ -31,67 +31,138 @@ export const KanbanPreview: React.FC = () => {
       id: "todo",
       title: "To Do",
       cards: [
-        { id: "c1", title: "Design new landing page" },
-        { id: "c2", title: "Setup project repository" },
-        { id: "c3", title: "Research competitors" }
-      ]
+        {
+          id: "c1",
+          title: "Design new landing page",
+          description: "Finalize Alabaster & Obsidian hero layout and type hierarchy.",
+          priority: "high" as const,
+          dueDate: "Jan 12",
+          labels: [{ text: "Design", color: "indigo" }],
+          assignees: [{ name: "AH" }],
+          comments: 4,
+          attachments: 2,
+        },
+        {
+          id: "c2",
+          title: "Setup project repository",
+          description: "Configure Tailwind CSS 4 tokens and CLI sync scripts.",
+          priority: "medium" as const,
+          dueDate: "Jan 14",
+          labels: [{ text: "Engineering", color: "slate" }],
+          assignees: [{ name: "SK" }],
+          comments: 2,
+        },
+      ],
     },
     {
       id: "in-progress",
       title: "In Progress",
       cards: [
-        { id: "c4", title: "Implement Drag & Drop" },
-        { id: "c5", title: "Review PRs" }
-      ]
+        {
+          id: "c4",
+          title: "Implement drag & drop",
+          description: "Native HTML5 drag handles with keyboard status fallback.",
+          priority: "urgent" as const,
+          dueDate: "Today",
+          labels: [{ text: "Core", color: "rose" }],
+          assignees: [{ name: "AK" }, { name: "AH" }],
+          comments: 6,
+          attachments: 1,
+        },
+        {
+          id: "c5",
+          title: "Review PRs",
+          description: "Audit dark mode contrast and 4x spacing consistency.",
+          priority: "low" as const,
+          dueDate: "Jan 16",
+          labels: [{ text: "QA", color: "emerald" }],
+          assignees: [{ name: "SK" }],
+        },
+      ],
     },
     {
       id: "done",
       title: "Done",
       cards: [
-        { id: "c6", title: "Write documentation" }
-      ]
-    }
+        {
+          id: "c6",
+          title: "Write documentation",
+          description: "Document layout, variant, theme, color, shape, and spacing props.",
+          priority: "low" as const,
+          dueDate: "Done",
+          labels: [{ text: "Docs", color: "amber" }],
+          assignees: [{ name: "AH" }],
+          comments: 3,
+        },
+      ],
+    },
   ];
 
+  const pillClass = (active: boolean, uppercase = false) =>
+    cn(
+      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+      uppercase ? "uppercase" : "capitalize",
+      active
+        ? "bg-background text-foreground ring-1 ring-border"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+    );
+
   const extraControls = (
-    <div className="flex flex-col gap-4 w-full mt-4 border-t border-border/50 pt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Theme</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+    <div className="flex flex-col gap-5 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">UI Theme</span>
+        <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
           {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map(t => (
-            <button key={t} onClick={() => setPreviewTheme(t)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewTheme === t ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{t}</button>
+            <button key={t} type="button" onClick={() => setPreviewTheme(t)} className={pillClass(previewTheme === t)}>{t}</button>
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Layout</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Layout</span>
+        <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
           {(["default", "compact", "enterprise", "minimal"] as const).map(l => (
-            <button key={l} onClick={() => setPreviewLayout(l)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewLayout === l ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{l}</button>
+            <button key={l} type="button" onClick={() => setPreviewLayout(l)} className={pillClass(previewLayout === l)}>{l}</button>
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+        <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
           {(["default", "square", "rounded", "sharp"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+            <button key={s} type="button" onClick={() => setPreviewShape(s)} className={pillClass(previewShape === s)}>{s}</button>
           ))}
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+        <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
           {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+            <button key={s} type="button" onClick={() => setPreviewSpacing(s)} className={pillClass(previewSpacing === s, true)}>{s}</button>
           ))}
         </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-2 font-mono text-[11px] text-muted-foreground overflow-x-auto">
+        <code className="whitespace-nowrap text-foreground">
+          {`<KanbanBoard layout="${previewLayout}" variant="${previewVariant}" theme="${previewTheme}" color="${previewColor}" shape="${previewShape}" spacing="${previewSpacing}" />`}
+        </code>
       </div>
     </div>
   );
 
   return (
-    <PreviewContainer title="Kanban Board" description="A highly interactive, draggable kanban board for project management." isVirtualScreen={true} colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor} variants={["solid", "outline", "ghost", "link"]} activeVariant={previewVariant} onVariantChange={setPreviewVariant} extraControls={extraControls}>
+    <PreviewContainer
+      title="Kanban Board"
+      description="A highly interactive, draggable kanban board for project management."
+      isVirtualScreen={true}
+      variantLabel="Style Variant"
+      colors={DEFAULT_COLORS}
+      activeColor={previewColor}
+      onColorChange={setPreviewColor}
+      variants={["solid", "outline", "ghost", "link"]}
+      activeVariant={previewVariant}
+      onVariantChange={setPreviewVariant}
+      extraControls={extraControls}
+    >
       <div className="w-full h-full min-h-125 p-4 md:p-8">
         <KanbanBoard initialColumns={initialColumns} color={previewColor} variant={previewVariant} theme={previewTheme} shape={previewShape} spacing={previewSpacing} layout={previewLayout} />
       </div>
@@ -99,22 +170,92 @@ export const KanbanPreview: React.FC = () => {
   );
 };
 
+const WORKFLOW_DEMO_NODES = [
+  {
+    id: "1",
+    type: "trigger",
+    position: { x: 40, y: 120 },
+    data: { label: "Webhook Trigger", description: "POST /events/order" },
+  },
+  {
+    id: "2",
+    type: "agent",
+    position: { x: 340, y: 120 },
+    data: { label: "AI Processor", description: "Classify & enrich payload" },
+  },
+  {
+    id: "3",
+    type: "condition",
+    position: { x: 640, y: 40 },
+    data: { label: "Priority Check", description: "Route urgent requests" },
+  },
+  {
+    id: "4",
+    type: "action",
+    position: { x: 640, y: 200 },
+    data: { label: "Send Email", description: "Notify customer receipt" },
+  },
+];
+
+const WORKFLOW_DEMO_EDGES = [
+  { id: "e1-2", source: "1", target: "2", animated: true, lineStyle: "solid" as const },
+  { id: "e2-3", source: "2", target: "3", animated: true, lineStyle: "solid" as const },
+  { id: "e2-4", source: "2", target: "4", animated: true, lineStyle: "solid" as const },
+];
+
 export const WorkflowPreview: React.FC = () => {
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
+  const [previewColor, setPreviewColor] = React.useState<any>("default");
+  const [previewVariant, setPreviewVariant] = React.useState<"default" | "enterprise" | "minimal" | "glass" | "compact">("default");
+  const [previewShape, setPreviewShape] = React.useState<"default" | "square" | "rounded" | "sharp">("default");
+  const [previewSpacing, setPreviewSpacing] = React.useState<"default" | "2x" | "4x" | "6x" | "8x">("default");
+
+  const extraControls = (
+    <div className="flex flex-col gap-5 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+        <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+          {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+            <button key={s} type="button" onClick={() => setPreviewShape(s)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap cursor-pointer", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>{s}</button>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+        <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+          {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
+            <button key={s} type="button" onClick={() => setPreviewSpacing(s)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md uppercase transition-colors whitespace-nowrap cursor-pointer", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>{s}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <PreviewContainer title="Workflow Builder" description="A node-based visual workflow builder." isVirtualScreen={true} contentClassName="p-0 border-none" colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor}>
-      <div className="absolute inset-0 w-full h-full">
-        <WorkflowBuilder 
-          variant="enterprise"
-          initialNodes={[
-            { id: "1", type: "trigger", position: { x: 100, y: 150 }, data: { label: "Webhook" } },
-            { id: "2", type: "agent", position: { x: 400, y: 150 }, data: { label: "AI Processor" } },
-            { id: "3", type: "action", position: { x: 700, y: 150 }, data: { label: "Send Email" } }
-          ]}
-          initialEdges={[
-            { id: "e1-2", source: "1", target: "2", animated: true },
-            { id: "e2-3", source: "2", target: "3", animated: true }
-          ]} color={previewColor}
+    <PreviewContainer
+      title="Workflow Builder"
+      description="A node-based visual workflow builder with live bezier connections, drag-to-connect handles, and inline node/edge editing."
+      contentClassName="p-0 overflow-hidden items-stretch justify-stretch"
+      variants={["default", "enterprise", "minimal", "glass", "compact"] as const}
+      activeVariant={previewVariant}
+      onVariantChange={(v) => setPreviewVariant(v)}
+      colors={DEFAULT_COLORS}
+      activeColor={previewColor}
+      onColorChange={setPreviewColor}
+      extraControls={extraControls}
+    >
+      <div className="relative w-full" style={{ height: "clamp(420px, 58vh, 520px)" }}>
+        <div className="pointer-events-none absolute top-3 left-3 z-40 px-2.5 py-1 rounded-full border border-border bg-background/90 font-mono text-[10px] text-muted-foreground">
+          Drag dots to connect · Click line to style or remove
+        </div>
+
+        <WorkflowBuilder
+          variant={previewVariant}
+          shape={previewShape}
+          spacing={previewSpacing}
+          color={previewColor}
+          initialNodes={WORKFLOW_DEMO_NODES}
+          initialEdges={WORKFLOW_DEMO_EDGES}
+          className="border-0 rounded-none"
         >
           <WorkflowCanvas />
           <WorkflowToolbar />
@@ -164,7 +305,18 @@ export const AIChatPreview: React.FC = () => {
     const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
     const [previewShape, setPreviewShape] = React.useState<any>("default");
     const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
-  const [messages, setMessages] = useState<any[]>([]);
+  const [messages, setMessages] = useState<any[]>([
+    {
+      id: "demo-user-1",
+      role: "user",
+      content: "Switch between layouts to see how Future UI adapts the message bubbles, avatars, and spacing.",
+    },
+    {
+      id: "demo-assistant-1",
+      role: "assistant",
+      content: "Every layout (`chatgpt`, `claude`, `perplexity`, `compact`, `enterprise`, `minimal`) updates message structure, alignment, and surfaces immediately.",
+    },
+  ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [layout, setLayout] = useState<"chatgpt" | "claude" | "perplexity" | "compact" | "enterprise" | "minimal">("chatgpt");
@@ -409,53 +561,86 @@ export const AIChatPreview: React.FC = () => {
   };
 
   const SUGGESTIONS = [
-    "Hi", "Hola", "Bonjour", "Namaste", "Ni hao",
-    "Write a poem", "Give me React code", "Show me Python code",
-    "Write a SQL query", "Give me a Go example",
+    "Give me React code",
+    "Write a SQL query",
+    "Give me a Go example",
+    "Write a poem",
   ];
+
+  const aiPillClass = (active: boolean, uppercase = false) =>
+    cn(
+      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+      uppercase ? "uppercase" : "capitalize",
+      active
+        ? "bg-background text-foreground ring-1 ring-border"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+    );
 
   return (
     <PreviewContainer
       title="AI Chat"
       description="A highly customizable AI chat interface with markdown and code support."
+      variantLabel="Chat Layout"
       variants={["chatgpt", "claude", "perplexity", "compact", "enterprise", "minimal"]}
       activeVariant={layout}
       align="start"
       onVariantChange={setLayout}
       contentClassName="p-0 overflow-hidden"
       extraControls={
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Input Variant</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+        <div className="flex flex-col gap-5 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Input Style</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
               {(["standard", "floating", "command", "multiline", "workspace"] as const).map((v) => (
-                <button key={v} onClick={() => setInputVariant(v)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", inputVariant === v ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{v}</button>
+                <button key={v} type="button" onClick={() => setInputVariant(v)} className={aiPillClass(inputVariant === v)}>{v}</button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
               {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewShape(s)}
-                  className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+                <button key={s} type="button" onClick={() => setPreviewShape(s)} className={aiPillClass(previewShape === s)}>{s}</button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
               {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewSpacing(s)}
-                  className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+                <button key={s} type="button" onClick={() => setPreviewSpacing(s)} className={aiPillClass(previewSpacing === s, true)}>{s}</button>
               ))}
             </div>
           </div>
-        </>
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border/60 bg-background px-3 py-2 font-mono text-[11px] text-muted-foreground overflow-x-auto">
+            <code className="whitespace-nowrap text-foreground">
+              {`<AIChat layout="${layout}" inputVariant="${inputVariant}" color="${previewColor}" shape="${previewShape}" spacing="${previewSpacing}" />`}
+            </code>
+          </div>
+        </div>
       } colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor}
     >
-      <div className="flex w-full h-full min-h-125">
-        <div className="flex-1 min-h-125 overflow-hidden relative">
+      <div className="flex w-full h-full min-h-[540px] flex-col bg-background">
+        <div className="flex items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+            <span className="font-display text-sm font-semibold tracking-[-0.01em] text-foreground truncate">
+              Future AI Assistant
+            </span>
+            <span className="hidden sm:inline-flex items-center rounded-md border border-border/70 bg-background px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              {layout}
+            </span>
+          </div>
+          <span className="font-mono text-[11px] text-muted-foreground shrink-0">
+            Interactive preview
+          </span>
+        </div>
+
+        <div
+          className={cn(
+            "flex-1 min-h-[480px] overflow-hidden relative bg-background text-foreground fui-ai-chat-preview"
+          )}
+        >
           <AIChat
             messages={messages}
             input={input}
@@ -479,159 +664,294 @@ export const AIChatPreview: React.FC = () => {
   );
 };
 
+const AUTOMOTIVE_SLIDES = [
+  {
+    id: 1,
+    title: "THE VISION",
+    description: "A masterclass in automotive engineering.",
+    annotations: [],
+  },
+  {
+    id: 2,
+    title: "",
+    description: "",
+    annotations: [
+      { id: "dash-1", position: [0.17, 0.75, 0.65] as [number, number, number], label: "M-Sport Steering Handle" },
+      { id: "dash-2", position: [-0.4, 0.95, 0.65] as [number, number, number], label: "14.9-inch Curved Screen" },
+      { id: "dash-3", position: [-0.3, 0.65, 0.5] as [number, number, number], label: "Carbon Fiber Gear" },
+      { id: "dash-4", position: [-0.9, 0.88, 0.65] as [number, number, number], label: "Carbon Trim Dashboard" },
+    ],
+  },
+  {
+    id: 3,
+    title: "",
+    description: "",
+    annotations: [
+      { id: "seat-1", position: [0.35, 0.65, -0.15] as [number, number, number], label: "Ergonomic Driver Seat" },
+      { id: "seat-2", position: [-0.35, 0.65, -0.15] as [number, number, number], label: "Ventilated Passenger Seat" },
+    ],
+  },
+  {
+    id: 4,
+    title: "Aerodynamic Perfection",
+    description: "Aggressive rear stance featuring the signature LED Taillight Matrix, active aero spoiler, and performance-tuned sport exhaust.",
+    annotations: [],
+  },
+];
+
 export const AutomotiveCarouselPreview: React.FC = () => {
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-    const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
-    const [previewShape, setPreviewShape] = React.useState<any>("default");
-    const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
-  const [variant, setVariant] = React.useState<"bike" | "car" | "chair" | "m4">("m4");
-  const slides = [
-    {
-      id: 1,
-      title: "THE VISION",
-      description: "A masterclass in automotive engineering.",
-      annotations: []
-    },
-    {
-      id: 2,
-      title: "",
-      description: "",
-      annotations: [
-        { id: "dash-1", position: [0.17, 0.75, 0.65] as [number, number, number], label: "M-Sport Steering Handle" },
-        { id: "dash-2", position: [-0.4, 0.95, 0.65] as [number, number, number], label: "14.9-inch Curved Screen" },
-        { id: "dash-3", position: [-0.3, 0.65, 0.5] as [number, number, number], label: "Carbon Fiber Gear" },
-        { id: "dash-4", position: [-0.9, 0.88, 0.65] as [number, number, number], label: "Carbon Trim Dashboard" }
-      ]
-    },
-    {
-      id: 3,
-      title: "",
-      description: "",
-      annotations: [
-        { id: "seat-1", position: [0.35, 0.65, -0.15] as [number, number, number], label: "Ergonomic Driver Seat" },
-        { id: "seat-2", position: [-0.35, 0.65, -0.15] as [number, number, number], label: "Ventilated Passenger Seat" }
-      ]
-    },
-    {
-      id: 4,
-      title: "Aerodynamic Perfection",
-      description: "Aggressive rear stance featuring the signature LED Taillight Matrix, active aero spoiler, and performance-tuned sport exhaust.",
-      annotations: []
-    }
-  ];
+  const [previewColor, setPreviewColor] = React.useState<any>("default");
+  const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
+  const [previewShape, setPreviewShape] = React.useState<any>("default");
+  const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
+  const [orbitEnabled, setOrbitEnabled] = React.useState(false);
+
+  const pillClass = (active: boolean, uppercase = false) =>
+    cn(
+      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+      uppercase ? "uppercase" : "capitalize",
+      active
+        ? "bg-background text-foreground ring-1 ring-border"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+    );
+
   return (
-    <PreviewContainer 
-      title="Automotive Carousel" 
-      isVirtualScreen={true} 
-      className="overflow-hidden pb-4" 
-      colors={DEFAULT_COLORS} 
-      activeColor={previewColor} 
-      onColorChange={setPreviewColor} 
-      variants={["solid", "outline", "ghost", "link"]} 
-      activeVariant={previewVariant} 
+    <PreviewContainer
+      title="Automotive Carousel"
+      variantLabel="Button Style"
+      canvasClassName="p-0 overflow-hidden bg-[#050507]"
+      colors={DEFAULT_COLORS}
+      activeColor={previewColor}
+      onColorChange={setPreviewColor}
+      variants={["solid", "outline", "ghost", "link"]}
+      activeVariant={previewVariant}
       onVariantChange={setPreviewVariant}
       extraControls={
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewShape(s)}
-                  className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+        <div className="flex flex-col gap-5 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                <button key={s} type="button" onClick={() => setPreviewShape(s)} className={pillClass(previewShape === s)}>
+                  {s}
+                </button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewSpacing(s)}
-                  className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
+                <button key={s} type="button" onClick={() => setPreviewSpacing(s)} className={pillClass(previewSpacing === s, true)}>
+                  {s}
+                </button>
               ))}
             </div>
           </div>
-        </>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">3D Orbit</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              <button type="button" onClick={() => setOrbitEnabled(false)} className={pillClass(!orbitEnabled)}>
+                Scroll-Safe (Locked)
+              </button>
+              <button type="button" onClick={() => setOrbitEnabled(true)} className={pillClass(orbitEnabled)}>
+                Interactive Orbit
+              </button>
+            </div>
+          </div>
+        </div>
       }
     >
-      <div className="relative w-full h-full overflow-hidden rounded-xl border border-border/50">
-        <AutomotiveCarousel slides={slides} color={previewColor} variant={previewVariant} shape={previewShape} spacing={previewSpacing} />
+      <div
+        data-orbit={orbitEnabled ? "true" : "false"}
+        className="fui-auto-carousel-preview relative w-full h-[360px] sm:h-[460px] lg:h-[540px] max-h-[75dvh] overflow-hidden bg-[#050507]"
+      >
+        <AutomotiveCarousel
+          slides={AUTOMOTIVE_SLIDES}
+          color={previewColor}
+          variant={previewVariant}
+          shape={previewShape}
+          spacing={previewSpacing}
+          interactive={orbitEnabled}
+          className="h-full w-full bg-[#050507]"
+        />
       </div>
     </PreviewContainer>
   );
 };
 
 export const ScifiHelmetPreview: React.FC = () => {
+  const [previewColor, setPreviewColor] = React.useState<any>("default");
+  const [autoRotate, setAutoRotate] = React.useState(true);
+  const [enableControls, setEnableControls] = React.useState(true);
+  const [animation, setAnimation] = React.useState(true);
   return (
     <PreviewContainer
       title="Sci-Fi Helmet"
       description="A premium 3D Sci-Fi Helmet with interactive orbit controls."
       canvasClassName="bg-[#050505] p-0 overflow-hidden"
+      colors={DEFAULT_COLORS}
+      activeColor={previewColor}
+      onColorChange={setPreviewColor}
+      extraControls={
+        <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+          <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">3D Controls</span>
+          <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+            <button type="button" onClick={() => setAutoRotate((v) => !v)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer", autoRotate ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>Auto-Rotate: {autoRotate ? "On" : "Off"}</button>
+            <button type="button" onClick={() => setEnableControls((v) => !v)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer", enableControls ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>Orbit: {enableControls ? "On" : "Off"}</button>
+            <button type="button" onClick={() => setAnimation((v) => !v)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer", animation ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>Animation: {animation ? "On" : "Off"}</button>
+          </div>
+        </div>
+      }
     >
-      <ScifiHelmet className="w-full h-full" />
+      <ScifiHelmet className="w-full h-full" color={previewColor} autoRotate={autoRotate} enableControls={enableControls} animation={animation} />
     </PreviewContainer>
   );
 };
 
 export const BmwM4Preview: React.FC = () => {
+  const [previewColor, setPreviewColor] = React.useState<any>("default");
+  const [autoRotate, setAutoRotate] = React.useState(true);
+  const [enableControls, setEnableControls] = React.useState(true);
+  const [animation, setAnimation] = React.useState(true);
   return (
     <PreviewContainer
       title="BMW M4"
       description="A premium 3D M4 Car component with interactive orbit controls."
-      canvasClassName="bg-[#050505] p-0 overflow-hidden"
+      canvasClassName="bg-[#050505] p-0 overflow-hidden items-stretch justify-stretch"
+      colors={DEFAULT_COLORS}
+      activeColor={previewColor}
+      onColorChange={setPreviewColor}
+      extraControls={
+        <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+          <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">3D Controls</span>
+          <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+            <button type="button" onClick={() => setAutoRotate((v) => !v)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer", autoRotate ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>Auto-Rotate: {autoRotate ? "On" : "Off"}</button>
+            <button type="button" onClick={() => setEnableControls((v) => !v)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer", enableControls ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>Orbit: {enableControls ? "On" : "Off"}</button>
+            <button type="button" onClick={() => setAnimation((v) => !v)} className={cn("px-3 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer", animation ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>Animation: {animation ? "On" : "Off"}</button>
+          </div>
+        </div>
+      }
     >
-      <BmwM4 className="w-full h-full" />
+      <div className="relative w-full h-[380px] sm:h-[460px] lg:h-[520px] max-h-[75dvh] min-h-0 overflow-hidden bg-[#050505]">
+        <BmwM4 className="w-full h-full" color={previewColor} autoRotate={autoRotate} enableControls={enableControls} animation={animation} />
+      </div>
     </PreviewContainer>
   );
 };
 
 export const BrowserWindowPreview: React.FC = () => {
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-    const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
-    const [previewSize, setPreviewSize] = React.useState<any>("md");
-    const [previewShape, setPreviewShape] = React.useState<any>("default");
-    const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
+  const [previewColor, setPreviewColor] = React.useState<any>("default");
+  const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
+  const [previewSize, setPreviewSize] = React.useState<any>("md");
+  const [previewShape, setPreviewShape] = React.useState<any>("default");
+  const [previewSpacing, setPreviewSpacing] = React.useState<any>("default");
+
+  const pillClass = (active: boolean, uppercase = false) =>
+    cn(
+      "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+      uppercase ? "uppercase" : "capitalize",
+      active
+        ? "bg-background text-foreground ring-1 ring-border"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+    );
+
   return (
     <PreviewContainer
       title="Browser Window"
-      description="A clean, responsive mock browser window for displaying UI components or screenshots."
-      isVirtualScreen={false} colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor} variants={["solid", "outline", "ghost", "link"]} activeVariant={previewVariant} onVariantChange={setPreviewVariant}
+      description="A responsive, draggable, resizable mock browser window with minimize and maximize controls."
+      variantLabel="Window Style"
+      canvasClassName="p-4 sm:p-8 bg-muted/15"
+      colors={DEFAULT_COLORS}
+      activeColor={previewColor}
+      onColorChange={setPreviewColor}
+      variants={["solid", "outline", "ghost", "link"]}
+      activeVariant={previewVariant}
+      onVariantChange={setPreviewVariant}
       extraControls={
-        <>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Size</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["sm", "md", "lg"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewSize(s)}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSize === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s === "sm" ? "Small" : s === "md" ? "Medium" : "Large"}</button>
+        <div className="flex flex-col gap-5 w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["sm", "md", "lg"] as const).map((s) => (
+                <button key={s} type="button" onClick={() => setPreviewSize(s)} className={pillClass(previewSize === s)}>
+                  {s === "sm" ? "Small" : s === "md" ? "Medium" : "Large"}
+                </button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewShape(s)}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                <button key={s} type="button" onClick={() => setPreviewShape(s)} className={pillClass(previewShape === s)}>
+                  {s}
+                </button>
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewSpacing(s)}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+              {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
+                <button key={s} type="button" onClick={() => setPreviewSpacing(s)} className={pillClass(previewSpacing === s, true)}>
+                  {s}
+                </button>
               ))}
             </div>
           </div>
-        </>
+        </div>
       }
     >
-      <div className="flex flex-col items-center justify-center w-full h-full p-0 relative z-10 overflow-hidden">
-        <BrowserWindow className="w-full h-full" color={previewColor} variant={previewVariant} size={previewSize} shape={previewShape} spacing={previewSpacing}>
-          <div className="flex flex-col items-center justify-center w-full h-full bg-muted/10 text-muted-foreground p-8 text-center space-y-4">
-            <h3 className="text-xl font-medium text-foreground">Welcome to Future UI</h3>
-            <p className="max-w-md text-sm">The modern component library for ambitious engineering teams.</p>
+      <div className="w-full max-w-4xl mx-auto h-[360px] sm:h-[420px]">
+        <BrowserWindow
+          className="w-full h-full"
+          title="futureuikit.dev — preview"
+          headerAction={
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background/80 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Live
+            </span>
+          }
+          color={previewColor}
+          variant={previewVariant}
+          size={previewSize}
+          shape={previewShape}
+          spacing={previewSpacing}
+        >
+          <div className="flex flex-col justify-between w-full min-h-full bg-card text-foreground p-6 sm:p-8 gap-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 pb-4">
+              <div className="space-y-0.5">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                  Workspace Shell
+                </p>
+                <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+                  Welcome to Future UI
+                </h3>
+              </div>
+              <span className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+                Drag header · Resize edges
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="rounded-lg border border-border/70 bg-muted/20 p-4 space-y-1">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Components</p>
+                <p className="text-2xl font-semibold tracking-tight tabular-nums">87</p>
+              </div>
+              <div className="rounded-lg border border-border/70 bg-muted/20 p-4 space-y-1">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Colors</p>
+                <p className="text-2xl font-semibold tracking-tight tabular-nums">10</p>
+              </div>
+              <div className="rounded-lg border border-border/70 bg-muted/20 p-4 space-y-1">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Themes</p>
+                <p className="text-2xl font-semibold tracking-tight tabular-nums">6</p>
+              </div>
+            </div>
+
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              Try dragging the title bar, resizing from any edge or corner, minimizing to restore, or double-clicking the header to maximize above the entire page.
+            </p>
           </div>
         </BrowserWindow>
       </div>
@@ -671,7 +991,7 @@ export const TerminalPreview: React.FC = () => {
         <UITerminal 
           key={activeVariant} // Force remount on variant change to reset history
           variant={activeVariant}
-          className="w-full max-w-3xl aspect-4/5 sm:aspect-video shadow-2xl"
+          className="w-full max-w-3xl aspect-4/5 sm:aspect-video"
           interactive={true}
           onCommand={handleCommand}
           commands={[`Welcome to the ${activeVariant} terminal preview!`, "Type any command and press Enter."]}
@@ -692,32 +1012,32 @@ export const CursorGlowButtonPreview: React.FC = () => {
 
   const extraControls = (
     <div className="flex flex-col gap-4 w-full mt-4 border-t border-border/50 pt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
         <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
           {(["default", "square", "rounded", "sharp"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+            <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
           ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
         <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
           {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
           ))}
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Layout & State</span>
+      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Layout & State</span>
         <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
           {(["none", "with-icon", "with-tail-icon", "icon", "cut-2", "cut-all"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewLayout(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewLayout === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s.replace(/-/g, " ")}</button>
+            <button key={s} onClick={() => setPreviewLayout(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewLayout === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s.replace(/-/g, " ")}</button>
           ))}
           <div className="w-px h-4 bg-border mx-2" />
-          <button onClick={() => setIsDisabled(!isDisabled)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-300 whitespace-nowrap", isDisabled ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>Disabled</button>
+          <button onClick={() => setIsDisabled(!isDisabled)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg transition-all duration-300 whitespace-nowrap", isDisabled ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>Disabled</button>
         </div>
       </div>
     </div>
@@ -758,39 +1078,137 @@ export const CursorGlowButtonPreview: React.FC = () => {
 
 export const ScrollTextRevealPreview: React.FC = () => {
   const scrollContainer = useRef<HTMLDivElement>(null);
+  const [previewColor, setPreviewColor] = React.useState<any>("default");
+  const [revealVariant, setRevealVariant] = React.useState<"character" | "word">("character");
+  const [enableBlur, setEnableBlur] = React.useState(false);
+  const [scrollPct, setScrollPct] = React.useState(0);
+
+  const handleScroll = React.useCallback(() => {
+    const el = scrollContainer.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    if (max <= 0) {
+      setScrollPct(0);
+      return;
+    }
+    setScrollPct(Math.round(Math.min(1, Math.max(0, el.scrollTop / max)) * 100));
+  }, []);
+
+  const jumpTo = (target: "top" | "bottom") => {
+    const el = scrollContainer.current;
+    if (!el) return;
+    el.scrollTo({
+      top: target === "bottom" ? el.scrollHeight : 0,
+      behavior: "smooth",
+    });
+  };
+
+  const pillClass = (active: boolean) =>
+    cn(
+      "px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap cursor-pointer",
+      active
+        ? "bg-background text-foreground ring-1 ring-border"
+        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+    );
 
   return (
     <PreviewContainer
       title="Scroll Text Reveal"
-      description="Text that reveals itself as you scroll down the screen."
-      scrollRef={scrollContainer}
-      canvasClassName="block p-0 sm:p-0 md:p-0"
+      description="Text that reveals character by character or word by word as you scroll."
+      variantLabel="Reveal Mode"
+      variants={["character", "word"]}
+      activeVariant={revealVariant}
+      onVariantChange={setRevealVariant}
+      colors={DEFAULT_COLORS}
+      activeColor={previewColor}
+      onColorChange={setPreviewColor}
+      contentClassName="p-0 overflow-hidden items-stretch justify-stretch"
+      extraControls={
+        <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+          <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+            Blur Effect
+          </span>
+          <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+            <button type="button" onClick={() => setEnableBlur(false)} className={pillClass(!enableBlur)}>
+              Crisp (Fast)
+            </button>
+            <button type="button" onClick={() => setEnableBlur(true)} className={pillClass(enableBlur)}>
+              Soft Blur
+            </button>
+          </div>
+        </div>
+      }
     >
-      <div className="w-full h-full">
-        
-        {/* Section 1 */}
-        <section className="w-full h-full flex flex-col items-center justify-center shrink-0">
-          <span className="text-sm font-medium tracking-[0.25em] uppercase text-muted-foreground/50 select-none">
-            Scroll Down To Reveal
-          </span>
-        </section>
-        
-        {/* Section 2 */}
-        <section className="w-full h-full flex flex-col items-center justify-center shrink-0 px-6 md:px-12">
-          <h2 className="text-3xl md:text-5xl lg:text-7xl font-bold tracking-tight text-center leading-[1.2] max-w-5xl">
-            <ScrollTextReveal container={scrollContainer}>
-              The future of UI design is here. Experience seamless, highly optimized animations that elevate your application&apos;s feel.
-            </ScrollTextReveal>
-          </h2>
-        </section>
-        
-        {/* Section 3 */}
-        <section className="w-full h-full flex flex-col items-center justify-center shrink-0">
-          <span className="text-sm font-medium tracking-[0.25em] uppercase text-muted-foreground/50 select-none">
-            Scroll Up To Reverse
-          </span>
-        </section>
+      <div
+        className="relative w-full bg-background overflow-hidden"
+        style={{ height: 420 }}
+      >
+        <div
+          ref={scrollContainer}
+          onScroll={handleScroll}
+          className="relative w-full h-full overflow-y-auto overscroll-contain"
+          style={{ position: "relative", overflowY: "auto" }}
+        >
+          {/* Lead-in spacer */}
+          <section
+            className="w-full flex flex-col items-center justify-center gap-2 px-6 border-b border-border/50"
+            style={{ height: 320 }}
+          >
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground select-none">
+              Interactive Scroll Stage
+            </span>
+            <span className="text-xs text-muted-foreground/80 select-none">
+              ↓ Scroll inside this window to reveal the statement
+            </span>
+          </section>
 
+          {/* Main reveal statement */}
+          <section className="w-full py-16 px-6 sm:px-12 flex items-center justify-center">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-[1.35] max-w-2xl">
+              <ScrollTextReveal
+                container={scrollContainer}
+                color={previewColor}
+                variant={revealVariant}
+                blur={enableBlur}
+                offset={["start 82%", "end 32%"]}
+              >
+                The future of UI design is here. Experience seamless, fluid motion that elevates every interaction.
+              </ScrollTextReveal>
+            </h2>
+          </section>
+
+          {/* Follow-through spacer so scroll reaches 100% revealed cleanly */}
+          <section
+            className="w-full flex flex-col items-center justify-center gap-2 px-6 border-t border-border/50"
+            style={{ height: 360 }}
+          >
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground select-none">
+              ↑ Scroll back up to reverse
+            </span>
+          </section>
+        </div>
+
+        {/* Compact progress readout & quick-jump */}
+        <div
+          className="absolute bottom-4 right-4 z-20 flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-border"
+          style={{
+            backgroundColor: "hsl(var(--background) / 0.9)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+          }}
+        >
+          <span className="font-mono text-[11px] tabular-nums text-foreground min-w-[34px] text-right">
+            {scrollPct}%
+          </span>
+          <span className="w-px h-3.5 bg-border" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={() => jumpTo(scrollPct >= 90 ? "top" : "bottom")}
+            className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {scrollPct >= 90 ? "↑ Top" : "↓ Reveal"}
+          </button>
+        </div>
       </div>
     </PreviewContainer>
   );
@@ -816,16 +1234,20 @@ export const SlideUpRevealPreview: React.FC = () => {
   };
 
   return (
-    <PreviewContainer 
-      title="Slide Up Reveal" 
-      description="A futuristic lockscreen cloth simulator. Drag from the bottom to reveal the energy core and underlying OS." 
-      isVirtualScreen={false} 
+    <PreviewContainer
+      title="Slide Up Reveal"
+      description="A futuristic lockscreen cloth simulator. Drag from the bottom to reveal the energy core and underlying OS."
+      isVirtualScreen={false}
+      variantLabel="Cloth Shape"
       variants={SHAPE_VARIANTS}
       activeVariant={shape}
       onVariantChange={(v) => setShape(v as SlideUpRevealShape)}
-      contentClassName="p-0 border-none"
+      contentClassName="p-0 border-none overflow-hidden items-stretch justify-stretch"
     >
-      <div className="w-full h-200 max-h-[85vh] relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+      <div
+        className="w-full relative overflow-hidden bg-black"
+        style={{ height: "clamp(420px, 62vh, 580px)" }}
+      >
         <SlideUpReveal shape={shape} variant={shapeToTheme[shape]} key={shape} />
       </div>
     </PreviewContainer>
