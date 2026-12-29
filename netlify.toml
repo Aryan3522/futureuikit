@@ -1,0 +1,3 @@
+[build.environment]
+  # Next.js embeds these public Supabase client settings in the browser bundle.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"

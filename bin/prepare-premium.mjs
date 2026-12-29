@@ -2,6 +2,17 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import ts from "typescript";
+// Validate the two public settings excluded from Netlify's secret scan.
+if (process.env.NETLIFY === "true") {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!/^https:\/\/[a-z0-9.-]+\/?$/i.test(url)) {
+    throw Error("NEXT_PUBLIC_SUPABASE_URL must be a public HTTPS origin.");
+  }
+  if (key && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
+    throw Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be a Supabase publishable key.");
+  }
+}
 const {files} = JSON.parse(await readFile("src/lib/premium/release.json","utf8"));
 const registry = JSON.parse(await readFile("public/registry.json","utf8"));
 for (const item of registry.items) {
