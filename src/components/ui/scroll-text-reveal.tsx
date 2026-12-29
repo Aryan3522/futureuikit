@@ -10,7 +10,13 @@
  * @registry-dependency tailwind-merge
  */
 import React, { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type ScrollTextRevealColor =
@@ -25,82 +31,199 @@ export type ScrollTextRevealColor =
   | "slate"
   | "orange";
 
-const scrollTextRevealColors: Record<ScrollTextRevealColor, string> = {
-  default: "text-foreground",
-  blue: "text-blue-600 dark:text-blue-400",
-  emerald: "text-emerald-500 dark:text-emerald-400",
-  rose: "text-rose-500 dark:text-rose-400",
-  amber: "text-amber-500 dark:text-amber-400",
-  violet: "text-violet-600 dark:text-violet-400",
-  indigo: "text-indigo-600 dark:text-indigo-400",
-  sky: "text-sky-500 dark:text-sky-400",
-  slate: "text-slate-600 dark:text-slate-400",
-  orange: "text-orange-500 dark:text-orange-400",
+export type ScrollTextRevealVariant = "character" | "word";
+
+const COLOR_HEX_MAP: Record<ScrollTextRevealColor, string> = {
+  default: "hsl(var(--foreground))",
+  blue: "#2563eb",
+  emerald: "#10b981",
+  rose: "#f43f5e",
+  amber: "#f59e0b",
+  violet: "#7c3aed",
+  indigo: "#4f46e5",
+  sky: "#0ea5e9",
+  slate: "#475569",
+  orange: "#f97316",
 };
 
-export interface ScrollTextRevealProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
+export interface ScrollTextRevealProps
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
   children: string;
   color?: ScrollTextRevealColor;
+  variant?: ScrollTextRevealVariant;
   container?: React.RefObject<HTMLElement | null>;
+  blur?: boolean;
+  offset?: NonNullable<Parameters<typeof useScroll>[0]>["offset"];
 }
 
-export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = React.memo(({ 
-  children, 
-  className, 
-  color = "default",
-  container,
-  ...props 
-}) => {
-  const containerRef = useRef<HTMLSpanElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    container: container,
-    offset: ["start 80%", "start 20%"],
-  });
+export const ScrollTextReveal: React.FC<ScrollTextRevealProps> = React.memo<ScrollTextRevealProps>(
+  ({
+    children,
+    className,
+    color = "default",
+    variant = "character",
+    container,
+    blur = false,
+    offset = ["start 88%", "end 45%"],
+    style,
+    ...props
+  }) => {
+    const targetRef = useRef<HTMLSpanElement>(null);
+    const prefersReducedMotion = Boolean(useReducedMotion());
 
-  if (typeof children !== "string") {
-    return <span className={cn(scrollTextRevealColors[color], className)} {...props}>{children}</span>;
+    const { scrollYProgress } = useScroll({
+      target: targetRef,
+      container,
+      offset,
+    });
+
+    const resolvedColor = COLOR_HEX_MAP[color] ?? COLOR_HEX_MAP.default;
+
+    if (typeof children !== "string" || prefersReducedMotion) {
+      return (
+        <span
+          ref={targetRef}
+          className={cn("inline", className)}
+          style={{ color: resolvedColor, ...style }}
+          {...props}
+        >
+          {children}
+        </span>
+      );
+    }
+
+    const words = children.split(/\s+/).filter(Boolean);
+
+    if (variant === "word") {
+      return (
+        <span
+          ref={targetRef}
+          className={cn("flex flex-wrap justify-center gap-x-[0.26em] gap-y-[0.06em]", className)}
+          style={{ color: resolvedColor, ...style }}
+          {...props}
+        >
+          {words.map((word, wordIdx) => {
+            const total = words.length;
+            const start = (wordIdx / total) * 0.82;
+            const end = Math.min(1, start + Math.max(0.18, 2 / total));
+            return (
+              <RevealUnit
+                key={`${word}-${wordIdx}`}
+                progress={scrollYProgress}
+                range={[start, end]}
+                blur={blur}
+              >
+                {word}
+              </RevealUnit>
+            );
+          })}
+        </span>
+      );
+    }
+
+    // Group characters by word so words never split mid-word across lines
+    const totalChars = words.reduce((acc, w) => acc + w.length, 0) || 1;
+    let cursor = 0;
+
+    return (
+      <span
+        ref={targetRef}
+        className={cn("flex flex-wrap justify-center gap-x-[0.26em] gap-y-[0.06em]", className)}
+        style={{ color: resolvedColor, ...style }}
+        {...props}
+      >
+        {words.map((word, wordIdx) => {
+          const chars = word.split("");
+          const wordElement = (
+            <span key={`w-${wordIdx}`} className="inline-flex whitespace-nowrap">
+              {chars.map((char, charIdx) => {
+                const idx = cursor++;
+                const start = (idx / totalChars) * 0.84;
+                const end = Math.min(1, start + Math.max(0.08, 4.5 / totalChars));
+                return (
+                  <RevealUnit
+                    key={`c-${wordIdx}-${charIdx}`}
+                    progress={scrollYProgress}
+                    range={[start, end]}
+                    blur={blur}
+                  >
+                    {char}
+                  </RevealUnit>
+                );
+              })}
+            </span>
+          );
+          return wordElement;
+        })}
+      </span>
+    );
   }
-
-  const characters = children.split("");
-
-  return (
-    <span 
-      ref={containerRef} 
-      className={cn("inline-flex flex-wrap", scrollTextRevealColors[color], className)} 
-      {...props}
-    >
-      {characters.map((char, index) => {
-        const start = index / characters.length;
-        const end = start + (1 / characters.length);
-        return (
-          <Character key={index} progress={scrollYProgress} range={[start, end]}>
-            {char === " " ? "\u00A0" : char}
-          </Character>
-        );
-      })}
-    </span>
-  );
-});
+);
 ScrollTextReveal.displayName = "ScrollTextReveal";
 
-interface CharacterProps {
+interface RevealUnitProps {
   children: React.ReactNode;
-  progress: any;
+  progress: MotionValue<number>;
   range: [number, number];
+  blur: boolean;
 }
 
-const Character: React.FC<CharacterProps> = ({ children, progress, range }) => {
-  const opacity = useTransform(progress, range, [0.1, 1]);
-  const y = useTransform(progress, range, [10, 0]);
-  const filter = useTransform(progress, range, ["blur(8px)", "blur(0px)"]);
-  
+const RevealUnit: React.FC<RevealUnitProps> = ({
+  children,
+  progress,
+  range,
+  blur,
+}) => {
+  if (blur) {
+    return (
+      <BlurRevealUnit progress={progress} range={range}>
+        {children}
+      </BlurRevealUnit>
+    );
+  }
+
   return (
-    <motion.span 
-      style={{ opacity, y, filter }}
+    <CrispRevealUnit progress={progress} range={range}>
+      {children}
+    </CrispRevealUnit>
+  );
+};
+
+const CrispRevealUnit: React.FC<Omit<RevealUnitProps, "blur">> = ({
+  children,
+  progress,
+  range,
+}) => {
+  const opacity = useTransform(progress, range, [0.14, 1]);
+  const y = useTransform(progress, range, [8, 0]);
+
+  return (
+    <motion.span
+      style={{ opacity, y, willChange: "transform, opacity" }}
       className="inline-block transition-none"
     >
       {children}
     </motion.span>
   );
 };
+
+const BlurRevealUnit: React.FC<Omit<RevealUnitProps, "blur">> = ({
+  children,
+  progress,
+  range,
+}) => {
+  const opacity = useTransform(progress, range, [0.14, 1]);
+  const y = useTransform(progress, range, [8, 0]);
+  const filter = useTransform(progress, range, ["blur(6px)", "blur(0px)"]);
+
+  return (
+    <motion.span
+      style={{ opacity, y, filter, willChange: "transform, opacity, filter" }}
+      className="inline-block transition-none"
+    >
+      {children}
+    </motion.span>
+  );
+};
+
+export default ScrollTextReveal;

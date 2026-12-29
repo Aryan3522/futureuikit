@@ -2,7 +2,7 @@
 
 With RAZORPAY_MODE=test, only the allowlisted user can purchase and download in the sandbox. Test orders never grant production access. The app derives ownership from verified paid orders, existing purchases and active subscriptions.
 
-Use npm run build and npm run dev so the private preview preparation script runs first. A clean build and source delivery require a server-only GITHUB_PREMIUM_TOKEN with read access to futureui-pro. Use only trusted builds. The pinned release and checksums are in src/lib/premium/release.json.
+Public builds use separate preview media and illustrations. Only server-side delivery requires GITHUB_PREMIUM_TOKEN with read access to futureui-pro. The pinned release and checksums are in src/lib/premium/release.json.
 
 ## Setup
 

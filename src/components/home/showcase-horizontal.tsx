@@ -1,76 +1,20 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+
+import React, { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import { Badge } from "@/components/ui/badge";
 
-import { AutomotiveCarousel } from "@/components/ui/automotive-carousel";
-import { WorkflowBuilder, WorkflowCanvas, WorkflowToolbar, WorkflowMiniMap } from "@/components/ui/workflow-builder";
-import { AIChat, ChatMessages, ChatInput, ChatPromptSuggestions } from "@/components/ui/ai-chat";
 import { NexusCard } from "@/components/ui/nexus-card";
 import { User } from "lucide-react";
 import { GlowyButton } from "../ui/glowy-button";
 
-const slides = [
-  {
-    id: 1,
-    title: "THE VISION",
-    description: "A masterclass in automotive engineering.",
-    annotations: []
-  },
-  {
-    id: 2,
-    title: "",
-    description: "",
-    annotations: [
-      { id: "dash-1", position: [0.17, 0.75, 0.65] as [number, number, number], label: "M-Sport Steering Handle" },
-      { id: "dash-2", position: [-0.4, 0.95, 0.65] as [number, number, number], label: "14.9-inch Curved Screen" },
-      { id: "dash-3", position: [-0.3, 0.65, 0.5] as [number, number, number], label: "Carbon Fiber Gear" },
-      { id: "dash-4", position: [-0.9, 0.88, 0.65] as [number, number, number], label: "Carbon Trim Dashboard" }
-    ]
-  },
-  {
-    id: 3,
-    title: "",
-    description: "",
-    annotations: [
-      { id: "seat-1", position: [0.35, 0.65, -0.15] as [number, number, number], label: "Ergonomic Driver Seat" },
-      { id: "seat-2", position: [-0.35, 0.65, -0.15] as [number, number, number], label: "Ventilated Passenger Seat" }
-    ]
-  },
-  {
-    id: 4,
-    title: "Aerodynamic Perfection",
-    description: "Aggressive rear stance featuring the signature LED Taillight Matrix, active aero spoiler, and performance-tuned sport exhaust.",
-    annotations: []
-  }
-];
-
 // Hoisted so the element type stays stable across renders — defining this
 // inside a render function would remount AIChat (and reset its input state)
 // on every parent render.
-const ChatDemo = () => {
-  const [input, setInput] = useState("");
-  return (
-    <AIChat
-      layout="chatgpt"
-      inputVariant="standard"
-      messages={[
-        { id: "1", role: "assistant", content: "Hello! How can I help you today?" },
-        { id: "2", role: "user", content: "Explain quantum computing in one sentence." },
-        { id: "3", role: "assistant", content: "Quantum computing uses subatomic particles to perform complex calculations far faster than current computers." }
-      ]}
-      input={input}
-      setInput={setInput}
-      onSubmit={(e) => e.preventDefault()}
-    >
-      <ChatMessages />
-      <ChatPromptSuggestions suggestions={["Hi", "Hola", "Write a poem"]} />
-      <ChatInput />
-    </AIChat>
-  );
-};
+
 
 const showcaseItems = [
   {
@@ -79,11 +23,7 @@ const showcaseItems = [
     category: "CAROUSEL / UI",
     description: "A high-end, cinematic 3D carousel specifically designed for automotive showcases. It features a responsive camera rig that navigates through the car's interior and exterior with premium damping and ultra-wide angles.",
     id: "automotive-carousel",
-    render: () => (
-      <div className="w-full h-full rounded-2xl overflow-hidden border border-border/10 relative bg-background">
-        <AutomotiveCarousel slides={slides} />
-      </div>
-    )
+    render: () => <PublicPremiumPreview slug="automotive-carousel" />
   },
   {
     number: "02",
@@ -91,26 +31,7 @@ const showcaseItems = [
     category: "BOARD / DATA-DISPLAY",
     description: "A fully reusable, highly customizable, production-ready Workflow Builder component inspired by n8n, Zapier, and Langflow. Features infinite canvas, zoom/pan, custom nodes, bezier edge rendering, and full drag-and-drop support out of the box with zero heavy third-party canvas dependencies.",
     id: "workflow-builder",
-    render: () => (
-      <div className="w-full h-full rounded-2xl overflow-hidden border border-border/10 relative bg-background">
-        <WorkflowBuilder
-          variant="glass"
-          initialNodes={[
-            { id: "1", type: "trigger", position: { x: 50, y: 150 }, data: { label: "Webhook" } },
-            { id: "2", type: "agent", position: { x: 300, y: 150 }, data: { label: "AI Processor" } },
-            { id: "3", type: "action", position: { x: 550, y: 150 }, data: { label: "Send Email" } }
-          ]}
-          initialEdges={[
-            { id: "e1-2", source: "1", target: "2", animated: true },
-            { id: "e2-3", source: "2", target: "3", animated: true }
-          ]}
-        >
-          <WorkflowCanvas />
-          <WorkflowToolbar />
-          <WorkflowMiniMap />
-        </WorkflowBuilder>
-      </div>
-    )
+    render: () => <PublicPremiumPreview slug="workflow-builder" />
   },
   {
     number: "03",
@@ -134,11 +55,7 @@ const showcaseItems = [
     category: "APPLICATION / APPLICATION-UI",
     description: "A fully reusable, highly customizable AI Chat Interface inspired by ChatGPT, Claude, and Perplexity. Features streaming responses, markdown rendering, syntax highlighting, and multiple premium layouts.",
     id: "ai-chat",
-    render: () => (
-      <div className="w-full h-full rounded-2xl overflow-hidden border border-border/10 relative bg-background">
-        <ChatDemo />
-      </div>
-    )
+    render: () => <PublicPremiumPreview slug="ai-chat" />
   },
   {
     number: "05",

@@ -60,6 +60,9 @@ const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup
 
 const getFocusClasses = (variant: DropdownVariant, color: DropdownColor) => {
   if (variant === "solid") {
+    if (color === "default") {
+      return "focus:bg-white/15 focus:text-white data-[state=open]:bg-white/15 dark:focus:bg-black/10 dark:focus:text-zinc-950 dark:data-[state=open]:bg-black/10 focus:backdrop-blur-md";
+    }
     return "focus:bg-white/20 focus:text-white data-[state=open]:bg-white/20 focus:backdrop-blur-md";
   }
   

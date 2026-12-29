@@ -2,6 +2,8 @@
 
 import { PremiumSource } from "./premium-source";
 import { TestHistory } from "./test-history";
+import { AccessTokensPanel } from "./access-tokens-panel";
+import type { AccessTokenSummary } from "@/lib/premium/tokens";
 import type { TestOrder } from "@/lib/premium/test-orders";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
@@ -10,7 +12,7 @@ import { AnimatePresence, LayoutGroup, motion, MotionConfig } from "framer-motio
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
 import { createClient } from "@/lib/supabase-ssr/client";
 import { cn } from "@/lib/utils";
@@ -50,6 +52,7 @@ export interface DashboardUserSummary {
   displayName: string;
   plan: "lifetime_bundle" | "free" | "monthly" | "yearly";
   ownedSlugs: string[];
+  accessTokens: AccessTokenSummary[] | null;
   isTest?: boolean;
   testOrders?: TestOrder[] | null;
   preferences: {
@@ -67,7 +70,7 @@ export interface DashboardUserSummary {
 }
 
 type LibraryFilter = "free" | "owned-paid" | "all-paid" | "saved";
-export type DashboardSection = "components" | "billing" | "preferences";
+export type DashboardSection = "components" | "tokens" | "billing" | "preferences";
 
 const PACKAGE_EXEC: Record<
   DashboardUserSummary["preferences"]["packageManager"],
@@ -106,7 +109,6 @@ export function DashboardClient({
   initialSection?: DashboardSection;
 }) {
   const router = useRouter();
-  const { toast } = useToast();
   const { theme, toggleTheme } = useTheme() as {
     theme: string;
     toggleTheme: () => void;
@@ -200,11 +202,7 @@ export function DashboardClient({
     navigator.clipboard.writeText(cmd);
     setCopiedSlug(slug);
     setTimeout(() => setCopiedSlug(null), 1800);
-    toast({
-      title: "CLI command copied",
-      description: cmd,
-      position: "bottom-right",
-    });
+    toast.success("CLI command copied", { description: cmd });
   };
 
   const handleSavePreferences = async (
@@ -226,20 +224,12 @@ export function DashboardClient({
       if (error) throw error;
       setNickname(cleanNickname);
       setEditingNickname(false);
-      toast({
-        title: successTitle,
-        description: `Updated for ${cleanNickname}.`,
-        position: "bottom-right",
-        color: "emerald",
-      });
+      toast.success(successTitle, { description: `Updated for ${cleanNickname}.` });
       router.refresh();
     } catch (err) {
-      toast({
-        title: "Could not save preferences",
+      toast.error("Could not save preferences", {
         description:
           err instanceof Error ? err.message : "Please try again shortly.",
-        position: "bottom-right",
-        color: "rose",
       });
     } finally {
       setSavingPrefs(false);
@@ -269,19 +259,13 @@ export function DashboardClient({
         redirectTo: `${window.location.origin}/login`,
       });
       if (error) throw error;
-      toast({
-        title: "Password reset email sent",
+      toast.success("Password reset email sent", {
         description: "Check your inbox for a secure password reset link.",
-        position: "bottom-right",
-        color: "emerald",
       });
     } catch (err) {
-      toast({
-        title: "Reset failed",
+      toast.error("Reset failed", {
         description:
           err instanceof Error ? err.message : "Could not send reset email.",
-        position: "bottom-right",
-        color: "rose",
       });
     } finally {
       setSendingReset(false);
@@ -296,7 +280,9 @@ export function DashboardClient({
       window.location.replace("/login");
     } catch {
       setSigningOut(false);
-      toast({title:"Sign out failed. Check your connection and retry."});
+      toast.error("Sign out failed", {
+        description: "Check your connection and retry.",
+      });
     }
   };
 
@@ -311,9 +297,16 @@ export function DashboardClient({
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
     { id: "components", label: "Components", icon: BoxIcon },
+    { id: "tokens", label: "Tokens", icon: LockIcon },
     { id: "billing", label: "Billing", icon: CreditCardIcon },
     { id: "preferences", label: "Preferences", icon: Settings2Icon },
   ];
+
+  const componentTitleMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const item of items) map[item.slug] = item.title;
+    return map;
+  }, [items]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -732,6 +725,23 @@ export function DashboardClient({
                       </Button>
                     </div>
                   </div>
+                )}
+              </motion.section>
+            )}
+
+            {/* ─── TOKENS TAB ─── */}
+            {activeSection === "tokens" && (
+              <motion.section
+                key="tokens"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+              >
+                {user.accessTokens ? (
+                  <AccessTokensPanel tokens={user.accessTokens} titleMap={componentTitleMap} />
+                ) : (
+                  <p role="alert">Access tokens are temporarily unavailable. Refresh to retry. Your purchase is still recorded.</p>
                 )}
               </motion.section>
             )}

@@ -31,6 +31,7 @@ const rawArgs = process.argv.slice(2);
 const flags = new Set();
 const positional = [];
 let registryFlagValue;
+let tokenFlagValue;
 
 for (let i = 0; i < rawArgs.length; i++) {
   const arg = rawArgs[i];
@@ -38,6 +39,13 @@ for (let i = 0; i < rawArgs.length; i++) {
     registryFlagValue = rawArgs[i + 1];
     if (!registryFlagValue || registryFlagValue.startsWith("-")) {
       console.error("ERROR: --registry requires a URL argument.");
+      process.exit(1);
+    }
+    i++;
+  } else if (arg === "--token") {
+    tokenFlagValue = rawArgs[i + 1];
+    if (!tokenFlagValue || tokenFlagValue.startsWith("-")) {
+      console.error("ERROR: --token requires a token argument.");
       process.exit(1);
     }
     i++;
@@ -51,6 +59,7 @@ for (let i = 0; i < rawArgs.length; i++) {
 const command = positional[0];
 const slugs = positional.slice(1);
 const force = flags.has("--force");
+const cliToken = tokenFlagValue || process.env.FUTURE_UI_TOKEN || "";
 
 const registryUrl =
   registryFlagValue ||
@@ -77,18 +86,20 @@ function printHelp() {
 
 Usage:
   npx futureuikit init
-  npx futureuikit add <component-slug...> [--force] [--registry <url>]
+  npx futureuikit add <component-slug...> [--force] [--registry <url>] [--token <token>]
   npx futureuikit list [--registry <url>]
 
 Examples:
   npx futureuikit add boxy-bounce
   npx futureuikit add button card input
   npx futureuikit add icons
+  npx futureuikit add ai-chat --token <your-access-token>
   npx futureuikit list
   npx futureuikit add boxy-bounce --registry https://futureuikit.vercel.app/api/registry
 
 Environment:
   FUTURE_UI_REGISTRY_URL  Override the registry base URL.
+  FUTURE_UI_TOKEN         Unique Future UI token (fui_s_... single-use or fui_y_... yearly all-access).
 `);
 }
 
@@ -136,6 +147,14 @@ async function detectProjectStack(cwd) {
 function buildRegistryUrl(baseUrl, componentSlug) {
   const normalizedBase = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
   return new URL(encodeURIComponent(componentSlug), normalizedBase).toString();
+}
+
+function buildPremiumUrl(baseUrl, componentSlug) {
+  const parsed = new URL(baseUrl);
+  if (parsed.origin !== new URL(DEFAULT_REGISTRY_URL).origin) {
+    throw new Error("Use the official Future UI registry for token downloads.");
+  }
+  return `${parsed.origin}/api/premium/${encodeURIComponent(componentSlug)}?download=1`;
 }
 
 /**
@@ -357,12 +376,13 @@ async function ensureDependencies(cwd, required = []) {
   }
 }
 
-async function fetchRegistryJson(url, notFoundMessage) {
+async function fetchRegistryJson(url, notFoundMessage, extraHeaders = {}) {
   let response;
   try {
     response = await fetch(url, {
+      redirect: extraHeaders.Authorization ? "error" : "follow",
       signal: AbortSignal.timeout(30_000),
-      headers: { accept: "application/json" },
+      headers: { accept: "application/json", ...extraHeaders },
     });
   } catch (err) {
     if (err.name === "TimeoutError" || err.name === "AbortError") {
@@ -372,9 +392,27 @@ async function fetchRegistryJson(url, notFoundMessage) {
   }
   if (!response.ok) {
     if (response.status === 404 && notFoundMessage) {
-      throw new Error(notFoundMessage);
+      const notFoundErr = new Error(notFoundMessage);
+      notFoundErr.status = 404;
+      throw notFoundErr;
     }
-    throw new Error(`Registry error: ${response.status} ${response.statusText}`);
+    let serverError = "";
+    try {
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("json")) {
+        const body = await response.json();
+        if (typeof body?.error === "string" && body.error.trim()) {
+          serverError = body.error.trim();
+        }
+      }
+    } catch {}
+    const httpErr = new Error(
+      serverError
+        ? `${serverError} (HTTP ${response.status})`
+        : `Registry error: ${response.status} ${response.statusText}`
+    );
+    httpErr.status = response.status;
+    throw httpErr;
   }
 
   const contentType = response.headers.get("content-type") || "";
@@ -462,10 +500,40 @@ async function addComponents(rawSlugs) {
       const url = buildRegistryUrl(registryUrl, componentSlug);
       console.log(`Fetching '${componentSlug}' from registry...`);
       try {
-        const componentData = await fetchRegistryJson(
-          url,
-          `Component '${componentSlug}' not found.`
-        );
+        let componentData;
+        try {
+          componentData = await fetchRegistryJson(
+            url,
+            `Component '${componentSlug}' not found.`
+          );
+        } catch (publicErr) {
+          if (publicErr.status !== 404) throw publicErr;
+          if (!cliToken) {
+            throw new Error(
+              `Component '${componentSlug}' was not found in the public registry. ` +
+              `If it is a Pro component you own, pass your unique Future UI token from your Dashboard → Tokens ` +
+              `(fui_s_... for single-use component purchases, or fui_y_... for yearly all-access) via --token <token> or FUTURE_UI_TOKEN.`
+            );
+          }
+          if (!/^fui_[sy]_[A-Za-z0-9_-]{32}$/.test(cliToken)) {
+            throw new Error("Use a Future UI token from Dashboard → Tokens.");
+          }
+          const premiumUrl = buildPremiumUrl(registryUrl, componentSlug);
+          if (!force && cliToken.startsWith("fui_s_")) {
+            const destination = path.join(baseDir, "components", "ui", componentSlug + ".tsx");
+            const exists = await fs.stat(destination).then(() => true, err => {
+              if (err.code === "ENOENT") return false;
+              throw err;
+            });
+            if (exists) throw new Error("Destination exists. Back it up before using --force. Token not spent.");
+          }
+          console.log(`Fetching Pro component '${componentSlug}' from private futureui-pro release...`);
+          componentData = await fetchRegistryJson(
+            premiumUrl,
+            `Component '${componentSlug}' not found in public or Pro registry.`,
+            { Authorization: `Bearer ${cliToken}` }
+          );
+        }
         if (!Array.isArray(componentData.files) || componentData.files.length === 0) {
           throw new Error(`No files found for component '${componentSlug}'.`);
         }
@@ -489,7 +557,7 @@ async function addComponents(rawSlugs) {
     const combinedDeps = [
       ...new Set(fetched.flatMap((item) => item.data.dependencies || [])),
     ];
-    await ensureDependencies(cwd, combinedDeps);
+
 
     const installedSlugs = [];
 
@@ -535,6 +603,14 @@ async function addComponents(rawSlugs) {
             }
 
             if (!force) {
+              const normalizedRel = relativePath.replace(/\\/g, "/");
+              if (
+                (normalizedRel === "lib/utils.ts" || normalizedRel === "lib/utils.js") &&
+                (existing.includes("export function cn") || existing.includes("export const cn"))
+              ) {
+                console.log(`Keeping existing ${relativePath} (already provides 'cn'). Use --force to overwrite.`);
+                continue;
+              }
               throw new Error(`${relativePath} already exists. Use --force to overwrite.`);
             }
           } catch (err) {
@@ -553,7 +629,9 @@ async function addComponents(rawSlugs) {
       }
     }
 
+    // Preserve a delivered single-use package even if dependency installation fails.
     if (installedSlugs.length > 0) {
+      await ensureDependencies(cwd, combinedDeps);
       const label =
         installedSlugs.length === 1
           ? `Component '${installedSlugs[0]}'`

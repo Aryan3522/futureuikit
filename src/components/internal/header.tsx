@@ -17,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SearchInput } from "@/components/ui/search-input";
-import { useToast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 import { createClient } from "@/lib/supabase-ssr/client";
 import { cn } from "@/lib/utils";
 import { componentsList } from "@/data/component-library-data";
@@ -477,7 +477,6 @@ export const Header = React.memo(
       };
       const pathname = usePathname();
       const router = useRouter();
-      const { toast } = useToast();
 
       useEffect(() => {
         const handle = requestAnimationFrame(() => setMounted(true));
@@ -509,7 +508,9 @@ export const Header = React.memo(
           if (error) throw error;
           window.location.replace("/");
         } catch {
-          toast({title:"Sign out failed. Check your connection and retry."});
+          toast.error("Sign out failed", {
+            description: "Check your connection and retry.",
+          });
         }
       };
 
@@ -550,6 +551,22 @@ export const Header = React.memo(
 
       return (
         <MotionConfig reducedMotion="user">
+          {/* Top Announcement Strip (single-palette Electric Indigo, flat border-first) */}
+          <div className="relative z-50 w-full h-9 bg-primary text-primary-foreground border-b border-primary/20">
+            <Link
+              href="/components"
+              className="group mx-auto flex h-full w-full max-w-[1400px] items-center justify-center gap-2 px-4 sm:px-6 lg:px-8 text-xs font-medium transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="hidden sm:inline-flex items-center rounded-full bg-primary-foreground/15 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider">
+                New
+              </span>
+              <span className="truncate">
+                Future UI v{PACKAGE_VERSION} — Free CLI components &amp; animated icons are live
+              </span>
+              <ChevronRightIcon className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+
           <header
             ref={ref}
             {...props}
@@ -571,10 +588,10 @@ export const Header = React.memo(
               )}
             />
 
-            {/* Full-width edge-to-edge inner row aligned to 4x spacing */}
+            {/* Inner row locked to the global 1400px container spine */}
             <div
               className={cn(
-                "w-full flex items-center justify-between gap-4 h-full",
+                "mx-auto w-full max-w-[1400px] flex items-center justify-between gap-4 h-full",
                 spacingClass
               )}
             >

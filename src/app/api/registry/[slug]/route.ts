@@ -1,10 +1,11 @@
+import { isPremiumSlug } from "@/lib/site-config";
 import { NextResponse } from "next/server";
 import { registry } from "@/data/registryData";
 
 export const dynamic = "force-static";
 
 export function generateStaticParams() {
-  return Object.keys(registry).map((slug) => ({
+  return Object.keys(registry).filter(slug => !isPremiumSlug(slug)).map((slug) => ({
     slug,
   }));
 }
@@ -18,7 +19,7 @@ export async function GET(
 
     // Own-property lookup only — a bare `registry[slug]` resolves prototype
     // members ("constructor", "__proto__", ...) and crashes the handler.
-    const component = Object.prototype.hasOwnProperty.call(registry, slug)
+    const component = !isPremiumSlug(slug) && Object.prototype.hasOwnProperty.call(registry, slug)
       ? registry[slug]
       : undefined;
 

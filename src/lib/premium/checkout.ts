@@ -1,6 +1,7 @@
 import { testAccess, type TestOrder } from "./test-orders";
 import { premiumAdmin, library } from "./has-access";
 import { paymentState } from "./verification";
+import { ensureUserTokens, revokeOrderTokens } from "./tokens";
 import { isPremiumSlug } from "@/lib/site-config";
 
 import { checkoutEnabled, live, orderMode, sandbox } from "./mode";
@@ -68,16 +69,33 @@ export async function reconcile(paymentId: string, expectedOrder?: string, refun
       : update.in("status",["pending","paid"]).or("payment_id.is.null,payment_id.eq."+paymentId))
       .select("status").maybeSingle();
     if (saved.error) throw saved.error;
-    if (saved.data) return saved.data.status;
+    if (saved.data) {
+      if (saved.data.status === "paid") {
+        await ensureUserTokens(data.user_id);
+      } else if (saved.data.status === "refunded") {
+        await revokeOrderTokens(data.id);
+      }
+      return saved.data.status;
+    }
     const current = await admin.from("checkout_orders").select("status")
       .eq("id",data.id).eq("payment_id",paymentId).single();
     if (!["paid","refunded"].includes(current.data?.status)) throw Error("Payment conflict");
+    if (current.data!.status === "paid") {
+      await ensureUserTokens(data.user_id);
+    } else if (current.data!.status === "refunded") {
+      await revokeOrderTokens(data.id);
+    }
     return current.data!.status;
   }
   const result = await admin.rpc("settle_test_checkout", {
     provider_id: data.provider_order, payment: paymentId, paise: data.amount, refunded: status === "refunded"
   });
   if (result.error) throw result.error;
+  if (result.data === "paid") {
+    await ensureUserTokens(data.user_id);
+  } else if (result.data === "refunded") {
+    await revokeOrderTokens(data.id);
+  }
   return result.data as "paid" | "refunded";
 }
 

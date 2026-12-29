@@ -39,6 +39,8 @@ export async function POST(req: Request) {
     const amount = kind === "single" ? prices.single : prices.yearly;
     if (!Number.isSafeInteger(amount) || amount <= 0 || amount !== body.amount) return fail(409);
     const single = kind === "single";
+    const delivery = await admin.rpc("source_delivery_ready");
+    if (delivery.error || delivery.data !== true) return fail(503);
     // Avoid collecting payment for a package we cannot currently deliver.
     let products: string[] = [slug];
     if (!single) {

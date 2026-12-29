@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { toast } from "sonner";
 import { checkoutReturn } from "@/lib/premium/return-path";
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
@@ -69,6 +70,7 @@ export function AuthShell({
     // On success the browser leaves for Google, so only errors need handling.
     if (error) {
       setGoogleError(error.message);
+      toast.error("Google sign-in failed", { description: error.message });
       setGoogleLoading(false);
     }
   }

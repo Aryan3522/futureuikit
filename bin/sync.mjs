@@ -199,6 +199,9 @@ function createRegistryEntry(filePath, metadata) {
       throw new Error(`Referenced registry file not found: ${extraFilePath} (referenced in ${filePath})`);
     }
 
+    if (PREMIUM_SLUGS.has(path.parse(resolvedPath).name) || /registryData\.backup/i.test(resolvedPath)) {
+      throw new Error("Private files cannot be included in registry entries.");
+    }
     const extraContent = fs.readFileSync(resolvedPath, "utf8");
     files.push({
       name: path.basename(resolvedPath),
@@ -281,6 +284,7 @@ function main() {
   const allFiles = walk(COMPONENTS_DIR);
 
   for (const file of allFiles) {
+    if (PREMIUM_SLUGS.has(path.parse(file).name)) continue;
     const content = fs.readFileSync(file, "utf8");
     const metadata = parseDocblock(content);
 
@@ -301,7 +305,7 @@ function main() {
     }
 
     slugs.add(metadata.slug);
-      if (PREMIUM_SLUGS.has(metadata.slug)) {
+    if (PREMIUM_SLUGS.has(metadata.slug)) {
       console.log(`   - Skipped (premium): ${metadata.slug}`);
       continue;
     }

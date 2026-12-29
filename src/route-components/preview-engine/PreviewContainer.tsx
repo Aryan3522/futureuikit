@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
-import { BrowserWindow } from "@/components/ui/browser-window";
+import React from "react";
 import { cn } from "@/lib/utils";
+import { usePreviewMode } from "./preview-context";
 
 export const DEFAULT_COLORS = [
   { name: "default", class: "bg-black dark:bg-white" },
@@ -21,6 +20,7 @@ export const DEFAULT_COLORS = [
 export interface PreviewContainerProps {
   title: string;
   description?: string;
+  variantLabel?: string;
   variants?: readonly string[];
   activeVariant?: string;
   onVariantChange?: (variant: any) => void;
@@ -38,8 +38,7 @@ export interface PreviewContainerProps {
 }
 
 export const PreviewContainer: React.FC<PreviewContainerProps> = ({
-  title,
-  description,
+  variantLabel = "Layout Variant",
   variants,
   activeVariant,
   onVariantChange,
@@ -49,137 +48,117 @@ export const PreviewContainer: React.FC<PreviewContainerProps> = ({
   children,
   className,
   contentClassName,
-  isVirtualScreen = true,
   scrollRef,
   canvasClassName,
   extraControls,
   align = "center",
 }) => {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
-
-  const controls = ((variants && variants.length > 0) || (colors && colors.length > 0) || extraControls) && (
-    <div className="flex flex-col gap-6 w-full shrink-0 relative z-10 p-6 bg-transparent">
-      {variants && variants.length > 0 && onVariantChange && (
-        <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-          <span className="text-xs uppercase font-bold tracking-widest text-muted-foreground">
-            Layout Variant
-          </span>
-
-          <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-            {variants.map((variant) => (
-              <button
-                key={variant}
-                onClick={() => onVariantChange(variant)}
-                className={cn(
-                  "px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap",
-                  activeVariant === variant
-                    ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                )}
-              >
-                {variant}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {colors && colors.length > 0 && onColorChange && (
-        <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full mt-2">
-          <span className="text-xs uppercase font-bold tracking-widest text-muted-foreground">
-            Color Theme
-          </span>
-          <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-            {colors.map((c) => (
-              <button
-                key={c.name}
-                type="button"
-                onClick={() => onColorChange(c.name)}
-                className={cn(
-                  "inline-flex items-center gap-2 px-2.5 py-1 rounded-lg text-xs font-mono transition-all duration-200 border",
-                  activeColor === c.name
-                    ? "bg-background text-foreground border-border font-semibold"
-                    : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50"
-                )}
-                title={`color="${c.name}"`}
-              >
-                <span
-                  className={cn(
-                    "w-3.5 h-3.5 rounded-full shrink-0",
-                    c.class,
-                    c.name === "default" && "border border-border bg-foreground"
-                  )}
-                />
-                <span>{c.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {extraControls && (
-        <div className="w-full flex flex-col gap-6">
-          {extraControls}
-        </div>
-      )}
-    </div>
-  );
-
-  const controlsContainer = typeof document !== "undefined" ? document.getElementById("preview-controls-container") : null;
+  const mode = usePreviewMode();
+  const showControls =
+    mode === "playground" &&
+    Boolean(
+      (variants && variants.length > 0) ||
+        (colors && colors.length > 0) ||
+        extraControls
+    );
 
   return (
     <div
       className={cn(
-        "w-full h-full flex flex-col overflow-y-auto bg-background",
+        "w-full flex flex-col bg-background",
+        mode === "playground" && "divide-y divide-border/60",
         className
       )}
     >
-      {/* Portal the controls out if a container exists, otherwise render inline */}
-      {controls && mounted && controlsContainer
-        ? createPortal(controls, controlsContainer)
-        : controls}
+      {/* Inline Customization Controls — rendered ONLY inside the dedicated Playground studio window */}
+      {showControls && (
+        <div className="flex flex-col gap-5 w-full shrink-0 p-5 sm:p-6 bg-muted/15">
+          {variants && variants.length > 0 && onVariantChange && (
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                {variantLabel}
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {variants.map((variant) => (
+                  <button
+                    key={variant}
+                    type="button"
+                    onClick={() => onVariantChange(variant)}
+                    className={cn(
+                      "px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap cursor-pointer",
+                      activeVariant === variant
+                        ? "bg-background text-foreground ring-1 ring-border"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                    )}
+                  >
+                    {variant}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
+          {colors && colors.length > 0 && onColorChange && (
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                Color Theme
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {colors.map((c) => (
+                  <button
+                    key={c.name}
+                    type="button"
+                    onClick={() => onColorChange(c.name)}
+                    className={cn(
+                      "inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-mono transition-colors border cursor-pointer",
+                      activeColor === c.name
+                        ? "bg-background text-foreground border-border font-medium"
+                        : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50"
+                    )}
+                    title={`color="${c.name}"`}
+                  >
+                    <span
+                      className={cn(
+                        "w-3 h-3 rounded-full shrink-0",
+                        c.class,
+                        c.name === "default" && "border border-border bg-foreground"
+                      )}
+                    />
+                    <span>{c.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {extraControls && (
+            <div className="w-full flex flex-col gap-5">{extraControls}</div>
+          )}
+        </div>
+      )}
+
+      {/* Normal inline preview container (no portaled/sliding BrowserWindow) */}
       <div
+        ref={scrollRef}
         className={cn(
-          "flex justify-center flex-1 w-full relative px-2 sm:px-4 pb-4 sm:pb-8 pt-2 sm:pt-4 overflow-y-auto",
+          "relative w-full min-h-[360px] sm:min-h-[420px] flex flex-col p-6 sm:p-8 overflow-x-auto bg-background",
+          align === "center"
+            ? "items-center justify-center"
+            : "items-start justify-start",
+          canvasClassName,
           contentClassName
         )}
       >
-        {isVirtualScreen ? (
-          <BrowserWindow
-            title={title}
-            className="w-full h-full mx-auto"
-            contentClassName={cn("flex flex-col", canvasClassName)}
-            scrollRef={scrollRef}
-          >
-            <div className="w-full h-full flex flex-col relative">
-              <div
-                className={cn(
-                  "w-full flex flex-col",
-                  align === "center" ? "flex-1 items-center justify-center" : "items-start justify-start"
-                )}
-              >
-                {children}
-              </div>
-            </div>
-          </BrowserWindow>
-        ) : (
-          <div className="w-full h-full flex flex-col relative">
-            <div
-              className={cn(
-                "w-full flex flex-col",
-                align === "center" ? "flex-1 items-center justify-center" : "items-start justify-start"
-              )}
-            >
-              {children}
-            </div>
-          </div>
-        )}
+        <div
+          className={cn(
+            "w-full flex flex-col",
+            align === "center"
+              ? "items-center justify-center"
+              : "items-start justify-start"
+          )}
+        >
+          {children}
+        </div>
       </div>
     </div>
   );

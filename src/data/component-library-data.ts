@@ -1417,10 +1417,22 @@ export default function AdvancedSearch() {
  type:"3D",
  slug:"bmw-m4",
  category:"layout",
- description:"An interactive BMW M4 viewer with orbit controls and cinematic lighting.",
- details:["Rotate the model with orbit controls.", "Requires the model at /models/m4.glb."],
+ description:"An interactive BMW M4 3D viewer powered by Three.js and React Three Fiber with smooth orbit controls, studio lighting, and responsive framing.",
+ details:[
+  "Interactive 3D showcase built with Three.js, `@react-three/fiber`, and `@react-three/drei`.",
+  "Smooth orbit camera controls with drag rotation, zoom limits, and responsive canvas scaling.",
+  "Balanced studio lighting rig tuned for dark and light hero sections.",
+  "Supports Future UI `color`, `theme`, `shape`, and `spacing` container customization.",
+  "Requires the optimized GLB asset served locally at `/models/m4.glb`."
+ ],
  codes:{next:'import { BmwM4 } from "@/components/ui/bmw-m4";\n\nexport default function Example() { return <BmwM4 />; }'},
- usage:["Place the model in public/models/m4.glb."],
+ usage:[
+  "Asset Setup: Place your `m4.glb` model file inside `public/models/m4.glb` before rendering.",
+  "Dependencies: Install `three`, `@react-three/fiber`, and `@react-three/drei` in your Next.js app.",
+  "Container Sizing: Wrap `<BmwM4 />` inside a parent element with an explicit height (for example `h-[480px]` or `aspect-video`).",
+  "Performance: Load the viewer dynamically (`ssr: false`) in App Router pages to keep server bundles lean.",
+  "Access: Included in Future UI Premium plans; download source from your Dashboard or via CLI token."
+ ],
  },
  {
  id: 50,
@@ -1430,21 +1442,21 @@ export default function AdvancedSearch() {
  category:"layout",
  description:"A highly performant, zero-dependency Native HTML5 drag-and-drop Kanban Board built for modern project management workflows.",
  details: [
-"Zero heavy dependencies, utilizes pure native HTML5 drag and drop events.",
-"Smooth drop-zone animations using framer-motion principles.",
-"Supports reordering columns horizontally and cards vertically between columns.",
-"Compound architecture consisting of <KanbanBoard>, <KanbanColumn>, and <KanbanCard>.",
-"Includes variants: Default, Compact, Enterprise, and Minimal.",
+  "Zero heavy drag-and-drop dependencies — uses native HTML5 drag-and-drop events.",
+  "Supports reordering cards across columns and dragging columns horizontally.",
+  "Compound architecture with `<KanbanBoard>`, `<KanbanColumn>`, and `<KanbanCard>`.",
+  "Full design system coverage: 4 layouts (`default`, `compact`, `enterprise`, `minimal`), 4 variants (`solid`, `outline`, `ghost`, `link`), 6 themes, 10 colors, 4 shapes, and 5 spacing scales.",
+  "Includes built-in modals for adding/editing cards and creating new columns.",
  ],
  codes: {
- next:'import { KanbanBoard, KanbanColumn, KanbanCard } from"@/components/ui/kanban";\n\nexport default function Example() {\n return (\n <KanbanBoard onDragEnd={({ type, activeId, overId }) => console.log(type, activeId, overId)}>\n <KanbanColumn id="todo"title="To Do">\n <KanbanCard id="card1"columnId="todo"title="Implement Drag & Drop"/>\n </KanbanColumn>\n <KanbanColumn id="done"title="Done">\n <KanbanCard id="card2"columnId="done"title="Setup project"/>\n </KanbanColumn>\n </KanbanBoard>\n );\n}'
+  next:'import { KanbanBoard } from "@/components/ui/kanban";\n\nexport default function Example() {\n  return (\n    <KanbanBoard\n      layout="default"\n      variant="solid"\n      theme="default"\n      color="default"\n      initialColumns={[\n        { id: "todo", title: "To Do", cards: [{ id: "1", title: "Implement drag & drop" }] },\n        { id: "done", title: "Done", cards: [{ id: "2", title: "Setup project" }] },\n      ]}\n      onChange={(columns) => console.log(columns)}\n    />\n  );\n}'
  },
  usage: [
-"Overview: A powerful layout component for managing workflow states via drag and drop.",
-"Plan: Included in Future UI Monthly & Yearly Premium Plans.",
-"Drag and Drop: Listen to the'onDragEnd'event on the <KanbanBoard> to update your state.",
-"Cards: The <KanbanCard> supports rich meta like assignees, due dates, labels, and priority indicators.",
-"Columns: The <KanbanColumn> serves as both a droppable area for cards and a draggable entity itself.",
+  "State Sync: Pass `initialColumns` and listen to `onChange(columns)` to persist board updates to your database or local state.",
+  "Styling Props: Combine `layout`, `variant`, `theme`, `color`, `shape`, and `spacing` to match the rest of your Future UI interface.",
+  "Cards & Metadata: Each card supports title, description, labels, priority, assignees, and due dates.",
+  "Accessibility: Pair drag handles with keyboard-friendly status controls for touch and keyboard users.",
+  "Plan: Available as a single-component purchase (1-time download token) or with the Yearly Premium Pass."
  ]
  },
  {

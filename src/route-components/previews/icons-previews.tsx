@@ -287,31 +287,31 @@ export const IconsPreview: React.FC = () => {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               clearable
-              className="w-full shadow-xl max-w-2xl"
+              className="w-full max-w-2xl"
             />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 mt-4">
-            <Button onClick={() => setAnimationKey(k => k + 1)} variant="outline" className="gap-2 rounded-xl bg-background shadow-sm hover:bg-muted/50">
+            <Button onClick={() => setAnimationKey(k => k + 1)} variant="outline" className="gap-2 rounded-xl bg-background hover:bg-muted/50">
               <RefreshCw className="w-4 h-4" />
               Replay Animations
             </Button>
             
-            <div className="flex items-center p-1 bg-muted/40 border border-border/60 rounded-xl shadow-sm">
+            <div className="flex items-center p-1 bg-muted/40 border border-border/60 rounded-xl">
               <button 
                 onClick={() => setFilterType("all")} 
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterType === "all" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterType === "all" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 All
               </button>
               <button 
                 onClick={() => setFilterType("animated")} 
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterType === "animated" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterType === "animated" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 Animated
               </button>
               <button 
                 onClick={() => setFilterType("static")} 
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterType === "static" ? "bg-background shadow-sm text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${filterType === "static" ? "bg-background text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 Static
               </button>
@@ -339,7 +339,7 @@ export const IconsPreview: React.FC = () => {
                 key={icon.name}
                 onClick={() => setSelected(icon)}
                 title={icon.name}
-                className="group flex flex-col items-center justify-center p-4 md:p-5 rounded-2xl border border-border/50 bg-muted/20 hover:bg-muted/60 hover:border-primary/40 transition-all duration-300 cursor-pointer shadow-sm hover:shadow-xl hover:shadow-primary/5 min-w-18"
+                className="group flex flex-col items-center justify-center p-4 md:p-5 rounded-2xl border border-border/50 bg-muted/20 hover:bg-muted/60 hover:border-primary/40 transition-all duration-300 cursor-pointer hover: hover:shadow-primary/5 min-w-18"
               >
               {icon.hasAnimation && (
                 <div className="absolute top-3 right-3 flex h-2 w-2" title="Animated Icon">
@@ -380,7 +380,7 @@ export const IconsPreview: React.FC = () => {
                 exit={{ opacity: 0, scale: 0.95, y: 12 }}
                 transition={{ type: "spring", damping: 25, stiffness: 300 }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg bg-background border border-border rounded-3xl shadow-2xl overflow-hidden"
+                className="w-full max-w-lg bg-background border border-border rounded-3xl overflow-hidden"
               >
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-5 border-b border-border/50 bg-muted/10">

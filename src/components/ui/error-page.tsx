@@ -115,8 +115,8 @@ export const ErrorPage = React.forwardRef<HTMLDivElement, ErrorPageProps>(({
 
   const btnClass = cn(
     "mt-12 tracking-widest font-bold transition-all duration-300 z-10",
-    theme === "modern" && "backdrop-blur-md bg-white/5 border-white/10 hover:bg-white/10 text-white",
-    theme === "futuristic" && "bg-black/40 hover:bg-black/60",
+    theme === "modern" && "backdrop-blur-md bg-foreground/5 border-border hover:bg-foreground/10 text-foreground",
+    theme === "futuristic" && "bg-foreground/[0.06] hover:bg-foreground/10 dark:bg-black/40 dark:hover:bg-black/60",
     theme === "brutal" && "border-2 border-foreground hover:translate-y-1 transition-transform",
     theme === "halftone" && "border-2 border-dashed"
   );

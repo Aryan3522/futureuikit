@@ -20,7 +20,6 @@ import {
   DocsIconsAndToastsTabs,
 } from "@/components/docs/DocsEssentialsTabs";
 import { DocsFaqAccordion } from "@/components/docs/DocsFaqAccordion";
-import { DocsToc } from "@/components/docs/DocsToc";
 import { componentsList } from "@/data/component-library-data";
 import { getRegistryStats } from "@/lib/registry-stats";
 import {
@@ -61,24 +60,14 @@ export const metadata: Metadata = {
   },
 };
 
-const ON_THIS_PAGE = [
-  { id: "overview", label: "Overview" },
-  { id: "quick-start", label: "Quick Start" },
-  { id: "cli", label: "CLI & Files" },
-  { id: "design-system", label: "Design System" },
-  { id: "extras", label: "Icons & Toasts" },
-  { id: "categories", label: "Categories" },
-  { id: "faq", label: "License & FAQ" },
-] as const;
-
 const inlineCodeClass =
   "font-mono-label text-[0.85em] font-medium px-1 py-1 rounded-[4px] bg-muted/80 text-foreground border border-border/60";
 
 export default function DocsPage() {
   return (
-    <div className="w-full flex items-start gap-8 pb-0">
-      {/* Main Reading Column (takes remaining space between equal w-64 left & right columns) */}
-      <article className="select-text min-w-0 w-full flex-1 space-y-16">
+    <div className="w-full pb-0">
+      {/* Main Reading Column (full available width beside sidebar) */}
+      <article className="select-text min-w-0 w-full space-y-16">
         {/* Hero */}
         <header className="space-y-6 pt-2">
           <p className="font-mono-label text-xs uppercase tracking-[0.16em] text-foreground/65">
@@ -585,9 +574,6 @@ export default function DocsPage() {
           </div>
         </section>
       </article>
-
-      {/* Sticky Right TOC with active section tracking */}
-      <DocsToc items={ON_THIS_PAGE} />
     </div>
   );
 }

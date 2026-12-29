@@ -1,522 +1,1083 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { toast } from "sonner";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Box,
+  Check,
+  Copy,
+  Crown,
+  Palette,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Terminal,
+} from "lucide-react";
 import { componentsList } from "@/data/component-library-data";
-import { Check, Copy, Sparkles, Box, Palette, Crown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ComponentRenderer } from "@/registry/ComponentRenderer";
 import { CodeBlock } from "@/components/shared/codeBlock";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
-import { BrowserWindow } from "@/components/ui/browser-window";
+import { CopyPageMenu } from "@/components/internal/copy-page-menu";
+import { ComponentExamples } from "@/components/internal/component-examples";
+import { PreviewModeProvider } from "@/route-components/preview-engine/preview-context";
+import { getSourceErrorMessage } from "@/components/checkout/source-actions";
+import { InlinePremiumCode, type PremiumSourceFile } from "@/components/internal/inline-premium-code";
 import type { ComponentPropsSpec } from "@/lib/component-props";
 import { isPremiumSlug } from "@/lib/site-config";
 
 const COLOR_DOT_CLASSES: Record<string, string> = {
-    default: "bg-foreground border border-border",
-    blue: "bg-blue-600",
-    emerald: "bg-emerald-500",
-    rose: "bg-rose-500",
-    amber: "bg-amber-500",
-    violet: "bg-violet-600",
-    indigo: "bg-indigo-600",
-    sky: "bg-sky-500",
-    slate: "bg-slate-600",
-    orange: "bg-orange-500",
+  default: "bg-foreground border border-border",
+  blue: "bg-blue-600",
+  emerald: "bg-emerald-500",
+  rose: "bg-rose-500",
+  amber: "bg-amber-500",
+  violet: "bg-violet-600",
+  indigo: "bg-indigo-600",
+  sky: "bg-sky-500",
+  slate: "bg-slate-600",
+  orange: "bg-orange-500",
 };
 
-const ComponentLivePreview: React.FC<{ id: string | number; slug: string }> = ({ slug }) => {
-    return <ComponentRenderer slug={slug} />;
-};
+type PackageManager = "npm" | "pnpm" | "bun";
 
 const HighlightText: React.FC<{ text: string }> = ({ text }) => {
-    const parts = text.split(/(`[^`]+`)/g);
-    return (
-        <>
-            {parts.map((part, index) => {
-                if (part.startsWith('`') && part.endsWith('`')) {
-                    return (
-                        <code key={index} className="font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md text-[13px] font-medium mx-0.5 whitespace-nowrap">
-                            {part.slice(1, -1)}
-                        </code>
-                    );
-                }
-                return <span key={index}>{part}</span>;
-            })}
-        </>
-    );
+  const parts = text.split(/(`[^`]+`)/g);
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.startsWith("`") && part.endsWith("`") ? (
+          <code
+            key={index}
+            className="font-mono bg-primary/10 text-primary px-1.5 py-0.5 rounded-md text-[12px] font-medium mx-0.5 whitespace-nowrap"
+          >
+            {part.slice(1, -1)}
+          </code>
+        ) : (
+          <span key={index}>{part}</span>
+        )
+      )}
+    </>
+  );
 };
 
 interface ComponentDetailProps {
-    slug: string;
-    type?: string;
-    id?: string;
-    initialSourceCode?: string;
-    dependencies?: string[];
-    targetPath?: string;
-    propsSpec?: ComponentPropsSpec;
-    isPremium?: boolean;
-    purchasesPaused?: boolean;
+  slug: string;
+  type?: string;
+  id?: string;
+  initialSourceCode?: string;
+  dependencies?: string[];
+  targetPath?: string;
+  propsSpec?: ComponentPropsSpec;
+  isPremium?: boolean;
+  hasOwnedAccess?: boolean;
+  purchasesPaused?: boolean;
 }
 
 export default function ComponentDetail({
-    type,
-    slug,
-    id,
-    initialSourceCode = "",
-    dependencies = [],
-    targetPath,
-    propsSpec,
-    isPremium,
-    purchasesPaused = false,
+  type,
+  slug,
+  id,
+  initialSourceCode = "",
+  dependencies = [],
+  targetPath,
+  propsSpec,
+  isPremium,
+  hasOwnedAccess = false,
+  purchasesPaused = false,
 }: ComponentDetailProps) {
-    const premium = isPremium ?? isPremiumSlug(slug);
-    const hasPublicCode = !premium && slug !== "icons";
-    const [copiedCli, setCopiedCli] = useState(false);
-    const [copiedImport, setCopiedImport] = useState(false);
-    const [copiedCode, setCopiedCode] = useState(false);
-    const [copiedPropKey, setCopiedPropKey] = useState<string | null>(null);
-    const [activeSection, setActiveSection] = useState("overview");
-    const [previewTab, setPreviewTab] = useState<"preview" | "code">("preview");
-    const [sidebarOpen, setSidebarOpen] = useState(false);
+  const premium = isPremium ?? isPremiumSlug(slug);
+  const hasPublicCode = !premium && slug !== "icons";
+  const canViewDetails = !premium || hasOwnedAccess;
+  const showCodeTab = hasPublicCode || (premium && hasOwnedAccess);
 
-    useEffect(() => {
+  const [requestedTab, setPreviewTab] = useState<"preview" | "code">("preview");
+  const previewTab = showCodeTab ? requestedTab : "preview";
+  const [installTab, setInstallTab] = useState<"cli" | "manual">("cli");
+  const [pm, setPm] = useState<PackageManager>("npm");
+  const [previewKey, setPreviewKey] = useState(0);
+  const [playgroundKey, setPlaygroundKey] = useState(0);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-        const handleScroll = () => {
-            const sections = document.querySelectorAll("section[id], div[id]");
-            let currentSection = "overview";
+  // Owned Pro source state (loaded only on explicit Code tab click, cached in memory
+  // so toggling Preview ↔ Code never re-fetches or logs duplicate view events).
+  const proReqRef = useRef<AbortController | null>(null);
+  const [proFiles, setProFiles] = useState<PremiumSourceFile[] | null>(null);
+  const [proBusy, setProBusy] = useState<"view" | "download" | null>(null);
+  const [proNotice, setProNotice] = useState("");
+  const delivered = useRef<Blob | null>(null);
+  const savePackage = (blob: Blob) => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = slug + ".json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  };
 
-            sections.forEach((section) => {
-                const sectionTop = section.getBoundingClientRect().top;
-                if (sectionTop <= 150) {
-                    currentSection = section.getAttribute("id") || currentSection;
-                }
-            });
+  useEffect(() => {
+    const openSource = () => {
+      if (showCodeTab && window.location.hash === "#source-code") {
+        setPreviewTab("code");
+        document.getElementById("preview")?.scrollIntoView();
+      }
+    };
+    const frame = requestAnimationFrame(openSource);
+    window.addEventListener("hashchange", openSource);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", openSource);
+      proReqRef.current?.abort();
+      proReqRef.current = null;
+    };
+  }, [slug, showCodeTab]);
 
-            setActiveSection(currentSection);
+  const loadProSource = async (download: boolean, tokenOverride?: string) => {
+    if (delivered.current) {
+      if (download) savePackage(delivered.current);
+      return;
+    }
+    const bearer = tokenOverride?.trim() ?? "";
+    if (!premium || (!hasOwnedAccess && !bearer) || proReqRef.current) return;
+    const url = `/api/premium/${encodeURIComponent(slug)}`;
+    const controller = new AbortController();
+    proReqRef.current = controller;
+    setProBusy(download ? "download" : "view");
+    setProNotice("");
+
+    try {
+      const headers: Record<string, string> = {"X-Future-UI-Claim":"source"};
+      if (bearer) {
+        headers.Authorization = `Bearer ${bearer}`;
+      }
+      const response = await fetch(url + (download ? "?download=1" : ""), {
+        cache: "no-store",
+        headers,
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        const message = await getSourceErrorMessage(response);
+        if (!controller.signal.aborted) {
+          setProNotice(message);
+          toast.error("Source access failed", { description: message });
+        }
+        return;
+      }
+      const eventId = response.headers.get("X-Source-Event");
+      if (!eventId) {
+        if (!controller.signal.aborted) {
+          const message = "Source delivery could not be verified. Please retry or contact support.";
+          setProNotice(message);
+          toast.error("Delivery unverified", { description: message });
+        }
+        return;
+      }
+      const blob = await response.blob();
+      const data = JSON.parse(await blob.text()) as { files: PremiumSourceFile[] };
+      if (controller.signal.aborted) return;
+      if (!data.files?.length) {
+        const message = "This component package returned no files. Please contact support.";
+        setProNotice(message);
+        toast.error("Package empty", { description: message });
+        return;
+      }
+      delivered.current = blob;
+      setProFiles(data.files);
+      if (download) savePackage(blob);
+      const isSingle = response.headers.get("X-Token-Scope") === "single";
+      setProNotice(isSingle
+        ? "Used (0 left). Save the JSON now. Leaving or refreshing this page clears this copy."
+        : "Yearly access · Download JSON to keep a local copy.");
+      if (download) {
+        toast.success("Source download started", { description: `${slug}.json` });
+      } else if (isSingle) {
+        toast.warning("Single-use access consumed", {
+          description: "Save the JSON now before leaving or refreshing this page.",
+        });
+      } else {
+        toast.success("Source code loaded", { description: "Yearly access active." });
+      }
+      if (!bearer) {
+        void fetch(url, {
+          method: "PATCH",
+          headers: { "X-Source-Event": eventId },
+          keepalive: true,
+        }).catch(() => {});
+      }
+    } catch {
+      if (!controller.signal.aborted) {
+        const message = "Network error while loading source. Check your connection and retry.";
+        setProNotice(message);
+        toast.error("Network error", { description: message });
+      }
+    } finally {
+      if (proReqRef.current === controller) {
+        proReqRef.current = null;
+        setProBusy(null);
+      }
+    }
+  };
+
+  const handleOpenCodeTab = () => {
+    setPreviewTab("code");
+
+  };
+
+  // Source code resolved on server or fetched lazily for public components
+  const [reusableCode, setReusableCode] = useState(initialSourceCode);
+  useEffect(() => {
+    if (initialSourceCode || !hasPublicCode) return;
+    let cancelled = false;
+    fetch(`/api/registry/${encodeURIComponent(slug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.files?.[0]?.content) {
+          setReusableCode(data.files[0].content);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, initialSourceCode, hasPublicCode]);
+
+  // Alphabetical prev / next sibling components (mirrors sidebar browsing order)
+  const { prevComponent, nextComponent } = useMemo(() => {
+    const sorted = [...componentsList].sort((a, b) => a.title.localeCompare(b.title));
+    const idx = sorted.findIndex((item) => item.slug === slug);
+    return {
+      prevComponent: idx > 0 ? sorted[idx - 1] : null,
+      nextComponent: idx >= 0 && idx < sorted.length - 1 ? sorted[idx + 1] : null,
+    };
+  }, [slug]);
+
+  const component = componentsList.find((item) => {
+    if (item.slug !== slug) return false;
+    if (id && item.id !== Number(id)) return false;
+    if (type && item.type.toLowerCase() !== type.toLowerCase()) return false;
+    return true;
+  });
+
+  if (!component) notFound();
+
+  const cliCommands: Record<PackageManager, string> =
+    slug === "icons"
+      ? {
+          npm: "npm install futureuikit",
+          pnpm: "pnpm add futureuikit",
+          bun: "bun add futureuikit",
+        }
+      : {
+          npm: `npx futureuikit add ${slug}`,
+          pnpm: `pnpm dlx futureuikit add ${slug}`,
+          bun: `bunx futureuikit add ${slug}`,
         };
 
-        const handleResize = () => {
-            if (window.innerWidth >= 1024) {
-                setSidebarOpen(false);
-            }
-        };
+  const depsCommands: Record<PackageManager, string> = {
+    npm: `npm install ${dependencies.join(" ")}`,
+    pnpm: `pnpm add ${dependencies.join(" ")}`,
+    bun: `bun add ${dependencies.join(" ")}`,
+  };
 
-        window.addEventListener("scroll", handleScroll);
-        window.addEventListener("resize", handleResize);
-        return () => {
-            window.removeEventListener("scroll", handleScroll);
-            window.removeEventListener("resize", handleResize);
-        };
-    }, []);
+  const importTarget = targetPath
+    ? `@/${targetPath.replace(/\.(tsx|ts|jsx|js)$/, "")}`
+    : `@/components/ui/${slug}`;
+  const exportSymbol = propsSpec?.exportName || component.title.replace(/[^a-zA-Z]/g, "");
+  const importCommand =
+    slug === "icons"
+      ? `import { GithubIcon } from "futureuikit/icons"`
+      : `import { ${exportSymbol} } from "${importTarget}"`;
 
-    // The component's source is resolved on the server for this route (or fetched
-    // from the pre-rendered static registry JSON if omitted) — never bundling
-    // the full registry into client JS.
-    const [reusableCode, setReusableCode] = useState(initialSourceCode);
-    useEffect(() => {
-        if (initialSourceCode || !hasPublicCode) return;
-        let cancelled = false;
-        fetch(`/api/registry/${encodeURIComponent(slug)}`)
-            .then((res) => (res.ok ? res.json() : null))
-            .then((data) => {
-                if (!cancelled && data?.files?.[0]?.content) {
-                    setReusableCode(data.files[0].content);
-                }
-            })
-            .catch(() => {
-                // Code tab simply stays empty if the registry is unreachable.
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, [slug, initialSourceCode, hasPublicCode]);
+  const exampleSnippet = component.codes?.next || `<${exportSymbol} />`;
 
-    const component = componentsList.find((item) => {
-        if (item.slug !== slug) return false;
-        if (id && item.id !== Number(id)) return false;
-        if (type && item.type.toLowerCase() !== type.toLowerCase()) return false;
-        return true;
-    });
+  const copyText = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(key);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setCopiedId(null), 1600);
+    } catch {
+      toast.error("Could not copy", { description: "Check clipboard permissions." });
+    }
+  };
 
-    if (!component) notFound();
-    const cliCommand = slug === "icons" ? "npm install futureuikit" : `npx futureuikit add ${slug}`;
-    const importTarget = targetPath
-        ? `@/${targetPath.replace(/\.(tsx|ts|jsx|js)$/, "")}`
-        : `@/components/ui/${slug}`;
-    const exportSymbol = propsSpec?.exportName || component.title.replace(/[^a-zA-Z]/g, '');
-    const importCommand = slug === "icons" ? `import { GithubIcon } from "futureuikit/icons"` : `import { ${exportSymbol} } from "${importTarget}"`;
+  const [tokenNotice, setTokenNotice] = useState("");
+  const proCommand = (token: string) => `${cliCommands[pm]} --token ${token}`;
+  const copyAccessToken = async (includeCommand: boolean) => {
+    setTokenNotice("");
+    try {
+      const res = await fetch(`/api/tokens?slug=${encodeURIComponent(slug)}`, {
+        cache: "no-store", headers: {"X-Future-UI-Reveal":"token"},
+      });
+      if (!res.ok) {
+        setTokenNotice(await getSourceErrorMessage(res));
+        return;
+      }
+      const data = (await res.json()) as {
+        token: { token: string; scope: "single" | "yearly"; status: string } | null;
+      };
+      if (data.token && data.token.status !== "active") {
+        const msg = data.token.status === "used" ? "Used (0 left)" : "Token " + data.token.status;
+        setTokenNotice(msg);
+        toast.error("Token unavailable", { description: msg });
+        return;
+      }
+      if (!data.token?.token) {
+        const msg = "No token found for this component. Open Dashboard → Tokens to check your account.";
+        setTokenNotice(msg);
+        toast.error("No token found", { description: msg });
+        return;
+      }
+      await navigator.clipboard.writeText(includeCommand ? proCommand(data.token.token) : data.token.token);
+      setCopiedId(includeCommand ? "pro-cli-install" : "cli-token");
+      if (includeCommand) {
+        setTokenNotice("Full command copied with your private token. Keep it out of shared terminal history.");
+        toast.success("CLI command copied", {
+          description: "Includes your private token — keep it out of shared history.",
+        });
+      } else if (data.token.scope === "yearly") {
+        setTokenNotice("Yearly account token copied (valid for all active premium components). Keep it private.");
+        toast.success("Yearly token copied", {
+          description: "Valid for all active premium components. Keep it private.",
+        });
+      } else {
+        setTokenNotice("Unique 1-time download token copied. Do not commit or share it.");
+        toast.success("Token copied", {
+          description: "Single-use download token — do not share it.",
+        });
+      }
+      setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      const msg = "Could not copy token. Verify your session and try again.";
+      setTokenNotice(msg);
+      toast.error("Token copy failed", { description: msg });
+    }
+  };
 
-    return (
-        <div className="w-full relative selection:bg-primary/30 min-h-screen">
-            {slug === "scroll-progress" && <ScrollProgress />}
 
-            <div className="flex items-start gap-8 lg:gap-12 relative z-10 min-w-0">
-                {/* Main Content Area */}
-                <div className="flex-1 min-w-0 animate-in fade-in slide-in-from-bottom-4 duration-500 overflow-hidden w-full">
+  const hasNotes = component.details?.length > 0 || component.usage?.length > 0;
 
-                    <div className="flex flex-col gap-12 min-w-0 w-full">
+  const propRows = propsSpec
+    ? [
+        { prop: "variant", desc: "Visual style variant", values: propsSpec.variants },
+        { prop: "theme", desc: "Surface / material preset", values: propsSpec.themes },
+        { prop: "shape", desc: "Border radius style", values: propsSpec.shapes },
+        { prop: "spacing", desc: "Internal padding & rhythm", values: propsSpec.spacings },
+        { prop: "size", desc: "Component scale", values: propsSpec.sizes },
+      ].filter((row) => row.values.length > 0)
+    : [];
 
-                        {/* Component Hero & Preview (Side by Side) */}
-                        <section id="overview" className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] xl:grid-cols-[400px_1fr] gap-8 lg:gap-12 min-w-0 w-full">
+  return (
+    <div className="w-full relative min-w-0 pb-16">
+      {slug === "scroll-progress" && <ScrollProgress />}
 
-                            {/* Left Column (Metadata) */}
-                            <div className="flex flex-col gap-8 min-w-0 pt-2">
-                                <div className="flex flex-col gap-6">
-                                    <div className="flex flex-col gap-4">
-                                        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-                                            {component.title}
-                                        </h1>
-
-                                        <p className="text-lg text-muted-foreground leading-relaxed">
-                                            {component.description}
-                                        </p>
-                                    </div>
-
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="px-3 py-1.5 bg-muted border border-border/50 rounded-lg font-mono text-[11px] font-semibold tracking-wide text-foreground uppercase">
-                                            {component.category}
-                                        </span>
-                                        {premium && (
-                                            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 rounded-lg font-mono text-[11px] font-semibold tracking-wide uppercase">
-                                                <Crown size={12} /> Premium Plan
-                                            </span>
-                                        )}
-                                        {component.isNew && (
-                                            <span className="px-3 py-1.5 bg-primary/10 border border-primary/20 text-primary rounded-lg font-mono text-[11px] font-semibold tracking-wide uppercase">
-                                                New Release
-                                            </span>
-                                        )}
-                                        {dependencies.map((dep) => (
-                                            <span
-                                                key={dep}
-                                                className="px-2.5 py-1.5 bg-muted/60 border border-border/40 rounded-lg font-mono text-[11px] text-muted-foreground"
-                                            >
-                                                {dep}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-col gap-6 pt-8 border-t border-border/40">
-                                    <div id="installation" className="flex flex-col gap-4 min-w-0">
-                                        <h3 className="text-sm font-semibold tracking-tight text-foreground">
-                                            {premium ? "Availability" : "Installation"}
-                                        </h3>
-                                        {premium ? (
-                                            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 flex flex-col gap-3">
-                                                <div className="flex items-center gap-2 text-xs font-mono font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                                                    <Crown size={14} /> Premium source access
-                                                </div>
-                                                <p className="text-xs text-muted-foreground leading-relaxed">
-                                                    {purchasesPaused
-                                                        ? "New purchases are currently unavailable. Existing owners can sign in to download the source."
-                                                        : "Review pricing and access options for this component."}
-                                                </p>
-                                                <div className="flex flex-wrap gap-2">
-                                                    <a
-                                                        href={`/checkout/${slug}`}
-                                                        className="inline-flex min-h-11 items-center px-5 rounded-lg bg-foreground text-background text-sm font-semibold hover:opacity-90 transition-opacity"
-                                                    >
-                                                        {purchasesPaused ? "Check access →" : "Checkout →"}
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="relative group rounded-xl border border-border/50 bg-muted/30 overflow-hidden flex flex-col transition-colors hover:bg-muted/40">
-                                                <div className="px-4 py-3 flex items-center justify-between gap-4 font-mono text-sm">
-                                                    <div className="flex items-center gap-3 text-muted-foreground overflow-x-auto">
-                                                        <span className="select-none">$</span>
-                                                        <span className="text-foreground whitespace-nowrap">{cliCommand}</span>
-                                                    </div>
-                                                    <button
-                                                        onClick={() => {
-                                                            navigator.clipboard.writeText(cliCommand);
-                                                            setCopiedCli(true);
-                                                            setTimeout(() => setCopiedCli(false), 1500);
-                                                        }}
-                                                        className="p-2 rounded-lg bg-background/50 hover:bg-background border border-border/50 transition-all flex items-center justify-center shrink-0 text-foreground"
-                                                    >
-                                                        {copiedCli ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div id="import" className="flex flex-col gap-4 min-w-0">
-                                        <h3 className="text-sm font-semibold tracking-tight text-foreground">Import</h3>
-                                        <div className="relative group rounded-xl border border-border/50 bg-muted/30 overflow-hidden flex flex-col transition-colors hover:bg-muted/40">
-                                            <div className="px-4 py-3 flex items-center justify-between gap-4 font-mono text-sm">
-                                                <div className="flex items-center gap-3 text-foreground overflow-x-auto">
-                                                    <span className="whitespace-nowrap">{importCommand}</span>
-                                                </div>
-                                                <button
-                                                    onClick={() => {
-                                                        navigator.clipboard.writeText(importCommand);
-                                                        setCopiedImport(true);
-                                                        setTimeout(() => setCopiedImport(false), 1500);
-                                                    }}
-                                                    className="p-2 rounded-lg bg-background/50 hover:bg-background border border-border/50 transition-all flex items-center justify-center shrink-0 text-foreground"
-                                                >
-                                                    {copiedImport ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            {/* Right Column Wrapper */}
-                            <div className="flex flex-col gap-6 min-w-0 h-full">
-                                {/* Live Component Preview & Code Tab */}
-                                <div className="min-h-125 flex-1 flex flex-col min-w-0">
-
-                                    {/* Tabs Header */}
-                                    <div className="flex items-center gap-8 border-b border-border/40 mb-6 px-2">
-                                        <button
-                                            onClick={() => setPreviewTab("preview")}
-                                            className={cn(
-                                                "text-sm font-semibold transition-colors relative pb-3 -mb-px",
-                                                previewTab === "preview" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                                            )}
-                                        >
-                                            Preview
-                                            {previewTab === "preview" && (
-                                                <span className="absolute left-0 right-0 bottom-0 h-0.5 bg-foreground rounded-t-full" />
-                                            )}
-                                        </button>
-                                        {hasPublicCode && (
-                                            <button
-                                                onClick={() => setPreviewTab("code")}
-                                                className={cn(
-                                                    "text-sm font-semibold transition-colors relative pb-3 -mb-px",
-                                                    previewTab === "code" ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                                                )}
-                                            >
-                                                Code
-                                                {previewTab === "code" && (
-                                                    <span className="absolute left-0 right-0 bottom-0 h-0.5 bg-foreground rounded-t-full" />
-                                                )}
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    {/* Tab Content */}
-                                    <div className="w-full flex-1 flex flex-col overflow-hidden">
-                                        {previewTab === "preview" ? (
-                                            <div className="w-full h-full max-w-full relative flex virtual-screen-wrapper">
-                                                <style dangerouslySetInnerHTML={{
-                                                    __html: `
- .virtual-screen-wrapper > div {
- background: transparent !important;
- }
- .virtual-screen-wrapper > div > div.flex-1 {
- padding: 0 !important;
- display: flex !important;
- align-items: stretch !important;
- justify-content: stretch !important;
- }
- .virtual-screen-wrapper > div > div.flex-1 > div {
- width: 100% !important;
- max-width: 100% !important;
- height: 100% !important;
- max-height: 100% !important;
- aspect-ratio: auto !important;
- margin: 0 !important;
- }
- `}} />
-                                                <ComponentLivePreview id={component.id} slug={slug} />
-                                            </div>
-                                        ) : (
-                                            <BrowserWindow
-                                                title={`${slug}.tsx`}
-                                                className="w-full h-full"
-                                                headerAction={
-                                                    <button
-                                                        onClick={() => {
-                                                            navigator.clipboard.writeText(reusableCode);
-                                                            setCopiedCode(true);
-                                                            setTimeout(() => setCopiedCode(false), 1500);
-                                                        }}
-                                                        className="p-2 rounded-md hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center text-muted-foreground hover:text-foreground"
-                                                    >
-                                                        {copiedCode ? <Check size={14} className="text-emerald-500" /> : <Copy size={14} />}
-                                                    </button>
-                                                }
-                                            >
-                                                <CodeBlock
-                                                    showHeader={false}
-                                                    language="tsx"
-                                                    code={reusableCode}
-                                                    className="w-full h-full border-none rounded-none bg-transparent dark:bg-transparent shadow-none"
-                                                />
-                                            </BrowserWindow>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* Portaled Variant Controls Container (Full Width) */}
-                        <div id="preview-controls-container" className="w-full shrink-0 empty:hidden rounded-xl border border-border/50 bg-muted/10 shadow-sm relative z-20"></div>
-
-                        {/* Named Keys & Options Reference */}
-                        {propsSpec && (
-                            <section id="options" className="flex flex-col gap-6 min-w-0 pt-10 border-t border-border/40">
-                                <div className="flex flex-col gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <Palette size={18} className="text-primary" />
-                                        <h2 className="text-2xl font-bold tracking-tight text-foreground">Named Keys &amp; Props</h2>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground">
-                                        Pass these exact named keys as props on <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted text-foreground">&lt;{propsSpec.exportName || component.title.replace(/[^a-zA-Z]/g, "")} /&gt;</code>. Click any color pill to copy the prop.
-                                    </p>
-                                </div>
-
-                                <div className="bg-card border border-border/50 rounded-xl p-6 space-y-6">
-                                    {propsSpec.colors.length > 0 && (
-                                        <div className="space-y-3">
-                                            <div className="flex flex-wrap items-center justify-between gap-2">
-                                                <div className="flex items-center gap-2">
-                                                    <code className="font-mono text-xs font-semibold px-2 py-1 rounded-md bg-primary/10 text-primary">color</code>
-                                                    <span className="text-xs text-muted-foreground">
-                                                        Default is <code className="font-mono text-foreground">&quot;{propsSpec.colors[0]}&quot;</code> (Black &amp; White)
-                                                    </span>
-                                                </div>
-                                                {propsSpec.hasCustomColor && (
-                                                    <span className="text-xs text-muted-foreground">
-                                                        Also supports <code className="font-mono text-foreground">customColor=&quot;#hex&quot;</code>
-                                                    </span>
-                                                )}
-                                            </div>
-                                            <div className="flex flex-wrap gap-2">
-                                                {propsSpec.colors.map((c) => {
-                                                    const snippet = `color="${c}"`;
-                                                    const copied = copiedPropKey === snippet;
-                                                    return (
-                                                        <button
-                                                            key={c}
-                                                            type="button"
-                                                            onClick={() => {
-                                                                navigator.clipboard.writeText(snippet);
-                                                                setCopiedPropKey(snippet);
-                                                                setTimeout(() => setCopiedPropKey(null), 1200);
-                                                            }}
-                                                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted/60 text-xs font-mono text-foreground transition-colors"
-                                                            title={`Copy ${snippet}`}
-                                                        >
-                                                            <span className={cn("w-3 h-3 rounded-full shrink-0", COLOR_DOT_CLASSES[c] || "bg-muted-foreground")} />
-                                                            <span>&quot;{c}&quot;</span>
-                                                            {copied && <Check size={12} className="text-emerald-500" />}
-                                                        </button>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {[
-                                        { prop: "variant", label: "Visual style", values: propsSpec.variants },
-                                        { prop: "theme", label: "Surface theme", values: propsSpec.themes },
-                                        { prop: "shape", label: "Corner shape", values: propsSpec.shapes },
-                                        { prop: "spacing", label: "Inner spacing", values: propsSpec.spacings },
-                                        { prop: "size", label: "Component size", values: propsSpec.sizes },
-                                    ]
-                                        .filter((row) => row.values.length > 0)
-                                        .map((row) => (
-                                            <div key={row.prop} className="pt-4 border-t border-border/40 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-                                                <div className="flex items-center gap-2 shrink-0">
-                                                    <code className="font-mono text-xs font-semibold px-2 py-1 rounded-md bg-muted text-foreground">{row.prop}</code>
-                                                    <span className="text-xs text-muted-foreground">{row.label}</span>
-                                                </div>
-                                                <div className="flex flex-wrap gap-1.5">
-                                                    {row.values.map((v) => (
-                                                        <code
-                                                            key={v}
-                                                            className="font-mono text-[11px] px-2 py-1 rounded-md border border-border/50 bg-muted/20 text-foreground"
-                                                        >
-                                                            &quot;{v}&quot;
-                                                        </code>
-                                                    ))}
-                                                </div>
-                                            </div>
-                                        ))}
-                                </div>
-                            </section>
-                        )}
-
-                        {/* Usage Example Section */}
-                        <section id="usage-example" className="flex flex-col gap-8 min-w-0 pt-12 border-t border-border/40">
-                            <div className="flex flex-col gap-2">
-                                <h2 className="text-2xl font-bold tracking-tight text-foreground">Usage Example</h2>
-                                <p className="text-muted-foreground">A basic implementation example to get you started.</p>
-                            </div>
-                            <CodeBlock
-                                language="tsx"
-                                filename="Example Implementation"
-                                code={
-                                    component.codes?.next ||
-                                    reusableCode ||
-                                    "No example provided."
-                                }
-                            />
-                        </section>
-
-                        {/* Features & Notes */}
-                        {(component.details?.length > 0 || component.usage?.length > 0) && (
-                            <section className="flex flex-col gap-12 min-w-0 pt-12 border-t border-border/40">
-
-                                {component.details?.length > 0 && (
-                                    <div id="features" className="flex flex-col gap-8 min-w-0">
-                                        <div className="flex flex-col gap-2">
-                                            <h2 className="text-2xl font-bold tracking-tight text-foreground">Features</h2>
-                                            <p className="text-muted-foreground">Key capabilities and highlights.</p>
-                                        </div>
-                                        <div className="bg-card border border-border/50 p-6 rounded-xl shadow-sm w-full">
-                                            <div className="flex items-center gap-3 text-foreground font-semibold mb-6">
-                                                <Sparkles size={18} className="text-primary" /> Key Capabilities
-                                            </div>
-                                            <ul className="flex flex-col gap-4">
-                                                {component.details.map((detail: string, i: number) => (
-                                                    <li key={i} className="text-muted-foreground flex items-start gap-3">
-                                                        <span className="text-primary/60 mt-1 text-xs">◆</span>
-                                                        <span className="leading-relaxed text-sm"><HighlightText text={detail} /></span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {component.usage?.length > 0 && (
-                                    <div id="notes" className="flex flex-col gap-8 min-w-0">
-                                        <div className="flex flex-col gap-2">
-                                            <h2 className="text-2xl font-bold tracking-tight text-foreground">Notes</h2>
-                                            <p className="text-muted-foreground">Important implementation details to consider.</p>
-                                        </div>
-                                        <div className="bg-card border border-border/50 p-6 rounded-xl shadow-sm w-full">
-                                            <div className="flex items-center gap-3 text-foreground font-semibold mb-6">
-                                                <Box size={18} className="text-primary" /> Implementation Details
-                                            </div>
-                                            <ul className="flex flex-col gap-4">
-                                                {component.usage.map((useCase: string, i: number) => (
-                                                    <li key={i} className="text-muted-foreground flex items-start gap-3">
-                                                        <span className="text-primary/60 mt-1 text-xs">◆</span>
-                                                        <span className="leading-relaxed text-sm"><HighlightText text={useCase} /></span>
-                                                    </li>
-                                                ))}
-                                            </ul>
-                                        </div>
-                                    </div>
-                                )}
-                            </section>
-                        )}
-
-                    </div>
+      {/* Main Content Column (full width beside left sidebar) */}
+      <article className="min-w-0 w-full space-y-12">
+          {/* ── 1. HEADER: Title + Copy Page dropdown + Prev/Next arrows + Description ── */}
+          <header className="space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-2 min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono-label text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                    {component.type}
+                  </span>
+                  {premium && (
+                    <span className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      <Crown size={10} /> Pro
+                    </span>
+                  )}
+                  {component.isNew && (
+                    <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                      New
+                    </span>
+                  )}
                 </div>
+                <h1 className="font-display text-3xl sm:text-[2.5rem] font-semibold tracking-[-0.03em] text-foreground leading-[1.06]">
+                  {component.title}
+                </h1>
+              </div>
+
+              {/* Right Utility Cluster: Copy Page dropdown + Prev/Next component arrows */}
+              <div className="flex items-center gap-2 shrink-0 pt-1">
+                {canViewDetails && <CopyPageMenu
+                  slug={slug}
+                  title={component.title}
+                  description={component.description}
+                  cliCommand={cliCommands.npm}
+                  importCommand={importCommand}
+                  usageExample={exampleSnippet}
+                  isPremium={premium}
+                />}
+
+                <div className="inline-flex items-center gap-1">
+                  {prevComponent ? (
+                    <Link
+                      href={`/components/${prevComponent.slug}`}
+                      aria-label={`Previous component: ${prevComponent.title}`}
+                      title={`Previous: ${prevComponent.title}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/50 text-muted-foreground/40"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                  {nextComponent ? (
+                    <Link
+                      href={`/components/${nextComponent.slug}`}
+                      aria-label={`Next component: ${nextComponent.title}`}
+                      title={`Next: ${nextComponent.title}`}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/50 text-muted-foreground/40"
+                    >
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
-        </div>
-    );
+
+            <p className="text-[15px] sm:text-base text-foreground/75 leading-[1.65] max-w-3xl">
+              {component.description}
+            </p>
+
+            {dependencies.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground mr-1">
+                  Deps:
+                </span>
+                {dependencies.map((dep) => (
+                  <code
+                    key={dep}
+                    className="rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                  >
+                    {dep}
+                  </code>
+                ))}
+              </div>
+            )}
+          </header>
+
+          {/* ── 2. HERO PREVIEW & CODE WINDOW (Full-width standard stage) ── */}
+          <section id="preview" className="scroll-mt-24 space-y-3 min-w-0">
+            <div className="flex items-center justify-between gap-4 border-b border-border/60">
+              <div className="flex items-center gap-6" role="tablist" aria-label="Component view">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={previewTab === "preview"}
+                  onClick={() => setPreviewTab("preview")}
+                  className={cn(
+                    "relative pb-2.5 text-sm font-medium transition-colors cursor-pointer",
+                    previewTab === "preview"
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  Preview
+                  {previewTab === "preview" && (
+                    <span className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground" />
+                  )}
+                </button>
+                {showCodeTab && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={previewTab === "code"}
+                    onClick={handleOpenCodeTab}
+                    className={cn(
+                      "relative pb-2.5 text-sm font-medium transition-colors cursor-pointer",
+                      previewTab === "code"
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    Code
+                    {previewTab === "code" && (
+                      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground" />
+                    )}
+                  </button>
+                )}
+              </div>
+
+              {previewTab === "preview" ? (
+                <button
+                  type="button"
+                  onClick={() => setPreviewKey((k) => k + 1)}
+                  title="Restart preview"
+                  aria-label="Restart preview"
+                  className="mb-1.5 inline-flex h-7 items-center gap-1.5 rounded-md border border-border/70 bg-background px-2.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span className="hidden sm:inline">Reset</span>
+                </button>
+              ) : hasPublicCode ? (
+                <button
+                  type="button"
+                  onClick={() => copyText(reusableCode, "hero-code")}
+                  className="mb-1.5 inline-flex h-7 items-center gap-1.5 rounded-md border border-border/70 bg-background px-2.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground cursor-pointer"
+                >
+                  {copiedId === "hero-code" ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-500" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              ) : null}
+            </div>
+
+            {previewTab === "preview" ? (
+              <div className="w-full min-h-[380px] rounded-xl border border-border bg-card overflow-hidden">
+                <PreviewModeProvider mode="showcase">
+                  <ComponentRenderer key={`top-${previewKey}`} slug={slug} />
+                </PreviewModeProvider>
+              </div>
+            ) : premium ? (
+              <div className="w-full min-h-[380px] max-h-[600px] rounded-xl border border-border bg-card overflow-auto">
+                <InlinePremiumCode
+                  slug={slug}
+                  title={component.title}
+                  files={proFiles}
+                  busy={proBusy}
+                  notice={proNotice}
+                  hasOwnedAccess={hasOwnedAccess}
+                  onRetry={() => void loadProSource(false)}
+                  onDownload={() => void loadProSource(true)}
+                  onSubmitToken={(token) => void loadProSource(false, token)}
+                />
+              </div>
+            ) : (
+              <div className="w-full min-h-[380px] max-h-[600px] rounded-xl border border-border bg-card overflow-auto">
+                <CodeBlock
+                  language="tsx"
+                  filename={targetPath || `components/ui/${slug}.tsx`}
+                  code={reusableCode || "// Source code loading…"}
+                  className="w-full border-none rounded-none bg-transparent dark:bg-transparent shadow-none"
+                />
+              </div>
+            )}
+          </section>
+
+          {/* ── 3. INSTALLATION (CLI | Manual tabs with npm/pnpm/bun) ── */}
+          <section id="installation" className="scroll-mt-24 space-y-4 pt-6 border-t border-border/60">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+              {premium ? "Availability" : "Installation"}
+            </h2>
+
+            {premium ? (
+              hasOwnedAccess ? (
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-5 sm:p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                        <Check size={14} />
+                        <span>Active access verified</span>
+                      </div>
+                      <p className="text-sm text-muted-foreground leading-relaxed">
+                        You own access to <strong className="font-medium text-foreground">{component.title}</strong>. View or download the source right here—no need to leave this page.
+                      </p>
+                    </div>
+                    <Link
+                      href="/dashboard"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3.5 text-xs font-medium text-foreground hover:bg-muted/60 transition-colors shrink-0"
+                    >
+                      <span>Open Library</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                  <p className="text-xs">Viewing uses your single delivery. Save the JSON before leaving. Yearly access is reusable.</p>
+                  <button type="button" disabled={!!proBusy} className="underline underline-offset-4" onClick={() => {
+                    handleOpenCodeTab();
+                    document.getElementById("preview")?.scrollIntoView();
+                    void loadProSource(false);
+                  }}>{proBusy ? "Loading…" : "View Source"}</button>
+
+                  <div className="pt-3 border-t border-emerald-500/20 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-foreground">
+                        Install via CLI (private futureui-pro release)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void copyAccessToken(false)}
+                        className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-background px-2.5 font-mono text-[11px] text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
+                      >
+                        {copiedId === "cli-token" ? (
+                          <>
+                            <Check className="h-3 w-3 text-emerald-500" />
+                            <span>Token copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3 w-3" />
+                            <span>Copy access token</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <div className="rounded-lg border border-border bg-card overflow-hidden">
+                      <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/25 px-3 py-1.5">
+                        <div className="flex items-center gap-1.5">
+                          <Terminal className="h-3.5 w-3.5 text-muted-foreground mr-1" />
+                          {(["npm", "pnpm", "bun"] as const).map((runner) => (
+                            <button
+                              key={runner}
+                              type="button"
+                              onClick={() => setPm(runner)}
+                              className={cn(
+                                "rounded-md px-2 py-0.5 font-mono text-[11px] transition-colors cursor-pointer",
+                                pm === runner
+                                  ? "bg-background border border-border text-foreground font-medium"
+                                  : "border border-transparent text-muted-foreground hover:text-foreground"
+                              )}
+                            >
+                              {runner}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void copyAccessToken(true)}
+                          aria-label="Copy full install command with private token"
+                          title="Copy command with token"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
+                        >
+                          {copiedId === "pro-cli-install" ? (
+                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </div>
+                      <div className="px-3.5 py-3 font-mono text-xs text-foreground overflow-x-auto select-text">
+                        <code className="whitespace-nowrap">{proCommand("fui_••••••••••••")}</code>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      Copy includes your full private token. Running the command uses one delivery for a single purchase. Yearly tokens are reusable.{" "}
+                      <Link href="/dashboard?section=tokens" className="underline underline-offset-4 hover:text-foreground">Manage tokens</Link>
+                      <span role="status">{tokenNotice ? ` · ${tokenNotice}` : ""}</span>
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      <Crown size={14} />
+                      <span>Premium component</span>
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">
+                      {purchasesPaused
+                        ? "New purchases are temporarily paused. Existing owners can sign in to view and download the source package."
+                        : "Available via individual permanent purchase or the one-time Yearly Premium Pass. No automatic renewal."}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/checkout/${slug}`}
+                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90 shrink-0 whitespace-nowrap"
+                  >
+                    <span>{purchasesPaused ? "Check access" : "Go to checkout"}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
+              )
+            ) : (
+              <div className="space-y-4">
+                <div className="flex items-center gap-6 border-b border-border/60" role="tablist">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={installTab === "cli"}
+                    onClick={() => setInstallTab("cli")}
+                    className={cn(
+                      "relative pb-2 text-sm font-medium transition-colors cursor-pointer",
+                      installTab === "cli"
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    CLI
+                    {installTab === "cli" && (
+                      <span className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground" />
+                    )}
+                  </button>
+                  {hasPublicCode && (
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={installTab === "manual"}
+                      onClick={() => setInstallTab("manual")}
+                      className={cn(
+                        "relative pb-2 text-sm font-medium transition-colors cursor-pointer",
+                        installTab === "manual"
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-foreground"
+                      )}
+                    >
+                      Manual
+                      {installTab === "manual" && (
+                        <span className="absolute inset-x-0 bottom-0 h-0.5 bg-foreground" />
+                      )}
+                    </button>
+                  )}
+                </div>
+
+                {installTab === "cli" ? (
+                  <div className="rounded-xl border border-border bg-card overflow-hidden">
+                    <div className="flex items-center justify-between gap-2 border-b border-border/60 bg-muted/25 px-3 py-2">
+                      <div className="flex items-center gap-1.5">
+                        <Terminal className="h-3.5 w-3.5 text-muted-foreground mr-1" />
+                        {(["npm", "pnpm", "bun"] as const).map((runner) => (
+                          <button
+                            key={runner}
+                            type="button"
+                            onClick={() => setPm(runner)}
+                            className={cn(
+                              "rounded-md px-2.5 py-1 font-mono text-xs transition-colors cursor-pointer",
+                              pm === runner
+                                ? "bg-background border border-border text-foreground font-medium"
+                                : "border border-transparent text-muted-foreground hover:text-foreground"
+                            )}
+                          >
+                            {runner}
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyText(cliCommands[pm], "cli-install")}
+                        aria-label="Copy install command"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground cursor-pointer"
+                      >
+                        {copiedId === "cli-install" ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                    <div className="px-4 py-3.5 font-mono text-sm text-foreground overflow-x-auto select-text">
+                      <code className="whitespace-nowrap">{cliCommands[pm]}</code>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {dependencies.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-sm text-muted-foreground">
+                          1. Install required dependencies:
+                        </p>
+                        <div className="rounded-xl border border-border bg-card flex items-center justify-between gap-3 px-4 py-3 font-mono text-sm overflow-x-auto">
+                          <code className="whitespace-nowrap text-foreground select-text">
+                            {depsCommands[pm]}
+                          </code>
+                          <button
+                            type="button"
+                            onClick={() => copyText(depsCommands[pm], "manual-deps")}
+                            aria-label="Copy dependency install command"
+                            className="shrink-0 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                          >
+                            {copiedId === "manual-deps" ? (
+                              <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            ) : (
+                              <Copy className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                    <div className="space-y-2">
+                      <p className="text-sm text-muted-foreground">
+                        {dependencies.length > 0 ? "2. " : ""}Copy the component source into{" "}
+                        <code className="font-mono text-xs text-foreground">
+                          {targetPath || `components/ui/${slug}.tsx`}
+                        </code>
+                        :
+                      </p>
+                      <CodeBlock
+                        language="tsx"
+                        filename={targetPath || `components/ui/${slug}.tsx`}
+                        code={reusableCode || "// Loading source…"}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          {/* ── 4. USAGE (Import + Example) ── */}
+          {canViewDetails && <section id="usage" className="scroll-mt-24 space-y-4 pt-6 border-t border-border/60">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+              Usage
+            </h2>
+            <div className="space-y-3">
+              <div className="rounded-xl border border-border bg-card flex items-center justify-between gap-3 px-4 py-3 font-mono text-sm overflow-x-auto">
+                <code className="whitespace-nowrap text-foreground select-text">
+                  {importCommand}
+                </code>
+                <button
+                  type="button"
+                  onClick={() => copyText(importCommand, "usage-import")}
+                  aria-label="Copy import statement"
+                  className="shrink-0 inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+                >
+                  {copiedId === "usage-import" ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+              <CodeBlock
+                language="tsx"
+                filename="Example"
+                code={exampleSnippet}
+              />
+            </div>
+          </section>}
+
+          {/* ── 4B. LIVE EXAMPLES (1-2 distinct previews per component) ── */}
+          {canViewDetails && <ComponentExamples slug={slug} />}
+
+          {/* ── 5. PROPS & NAMED KEYS TABLE ── */}
+          {propsSpec && (
+            <section id="props" className="scroll-mt-24 space-y-4 pt-6 border-t border-border/60">
+              <div className="space-y-1">
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+                  <Palette className="h-5 w-5 text-primary" />
+                  <span>Props &amp; Named Keys</span>
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  Pass these exact prop keys to{" "}
+                  <code className="font-mono text-xs px-1.5 py-0.5 rounded bg-muted text-foreground">
+                    &lt;{exportSymbol} /&gt;
+                  </code>
+                  .
+                </p>
+              </div>
+
+              {propsSpec.colors.length > 0 && (
+                <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <code className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
+                        color
+                      </code>
+                      <span className="text-xs text-muted-foreground">
+                        Default: <code className="font-mono text-foreground">&quot;{propsSpec.colors[0]}&quot;</code>
+                      </span>
+                    </div>
+                    {propsSpec.hasCustomColor && (
+                      <span className="text-xs text-muted-foreground">
+                        Also accepts <code className="font-mono text-foreground">customColor=&quot;#hex&quot;</code>
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {propsSpec.colors.map((c) => (
+                      <span
+                        key={c}
+                        className="inline-flex items-center gap-2 rounded-lg border border-border/70 bg-muted/25 px-3 py-1.5 font-mono text-xs text-foreground select-none"
+                      >
+                        <span
+                          className={cn(
+                            "h-3 w-3 rounded-full shrink-0",
+                            COLOR_DOT_CLASSES[c] || "bg-muted-foreground"
+                          )}
+                        />
+                        <span>&quot;{c}&quot;</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {propRows.length > 0 && (
+                <div className="rounded-xl border border-border bg-card overflow-x-auto">
+                  <table className="w-full text-left text-sm">
+                    <thead className="border-b border-border/70 bg-muted/30">
+                      <tr className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                        <th className="px-4 py-3 font-medium">Prop</th>
+                        <th className="px-4 py-3 font-medium hidden sm:table-cell">Description</th>
+                        <th className="px-4 py-3 font-medium">Values</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/50">
+                      {propRows.map((row) => (
+                        <tr key={row.prop}>
+                          <td className="px-4 py-3 align-top">
+                            <code className="font-mono text-xs font-semibold text-foreground">
+                              {row.prop}
+                            </code>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-muted-foreground align-top hidden sm:table-cell">
+                            {row.desc}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex flex-wrap gap-1.5">
+                              {row.values.map((v) => (
+                                <code
+                                  key={v}
+                                  className="rounded border border-border/60 bg-muted/25 px-1.5 py-0.5 font-mono text-[11px] text-foreground"
+                                >
+                                  &quot;{v}&quot;
+                                </code>
+                              ))}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* ── 6. FEATURES & IMPLEMENTATION NOTES ── */}
+          {hasNotes && (
+            <section id="notes" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
+                Notes &amp; Details
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {component.details?.length > 0 && (
+                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
+                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                      <span>Key features</span>
+                    </h3>
+                    <ul className="space-y-3">
+                      {component.details.map((detail, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
+                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
+                          <span><HighlightText text={detail} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {component.usage?.length > 0 && (
+                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
+                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
+                      <Box className="h-3.5 w-3.5 text-primary" />
+                      <span>Implementation notes</span>
+                    </h3>
+                    <ul className="space-y-3">
+                      {component.usage.map((note, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
+                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
+                          <span><HighlightText text={note} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* ── 7. CUSTOM INTERACTIVE PLAYGROUND (End of page, user-controlled) ── */}
+          <section id="playground" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground flex items-center gap-2.5">
+                  <SlidersHorizontal className="h-5 w-5 text-primary" />
+                  <span>Custom Preview Playground</span>
+                </h2>
+                <p className="text-sm text-foreground/70 leading-relaxed">
+                  Customize {component.title} freely below—changes only affect this sandbox and leave the default preview and examples above untouched.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlaygroundKey((k) => k + 1)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/40 cursor-pointer shrink-0"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset styles</span>
+              </button>
+            </div>
+
+            <div className="w-full rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="flex items-center justify-between gap-4 border-b border-border/70 bg-muted/30 px-5 py-3">
+                <div className="flex items-center gap-2 font-mono text-xs text-foreground">
+                  <span className="h-2 w-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                  <span>{component.title} — Custom Preview</span>
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Interactive controls
+                </span>
+              </div>
+
+              <PreviewModeProvider mode="playground">
+                <ComponentRenderer key={`play-${playgroundKey}`} slug={slug} />
+              </PreviewModeProvider>
+            </div>
+          </section>
+
+          {/* ── 8. BOTTOM LABELED PREV / NEXT NAVIGATION ── */}
+          <nav
+            aria-label="Component pagination"
+            className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-8 border-t border-border/60"
+          >
+            {prevComponent ? (
+              <Link
+                href={`/components/${prevComponent.slug}`}
+                className="group flex flex-col gap-1 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:border-foreground/40"
+              >
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <ArrowLeft className="h-3 w-3 transition-transform group-hover:-translate-x-0.5" />
+                  <span>Previous</span>
+                </span>
+                <span className="font-display text-sm font-semibold text-foreground truncate">
+                  {prevComponent.title}
+                </span>
+              </Link>
+            ) : (
+              <div />
+            )}
+
+            {nextComponent && (
+              <Link
+                href={`/components/${nextComponent.slug}`}
+                className="group flex flex-col items-end gap-1 rounded-xl border border-border bg-card px-5 py-4 text-right transition-colors hover:border-foreground/40"
+              >
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <span>Next</span>
+                  <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                </span>
+                <span className="font-display text-sm font-semibold text-foreground truncate">
+                  {nextComponent.title}
+                </span>
+              </Link>
+            )}
+          </nav>
+      </article>
+    </div>
+  );
 }

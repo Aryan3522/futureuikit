@@ -3,6 +3,8 @@
 import { useEffect } from"react";
 import { ThemeProvider } from"@/contexts/ThemeContext";
 import { Toaster } from "@/components/internal/toaster";
+import { SiteToaster } from "@/components/internal/site-toaster";
+import { SiteContextMenu } from "@/components/internal/site-context-menu";
 
 export default function AppProviders({ children }: { children: React.ReactNode }) {
  useEffect(() => {
@@ -31,6 +33,8 @@ export default function AppProviders({ children }: { children: React.ReactNode }
  <ThemeProvider>
  {children}
  <Toaster />
+ <SiteToaster />
+ <SiteContextMenu />
  </ThemeProvider>
  );
 }

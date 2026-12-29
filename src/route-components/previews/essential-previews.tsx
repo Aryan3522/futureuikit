@@ -338,7 +338,7 @@ export const BreadcrumbPreview: React.FC = () => {
 
 export const AlertPreview: React.FC = () => {
   const [variant, setVariant] = React.useState<any>("soft");
-  const [color, setColor] = React.useState<any>("blue");
+  const [color, setColor] = React.useState<any>("default");
 
   return (
     <PreviewContainer

@@ -1,10 +1,12 @@
 "use client";
 
+import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+
 import React from "react";
-import dynamic from "next/dynamic";
+
 import { GithubIcon, LinkedinIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuCheckboxItem, ContextMenuRadioGroup, ContextMenuRadioItem, ContextMenuLabel, ContextMenuSeparator, ContextMenuShortcut, ContextMenuSub, ContextMenuSubContent, ContextMenuSubTrigger, type ContextMenuShape, type ContextMenuSpacing } from "@/components/ui/context-menu";
 import { cn } from "@/lib/utils";
 import VelocityMarquee from "@/components/ui/velocity-marquee";
@@ -106,7 +108,46 @@ import {
   IconsPreview,
   InputOTPPreview,
 } from "./previews";
-const DynamicScrollProgress = dynamic(() => import('@/components/ui/ScrollProgress').then((mod) => mod.ScrollProgress), { ssr: false });
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
+
+const VELOCITY_MARQUEE_DEMO_ITEMS = [
+  {
+    name: "React",
+    purpose: "UI Library",
+    impact: 95,
+    description: "The fundamental view layer allowing declarative component composition.",
+  },
+  {
+    name: "Next.js",
+    purpose: "React Framework",
+    impact: 100,
+    description: "Provides the overarching architecture, routing, and rendering strategies.",
+  },
+  {
+    name: "Tailwind CSS",
+    purpose: "Styling Engine",
+    impact: 90,
+    description: "Utility-first CSS framework enabling rapid UI development without context switching.",
+  },
+  {
+    name: "Framer Motion",
+    purpose: "Animation Library",
+    impact: 85,
+    description: "Powers the fluid, physics-based animations and layout transitions throughout the site.",
+  },
+  {
+    name: "Radix UI",
+    purpose: "Accessible Primitives",
+    impact: 80,
+    description: "Unstyled, accessible components forming the foundation of complex interactive elements.",
+  },
+  {
+    name: "Lucide",
+    purpose: "Iconography",
+    impact: 70,
+    description: "Beautiful, consistent icons providing visual anchors for interactive elements.",
+  },
+];
 
 /**
  * Registry of all component previews.
@@ -293,11 +334,11 @@ export const PreviewRegistry: PreviewRegistryMap = {
     };
 
     const variantCardMap: Record<string, string> = {
-      default: "border shadow-sm hover:shadow-2xl backdrop-blur-xl bg-card/40 dark:bg-card/20",
-      elevated: "border shadow-lg hover:shadow-3xl bg-card",
+      default: "border hover: backdrop-blur-xl bg-card/40 dark:bg-card/20",
+      elevated: "border hover:shadow-3xl bg-card",
       bordered: "border-2 shadow-none bg-transparent",
       minimal: "border-0 shadow-none bg-transparent hover:bg-muted/10",
-      interactive: "border shadow-sm hover:shadow-xl bg-card",
+      interactive: "border hover: bg-card",
     };
 
     const variantBgMap: Record<string, string> = {
@@ -352,19 +393,19 @@ export const PreviewRegistry: PreviewRegistryMap = {
         activeColor={previewColor}
         onColorChange={setPreviewColor}
         extraControls={
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
             <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
               {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
+                <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
                   {s}
                 </button>
               ))}
             </div>
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
             <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
               {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
+                <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
                   {s === "2x" ? "2X" : s === "4x" ? "4X" : s === "6x" ? "6X" : s === "8x" ? "8X" : s}
                 </button>
               ))}
@@ -384,7 +425,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
               <div className="relative w-full min-h-50 sm:min-h-55 flex-1 overflow-hidden bg-muted/10 flex items-center justify-center">
                 <div className={cn("absolute inset-0 z-0 transition-all duration-500", variantBgMap[previewVariant], colorPreviewVariants.includes(previewVariant) && bgMap[previewColor])} />
                 <div className="relative z-10">
-                  <button className={cn("px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 shadow-lg shadow-black/10", colorMap[previewColor])}>
+                  <button className={cn("px-6 py-2.5 rounded-xl text-sm font-semibold transition-all duration-300 shadow-black/10", colorMap[previewColor])}>
                     Click me
                   </button>
                 </div>
@@ -414,94 +455,102 @@ export const PreviewRegistry: PreviewRegistryMap = {
   },
 
   "velocity-marquee": function VelocityMarqueePreview() {
-    const scrollRef = React.useRef<HTMLDivElement>(null);
-    const [color, setColor] = React.useState<string>("default");
-    const [shape, setShape] = React.useState<string>("default");
-    const [spacing, setSpacing] = React.useState<string>("default");
-    const demoItems = [
-      {
-        name: "React",
-        purpose: "UI Library",
-        impact: 95,
-        description: "The fundamental view layer allowing declarative component composition.",
-        color: "from-cyan-500 to-blue-500",
-      },
-      {
-        name: "Next.js",
-        purpose: "React Framework",
-        impact: 100,
-        description: "Provides the overarching architecture, routing, and rendering strategies.",
-        color: "from-neutral-700 to-neutral-500",
-      },
-      {
-        name: "Tailwind CSS",
-        purpose: "Styling Engine",
-        impact: 90,
-        description: "Utility-first CSS framework enabling rapid UI development without context switching.",
-        color: "from-teal-400 to-cyan-500",
-      },
-      {
-        name: "Framer Motion",
-        purpose: "Animation Library",
-        impact: 85,
-        description: "Powers the fluid, physics-based animations and layout transitions throughout the site.",
-        color: "from-fuchsia-500 to-purple-600",
-      },
-      {
-        name: "Radix UI",
-        purpose: "Accessible Primitives",
-        impact: 80,
-        description: "Unstyled, accessible components forming the foundation of complex interactive elements.",
-        color: "from-indigo-500 to-blue-500",
-      },
-      {
-        name: "Lucide",
-        purpose: "Iconography",
-        impact: 70,
-        description: "Beautiful, consistent icons providing visual anchors for interactive elements.",
-        color: "from-rose-400 to-red-500",
-      },
-    ];
+    const [color, setColor] = React.useState<any>("default");
+    const [shape, setShape] = React.useState<any>("default");
+    const [spacing, setSpacing] = React.useState<any>("default");
+    const [paused, setPaused] = React.useState(false);
+    const [boost, setBoost] = React.useState(0);
+
+    const pillClass = (active: boolean, uppercase = false) =>
+      cn(
+        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+        uppercase ? "uppercase" : "capitalize",
+        active
+          ? "bg-background text-foreground ring-1 ring-border"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+      );
 
     return (
-      <PreviewContainer scrollRef={scrollRef} title="Velocity Marquee" description="An interactive marquee grid featuring glowing cards." isVirtualScreen={true} contentClassName="p-0 border-none"
+      <PreviewContainer
+        title="Velocity Marquee"
+        description="A dual-track infinite marquee whose speed, skew, and direction respond smoothly to scroll velocity."
+        colors={DEFAULT_COLORS}
+        activeColor={color}
+        onColorChange={setColor}
+        contentClassName="p-0 overflow-hidden items-stretch justify-stretch"
         extraControls={
-          <>
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Color</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "blue", "emerald", "rose", "amber", "violet", "indigo", "sky", "slate", "orange"] as const).map(c => (
-                  <button key={c} onClick={() => setColor(c)}
-                    className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", color === c ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{c}</button>
+          <div className="flex flex-col gap-5 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                Shape
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
+                    {s}
+                  </button>
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                  <button key={s} onClick={() => setShape(s)}
-                    className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", shape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                Spacing
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setSpacing(s)} className={pillClass(spacing === s, true)}>
+                    {s}
+                  </button>
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-                  <button key={s} onClick={() => setSpacing(s)}
-                    className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", spacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-                ))}
-              </div>
-            </div>
-          </>
+          </div>
         }
       >
-        <div className="flex flex-col w-full min-h-[150vh] justify-center items-center relative overflow-hidden bg-background">
-          <div className="absolute top-20 flex flex-col items-center text-muted-foreground opacity-50">
-            <span className="animate-bounce">↓ Scroll the page to see physics animations ↓</span>
+        <div className="relative w-full flex flex-col justify-between bg-background py-6 sm:py-8 overflow-hidden">
+          <VelocityMarquee
+            items={VELOCITY_MARQUEE_DEMO_ITEMS}
+            color={color}
+            shape={shape}
+            spacing={spacing}
+            paused={paused}
+            velocityBoost={boost}
+          />
+
+          <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 pt-4">
+            <span className="font-mono text-[11px] text-muted-foreground">
+              Scroll the page to accelerate &amp; tilt the tracks
+            </span>
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg border border-border bg-muted/40">
+              <button
+                type="button"
+                onClick={() => {
+                  setPaused(false);
+                  setBoost((b) => (b === -2.5 ? 0 : -2.5));
+                }}
+                className={pillClass(!paused && boost < 0)}
+              >
+                Reverse
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                className={pillClass(paused)}
+              >
+                {paused ? "Play" : "Pause"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPaused(false);
+                  setBoost((b) => (b === 2.5 ? 0 : 2.5));
+                }}
+                className={pillClass(!paused && boost > 0)}
+              >
+                Boost
+              </button>
+            </div>
           </div>
-          <VelocityMarquee items={demoItems} containerRef={scrollRef} color={color as any} shape={shape as any} spacing={spacing as any} />
         </div>
       </PreviewContainer>
     );
@@ -523,30 +572,30 @@ export const PreviewRegistry: PreviewRegistryMap = {
         variants={["solid", "outline", "ghost", "link"]} activeVariant={previewVariant} onVariantChange={setPreviewVariant}
         extraControls={
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Size</span>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
               <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
                 {(["sm", "md", "lg", "icon"] as const).map(s => (
                   <button key={s} onClick={() => setPreviewSize(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSize === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
+                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSize === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
               <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
                 {(["default", "square", "rounded", "sharp"] as const).map(s => (
                   <button key={s} onClick={() => setPreviewShape(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
+                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
               <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
                 {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
                   <button key={s} onClick={() => setPreviewSpacing(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
+                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
                 ))}
               </div>
             </div>
@@ -578,88 +627,215 @@ export const PreviewRegistry: PreviewRegistryMap = {
     const scrollRef = React.useRef<HTMLDivElement>(null);
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewSize, setPreviewSize] = React.useState<any>("md");
+    const [previewTheme, setPreviewTheme] = React.useState<
+      "default" | "modern" | "clean" | "futuristic" | "brutal" | "halftone"
+    >("default");
+    const [previewShape, setPreviewShape] = React.useState<
+      "default" | "square" | "rounded" | "sharp"
+    >("default");
+    const [showTrack, setShowTrack] = React.useState(true);
+    const [scrollPct, setScrollPct] = React.useState(0);
+
+    const handleScroll = React.useCallback(() => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const max = el.scrollHeight - el.clientHeight;
+      if (max <= 0) {
+        setScrollPct(0);
+        return;
+      }
+      setScrollPct(Math.round(Math.min(1, Math.max(0, el.scrollTop / max)) * 100));
+    }, []);
+
+    const jumpTo = (target: "top" | "bottom") => {
+      const el = scrollRef.current;
+      if (!el) return;
+      el.scrollTo({
+        top: target === "bottom" ? el.scrollHeight : 0,
+        behavior: "smooth",
+      });
+    };
+
+    const pillClass = (active: boolean, uppercase = false) =>
+      cn(
+        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+        uppercase ? "uppercase" : "capitalize",
+        active
+          ? "bg-background text-foreground ring-1 ring-border"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+      );
+
+    const chapters = [
+      {
+        num: "01",
+        title: "Scroll-linked reading feedback",
+        body: "Track progress along any viewport or nested scrollable container without layout thrashing or scroll-event jank.",
+      },
+      {
+        num: "02",
+        title: "GPU-composited transform scaling",
+        body: "Animates solely with scaleX from the left edge so frames remain crisp at 60–120fps even on dense documentation pages.",
+      },
+      {
+        num: "03",
+        title: "Spring-damped physics",
+        body: "Framer Motion's spring interpolation smooths abrupt wheel ticks into fluid, physical motion while respecting prefers-reduced-motion.",
+      },
+      {
+        num: "04",
+        title: "Adaptive theme & token system",
+        body: "Supports all 10 Future UI colors, 6 surface themes, 5 bar thicknesses, and 4 edge shapes out of the box.",
+      },
+      {
+        num: "05",
+        title: "Zero-config global or scoped placement",
+        body: "Pin globally to the top of a layout with position=\"fixed\", or scope inside a card or article drawer with a container ref.",
+      },
+    ];
 
     return (
-      <PreviewContainer 
-        scrollRef={scrollRef}
-        title="Scroll Progress" 
-        description="A minimal scroll progress indicator with size and color customization."
-        isVirtualScreen={true}
+      <PreviewContainer
+        title="Scroll Progress"
+        description="A minimal scroll progress indicator with theme, color, size, and shape customization."
         colors={DEFAULT_COLORS}
         activeColor={previewColor}
         onColorChange={setPreviewColor}
+        contentClassName="p-0 overflow-hidden items-stretch justify-stretch"
         extraControls={
-          <div className="flex flex-col gap-4 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Size</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["sm", "md", "lg", "xl", "2xl"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewSize(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSize === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
+          <div className="flex flex-col gap-5 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                Theme
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
+                  <button key={t} type="button" onClick={() => setPreviewTheme(t)} className={pillClass(previewTheme === t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                Size
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["sm", "md", "lg", "xl", "2xl"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setPreviewSize(s)} className={pillClass(previewSize === s, true)}>
                     {s}
                   </button>
                 ))}
               </div>
             </div>
-          </div>
-        }
-      >
-        <div className="flex flex-col items-center justify-center w-full h-500 p-8 text-center relative">
-          <DynamicScrollProgress position="absolute" container={scrollRef} color={previewColor} size={previewSize} />
-          <p className="text-muted-foreground font-medium sticky top-1/2">
-            Scroll down the preview container to see the scroll progress bar at the top!
-          </p>
-        </div>
-      </PreviewContainer>
-    );
-  },
-  "puzzle-video": function PuzzleVideoPreview() {
-    const PuzzleVideo = React.useMemo(() => dynamic(() => import('@/components/ui/puzzle-video').then((mod) => mod.PuzzleVideo), { ssr: false }), []);
-    const scrollRef = React.useRef<HTMLDivElement>(null);
-    const [variant, setVariant] = React.useState<"jigsaw" | "jigsaw-uneven" | "glass">("jigsaw");
-    const [aspectRatio, setAspectRatio] = React.useState<"landscape" | "portrait" | "square" | "video">("video");
 
-    return (
-      <PreviewContainer 
-        scrollRef={scrollRef} 
-        title="Puzzle Video" 
-        description="A video player that shatters into a jigsaw puzzle based on scroll progress." 
-        isVirtualScreen={true} 
-        align="start" 
-        contentClassName="p-0 border-none"
-        extraControls={
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Options</span>
-            <div className="flex flex-wrap items-center gap-4 w-full">
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["jigsaw", "jigsaw-uneven", "glass"] as const).map(v => (
-                  <button key={v} onClick={() => setVariant(v)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", variant === v ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
-                    {v === "jigsaw-uneven" ? "Uneven" : v}
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                Shape
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "square", "rounded", "sharp"] as const).map((sh) => (
+                  <button key={sh} type="button" onClick={() => setPreviewShape(sh)} className={pillClass(previewShape === sh)}>
+                    {sh}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                <span className="text-[10px] uppercase font-bold text-muted-foreground mx-2">Aspect Ratio:</span>
-                {(["video", "portrait", "square"] as const).map(a => (
-                  <button key={a} onClick={() => setAspectRatio(a)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", aspectRatio === a ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
-                    {a === "video" ? "Landscape" : a}
-                  </button>
-                ))}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
+                Track
+              </span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                <button type="button" onClick={() => setShowTrack(true)} className={pillClass(showTrack)}>
+                  Visible
+                </button>
+                <button type="button" onClick={() => setShowTrack(false)} className={pillClass(!showTrack)}>
+                  Hidden
+                </button>
               </div>
             </div>
           </div>
         }
       >
-        <div className="w-full relative bg-neutral-50 dark:bg-[#0a0a0a] overflow-x-hidden overflow-y-visible" style={{ minHeight: '1000px' }}>
-          <div className="absolute top-20 left-0 w-full flex flex-col items-center text-muted-foreground opacity-50 z-10">
-            <span className="animate-bounce">↓ Scroll down to assemble the puzzle ↓</span>
+        <div className="relative w-full h-[380px] sm:h-[420px] bg-background overflow-hidden">
+          <div
+            ref={scrollRef}
+            onScroll={handleScroll}
+            className="w-full h-full overflow-y-auto overscroll-contain scroll-smooth"
+          >
+            <div className="w-full max-w-2xl mx-auto px-6 sm:px-10 py-10 sm:py-12 pb-20 space-y-10">
+              <div className="flex items-center justify-between gap-4 border-b border-border/60 pb-4">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                  Interactive Preview · Scroll Inside
+                </span>
+                <span className="font-mono text-[11px] text-muted-foreground">
+                  ↓ Scroll down
+                </span>
+              </div>
+
+              {chapters.map((item) => (
+                <section
+                  key={item.num}
+                  className="py-6 sm:py-8 border-b border-border/50 last:border-b-0 space-y-3"
+                >
+                  <span className="font-mono text-[11px] tracking-widest text-muted-foreground">
+                    {item.num}
+                  </span>
+                  <h4 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+                    {item.title}
+                  </h4>
+                  <p className="text-sm sm:text-[15px] leading-relaxed text-muted-foreground max-w-prose">
+                    {item.body}
+                  </p>
+                </section>
+              ))}
+
+              <div className="pt-4 pb-6 flex items-center justify-center">
+                <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+                  End of article · 100% read
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="w-full" style={{ marginTop: '100vh', paddingBottom: '100vh' }}>
-            <PuzzleVideo scrollContainer={scrollRef} src="/videos/video.mp4" rows={4} cols={3} position="center" variant={variant} aspectRatio={aspectRatio} />
+
+          {/* Pinned directly to top edge of the scrollable preview viewport */}
+          <ScrollProgress
+            position="absolute"
+            container={scrollRef}
+            color={previewColor}
+            size={previewSize}
+            theme={previewTheme}
+            shape={previewShape}
+            showTrack={showTrack}
+          />
+
+          {/* Compact floating progress readout & quick-jump */}
+          <div
+            className="absolute bottom-4 right-4 z-30 flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-border"
+            style={{
+              backgroundColor: "hsl(var(--background) / 0.9)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+            }}
+          >
+            <span className="font-mono text-[11px] tabular-nums text-foreground min-w-[34px] text-right">
+              {scrollPct}%
+            </span>
+            <span className="w-px h-3.5 bg-border" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => jumpTo(scrollPct >= 95 ? "top" : "bottom")}
+              className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors cursor-pointer whitespace-nowrap"
+            >
+              {scrollPct >= 95 ? "↑ Top" : "↓ End"}
+            </button>
           </div>
         </div>
       </PreviewContainer>
     );
   },
+  "puzzle-video": () => <PublicPremiumPreview slug="puzzle-video" />,
   "context-menu": function ContextMenuPreview() {
     const [previewVariant, setPreviewVariant] = React.useState<any>("default");
     const [previewColor, setPreviewColor] = React.useState<any>("default");
@@ -684,19 +860,19 @@ export const PreviewRegistry: PreviewRegistryMap = {
         activeColor={previewColor}
         onColorChange={setPreviewColor}
         extraControls={
-          <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
+          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
             <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
               {shapes.map(s => (
-                <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
+                <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
                   {s}
                 </button>
               ))}
             </div>
-            <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing</span>
+            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
             <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
               {spacings.map(s => (
-                <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
+                <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
                   {s === "2x" ? "2X" : s === "4x" ? "4X" : s === "6x" ? "6X" : s === "8x" ? "8X" : s}
                 </button>
               ))}
@@ -753,83 +929,5 @@ export const PreviewRegistry: PreviewRegistryMap = {
     );
   },
 
-  "project-deck": function ProjectDeckPreview() {
-    const ProjectDeck = React.useMemo(() => dynamic(() => import('@/components/ui/project-deck'), { ssr: false }), []);
-    
-    const demoProjects = [
-      {
-        id: "01",
-        title: "Neon Interface",
-        category: "Web App",
-        description: "A dark mode dashboard with vibrant neon accents and fluid animations.",
-        url: "#",
-        media: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&q=80",
-        type: "image" as const,
-        tags: ["React", "Tailwind", "Framer Motion"],
-        accent: "from-purple-500 to-fuchsia-500",
-      },
-      {
-        id: "02",
-        title: "Glacier System",
-        category: "Design System",
-        description: "A clean, frost-glass inspired component library for modern enterprise apps.",
-        url: "#",
-        media: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
-        type: "image" as const,
-        tags: ["Next.js", "Radix UI", "CSS Modules"],
-        accent: "from-blue-500 to-cyan-500",
-      },
-      {
-        id: "03",
-        title: "Volcanic Analytics",
-        category: "Data Viz",
-        description: "Real-time data visualization platform with fiery gradients and high contrast.",
-        url: "#",
-        media: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&q=80",
-        type: "image" as const,
-        tags: ["D3.js", "WebGL", "TypeScript"],
-        accent: "from-orange-500 to-red-500",
-      }
-    ];
-
-    const [previewColor, setPreviewColor] = React.useState<any>("default");
-    const [shape, setShape] = React.useState<any>("default");
-    const [spacing, setSpacing] = React.useState<any>("default");
-
-    return (
-      <PreviewContainer 
-        title="Project Deck" 
-        description="A 3D stacked deck of project cards with hover fan-out and flip animation." 
-        isVirtualScreen={true} 
-        contentClassName="p-0 border-none bg-[#09090b] overflow-hidden"
-        colors={DEFAULT_COLORS}
-        activeColor={previewColor}
-        onColorChange={setPreviewColor}
-        extraControls={
-          <div className="flex flex-col gap-4 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                  <button key={s} onClick={() => setShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", shape === s ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[120px_1fr] md:grid-cols-[150px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="text-[10px] md:text-xs uppercase font-bold tracking-widest text-muted-foreground">Spacing / Size</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map(sp => (
-                  <button key={sp} onClick={() => setSpacing(sp)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", spacing === sp ? "bg-background shadow-md shadow-black/5 text-foreground ring-1 ring-black/5 dark:ring-white/10" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{sp === "default" ? "default" : sp}</button>
-                ))}
-              </div>
-            </div>
-          </div>
-        }
-      >
-        <div className="w-full h-full min-h-125 relative flex flex-col items-center justify-center">
-          <ProjectDeck projects={demoProjects} color={previewColor} shape={shape} spacing={spacing} className="h-full w-full grow" />
-        </div>
-      </PreviewContainer>
-    );
-  },
+  "project-deck": () => <PublicPremiumPreview slug="project-deck" />,
 };

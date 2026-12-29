@@ -1,52 +1,252 @@
-import { PremiumSource } from "@/components/internal/premium-source";
-import { checkoutEnabled, live } from "@/lib/premium/mode";
-import { SessionSync } from "../session-sync";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArrowLeft, AlertCircle, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { checkoutEnabled, live, orderMode } from "@/lib/premium/mode";
 import { checkoutUser } from "@/lib/premium/checkout-user";
 import { offers } from "@/lib/premium/checkout";
-import { library } from "@/lib/premium/has-access";
+import { library, premiumAdmin } from "@/lib/premium/has-access";
 import { isPremiumSlug } from "@/lib/site-config";
 import { componentsList } from "@/data/component-library-data";
+import { getRegistryStats } from "@/lib/registry-stats";
+import { SessionSync } from "../session-sync";
+import { SourceActions } from "@/components/checkout/source-actions";
 import { Checkout } from "./checkout";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Checkout", robots: { index: false } };
 
-export default async function CheckoutPage({params, searchParams}: {params: Promise<{slug:string}>; searchParams: Promise<{plan?:string}>}) {
+export default async function CheckoutPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ plan?: string }>;
+}) {
   const { slug } = await params;
   const yearlySelected = (await searchParams).plan === "yearly";
   if (!isPremiumSlug(slug)) notFound();
+
   const user = await checkoutUser(slug, yearlySelected);
   if (!user) {
-    return <main className="mx-auto max-w-xl px-5 py-32" role="alert">Sign-in verification is unavailable. Please retry shortly. No payment was started.</main>;
+    return (
+      <main
+        className="flex min-h-[calc(100dvh-var(--chrome-height))] w-full items-center justify-center px-5 py-16"
+        role="alert"
+      >
+        <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center space-y-3">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground">
+            <AlertCircle className="h-5 w-5" />
+          </div>
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
+            Sign-in verification unavailable
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Please retry shortly. No payment was started.
+          </p>
+        </div>
+      </main>
+    );
   }
+
+  const componentMeta = componentsList.find((item) => item.slug === slug);
+  const title = componentMeta?.title ?? slug;
+  const category = componentMeta?.type ?? "Components";
+  const description =
+    componentMeta?.description ??
+    `Production-ready source code for ${title}, crafted for React 19, Next.js, and Tailwind CSS 4.`;
+  const details = componentMeta?.details ?? [];
+  const { premiumCount } = getRegistryStats();
+
   const access = await library(user.id).catch(() => null);
-  const owned = access?.some(item => item.slug === slug);
-  const title = componentsList.find(item => item.slug === slug)?.title ?? slug;
+  const owned = Boolean(access?.some((item) => item.slug === slug));
   const enabled = checkoutEnabled(user.id);
-  const prices = enabled && access ? await offers(user.id, slug, access).catch(() => null) : null;
+  const prices =
+    enabled && access
+      ? await offers(user.id, slug, access).catch(() => null)
+      : null;
+
+  // Read-only lookup of user's latest orders for status-aware UI (no mutation).
+  const mode = orderMode();
+  const { data: recentOrders } = await premiumAdmin()
+    .from("checkout_orders")
+    .select("id,slug,plan_id,status,created_at,provider_order")
+    .eq("user_id", user.id)
+    .eq("mode", mode)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  const matchingOrders = (recentOrders ?? []).filter(
+    (order) => order.slug === slug || order.plan_id === "yearly"
+  );
+  const paidOrderId =
+    matchingOrders.find((order) => order.status === "paid" && order.provider_order)?.id ?? null;
+  const pendingOrderId =
+    matchingOrders.find((order) => order.status === "pending" && order.provider_order)?.id ?? null;
+  const previousRefunded = Boolean(
+    !owned &&
+      matchingOrders.length > 0 &&
+      matchingOrders[0].status === "refunded"
+  );
+
+  // Access check failed
+  if (!access) {
+    return (
+      <main className="flex min-h-[calc(100dvh-var(--chrome-height))] w-full items-center justify-center px-5 py-16">
+        <SessionSync account={user.id} />
+        <div
+          role="alert"
+          className="max-w-md rounded-2xl border border-border bg-card p-8 text-center space-y-4"
+        >
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground">
+            <AlertCircle className="h-5 w-5" />
+          </div>
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
+            Unable to verify access
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            We couldn’t verify your current ownership status. Please refresh before continuing so you aren’t charged twice.
+          </p>
+          <Button asChild variant="outline" size="md" className="w-full rounded-xl">
+            <Link href="/dashboard">Open my library</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  // New purchases temporarily unavailable (existing owners retain full access!)
+  if (!enabled && !owned) {
+    return (
+      <main className="flex min-h-[calc(100dvh-var(--chrome-height))] w-full items-center justify-center px-5 py-16">
+        <SessionSync account={user.id} />
+        <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center space-y-4">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground">
+            <Lock className="h-5 w-5" />
+          </div>
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
+            Purchases temporarily unavailable
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            New purchases are currently paused. Existing owners retain full access to download their components anytime.
+          </p>
+          <div className="flex flex-col gap-2 pt-2">
+            <Button asChild variant="solid" size="md" className="w-full rounded-xl">
+              <Link href="/dashboard">Open my library</Link>
+            </Button>
+            <Button asChild variant="outline" size="md" className="w-full rounded-xl">
+              <Link href={`/components/${slug}`}>
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back to preview</span>
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Existing owner when purchases are disabled — retain full source access!
+  if (!enabled && owned) {
+    return (
+      <main className="flex min-h-[calc(100dvh-var(--chrome-height))] w-full items-center justify-center px-5 py-16">
+        <SessionSync account={user.id} />
+        <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 space-y-6">
+          <div className="space-y-1.5">
+            <p className="font-mono-label text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              Owned component
+            </p>
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+              {title}
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Your verified access remains active. View or download the source package anytime.
+            </p>
+          </div>
+          <SourceActions slug={slug} layout="row" />
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-border/60 text-xs">
+            <Link href="/dashboard" className="font-medium underline underline-offset-4">
+              Open my library
+            </Link>
+            <Link href={`/components/${slug}`} className="text-muted-foreground hover:text-foreground">
+              Back to preview
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Pricing fetch failed for non-owner
+  if (!prices && !owned) {
+    return (
+      <main className="flex min-h-[calc(100dvh-var(--chrome-height))] w-full items-center justify-center px-5 py-16">
+        <SessionSync account={user.id} />
+        <div
+          role="alert"
+          className="max-w-md rounded-2xl border border-border bg-card p-8 text-center space-y-4"
+        >
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full border border-border bg-muted/40 text-muted-foreground">
+            <AlertCircle className="h-5 w-5" />
+          </div>
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
+            Pricing temporarily unavailable
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            No payment was started. Please refresh in a moment to view current pricing.
+          </p>
+          <Button asChild variant="outline" size="md" className="w-full rounded-xl">
+            <Link href="/checkout">View available components</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
+  const singlePrice = prices?.single ?? 0;
+  const yearlyPrice = prices?.yearly ?? 0;
+
+  // Component not active/available and not owned
+  if (!owned && !prices?.simulated && singlePrice === 0 && yearlyPrice === 0) {
+    return (
+      <main className="flex min-h-[calc(100dvh-var(--chrome-height))] w-full items-center justify-center px-5 py-16">
+        <SessionSync account={user.id} />
+        <div className="max-w-md rounded-2xl border border-border bg-card p-8 text-center space-y-4">
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground">
+            Not available for purchase
+          </h1>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            This component is not currently available for checkout.
+          </p>
+          <Button asChild variant="solid" size="md" className="w-full rounded-xl">
+            <Link href="/checkout">See available components</Link>
+          </Button>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="mx-auto max-w-xl px-5 pt-32 pb-24 space-y-6">
+    <main className="min-h-[calc(100dvh-var(--chrome-height))] w-full flex flex-col justify-center">
       <SessionSync account={user.id} />
-      <Link href={"/components/" + slug} className="text-sm text-muted-foreground hover:underline">← Back to preview</Link>
-      <div className="space-y-2">
-        <p className="font-mono text-xs text-muted-foreground break-all">Checkout / components/ui/{slug}.tsx</p>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
-        <p className="text-sm text-muted-foreground break-all">Access for {user.email}</p>
-      </div>
-      {prices?.simulated && <div role="status" className="rounded-xl border border-border p-5">
-        <h2 className="font-semibold">Test payment verified</h2>
-        <p className="text-sm text-muted-foreground">Your test account has download access in this sandbox.</p>
-      </div>}
-      {owned && <PremiumSource key={slug} slug={slug} />}
-      {!access ? <p role="alert">We couldn’t verify your access. Please refresh before continuing.</p>
-        : !enabled ? !owned && <p>New purchases are currently unavailable. You can still download components you own from your library.</p>
-        : !prices ? !owned && <p role="alert">Pricing is temporarily unavailable. No payment was started.</p>
-        : (prices.single > 0 || prices.yearly > 0)
-        ? <Checkout test={!live()} account={user.id} yearlySelected={yearlySelected} slug={slug} title={title} single={prices.single} yearly={prices.yearly}/>
-        : !prices.owned && !prices.simulated && <p>This component is not available for purchase yet. <Link className="underline" href="/checkout">See available components</Link></p>}
-      {enabled && <a className="block underline text-sm" href="/dashboard?section=billing">View payments and check status</a>}
-      {user && <Link href="/dashboard" className="block text-sm underline underline-offset-4">Open my library</Link>}
+      <Checkout
+        test={!live()}
+        account={user.id}
+        userEmail={user.email ?? ""}
+        slug={slug}
+        title={title}
+        category={category}
+        description={description}
+        details={details}
+        single={singlePrice}
+        yearly={yearlyPrice}
+        yearlySelected={yearlySelected}
+        owned={owned}
+        premiumCount={premiumCount}
+        previousRefunded={previousRefunded}
+        pendingOrderId={pendingOrderId}
+        paidOrderId={paidOrderId}
+      />
     </main>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { AuthShell } from "@/components/internal/auth-shell";
@@ -44,17 +45,23 @@ export default function SignupPage() {
     setLoading(false);
     if (error) {
       setError(error.message);
+      toast.error("Sign up failed", { description: error.message });
       return;
     }
     if (data.user && data.user.identities?.length === 0) {
-      setError("An account with this email already exists. Log in or use Google.");
+      const msg = "An account with this email already exists. Log in or use Google.";
+      setError(msg);
+      toast.error("Account already exists", { description: msg });
       return;
     }
     if (data.session) {
+      toast.success("Account created", { description: "Welcome to Future UI!" });
       router.push("/dashboard");
       router.refresh();
     } else {
-      setMessage("Check your email to confirm your account.");
+      const msg = "Check your email to confirm your account.";
+      setMessage(msg);
+      toast.success("Confirmation email sent", { description: msg });
     }
   }
 

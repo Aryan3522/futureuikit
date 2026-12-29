@@ -10,6 +10,10 @@ import { registryMeta } from "@/data/registryMeta";
 import { GITHUB_URL, isPremiumSlug, PACKAGE_VERSION, SITE_NAME, SITE_URL } from "@/lib/site-config";
 import { extractComponentPropsSpec } from "@/lib/component-props";
 import { live } from "@/lib/premium/mode";
+import { hasPremiumAccess } from "@/lib/premium/has-access";
+import { createClient } from "@/lib/supabase-ssr/server";
+
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{
@@ -127,12 +131,31 @@ export default async function Page(props: PageProps) {
         ? registryMeta[component.slug]
         : undefined;
 
-      const initialSourceCode = isPremiumSlug(component.slug)
+      const componentIsPremium = isPremiumSlug(component.slug);
+      const initialSourceCode = componentIsPremium
         ? ""
         : registryEntry?.files?.[0]?.content?.trim() || "";
       const dependencies = metaEntry?.dependencies || registryEntry?.dependencies || [];
       const targetPath = metaEntry?.files?.[0]?.targetPath || registryEntry?.files?.[0]?.targetPath;
-      const propsSpec = extractComponentPropsSpec(component.slug, initialSourceCode, targetPath);
+      const propsSpec = componentIsPremium ? undefined : extractComponentPropsSpec(component.slug, initialSourceCode, targetPath);
+
+      // Server-verified entitlement check for Pro owners.
+      // Never serializes private source code in SSR HTML — source is only fetched
+      // on-demand through the authenticated /api/premium/[slug] route.
+      let hasOwnedAccess = false;
+      if (componentIsPremium) {
+        try {
+          const supabase = await createClient();
+          const {
+            data: { user },
+          } = await supabase.auth.getUser();
+          if (user) {
+            hasOwnedAccess = await hasPremiumAccess(user.id, component.slug);
+          }
+        } catch {
+          hasOwnedAccess = false;
+        }
+      }
 
       const componentJsonLd = {
         "@context": "https://schema.org",
@@ -159,6 +182,7 @@ export default async function Page(props: PageProps) {
             dangerouslySetInnerHTML={{ __html: JSON.stringify(componentJsonLd) }}
           />
           <ComponentDetail
+            key={JSON.stringify([component.slug, hasOwnedAccess])}
             slug={component.slug}
             type={component.type.toLowerCase()}
             id={String(component.id)}
@@ -166,7 +190,8 @@ export default async function Page(props: PageProps) {
             dependencies={dependencies}
             targetPath={targetPath}
             propsSpec={propsSpec}
-            isPremium={isPremiumSlug(component.slug)}
+            isPremium={componentIsPremium}
+            hasOwnedAccess={hasOwnedAccess}
             purchasesPaused={process.env.VERCEL_ENV === "production" && !live()}
           />
         </>
