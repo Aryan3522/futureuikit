@@ -2,15 +2,31 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import ts from "typescript";
-// Validate the two public settings excluded from Netlify's secret scan.
+// Validate the public settings excluded from Netlify's secret scan.
+function isPublicSupabaseKey(value) {
+  if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(value)) return true;
+  const parts = value.split(".");
+  if (parts.length !== 3) return false;
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    return payload?.role === "anon";
+  } catch {
+    return false;
+  }
+}
+
 if (process.env.NETLIFY === "true") {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!/^https:\/\/[a-z0-9.-]+\/?$/i.test(url)) {
     throw Error("NEXT_PUBLIC_SUPABASE_URL must be a public HTTPS origin.");
   }
   if (key && !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
     throw Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY must be a Supabase publishable key.");
+  }
+  if (anonKey && (!isPublicSupabaseKey(anonKey) || anonKey === process.env.SUPABASE_SERVICE_ROLE_KEY)) {
+    throw Error("NEXT_PUBLIC_SUPABASE_ANON_KEY must be a public Supabase anon/publishable key, not a secret/service_role key.");
   }
 }
 const {files} = JSON.parse(await readFile("src/lib/premium/release.json","utf8"));
