@@ -95,7 +95,7 @@ const spacingMap: Record<ComponentsGridSpacing, { gap: string; cardPad: string; 
 
 const variantMap: Record<ComponentsGridVariant, { card: string; previewBg: string; hoverOverlay: string; hideHover: boolean; colorBorder: boolean; colorPreview: boolean; interactive: boolean }> = {
   default: {
-    card: "border shadow-sm hover:shadow-2xl backdrop-blur-xl bg-card/40 dark:bg-card/20",
+    card: "border backdrop-blur-xl bg-card/40 dark:bg-card/20",
     previewBg: "bg-linear-to-br transition-all duration-500",
     hoverOverlay: "bg-background/20 backdrop-blur-[2px]",
     hideHover: false,
@@ -104,7 +104,7 @@ const variantMap: Record<ComponentsGridVariant, { card: string; previewBg: strin
     interactive: false,
   },
   elevated: {
-    card: "border shadow-lg hover:shadow-3xl bg-card",
+    card: "border bg-card",
     previewBg: "bg-linear-to-br transition-all duration-500",
     hoverOverlay: "bg-gradient-to-t from-background/40 to-transparent",
     hideHover: false,
@@ -131,7 +131,7 @@ const variantMap: Record<ComponentsGridVariant, { card: string; previewBg: strin
     interactive: false,
   },
   interactive: {
-    card: "border shadow-sm hover:shadow-xl bg-card",
+    card: "border bg-card",
     previewBg: "bg-linear-to-br transition-all duration-500",
     hoverOverlay: "bg-background/10 backdrop-blur-[2px]",
     hideHover: false,
@@ -249,7 +249,7 @@ const GridCardItem: React.FC<GridCardItemProps> = ({ item, idx, variant, color, 
           {!v.hideHover && (
             <div className={cn("absolute inset-0 z-20 flex items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300", v.hoverOverlay)}>
               <Link href={`/components/${item.slug}`}>
-                <Button variant="outline" className="rounded-full shadow-lg">
+                <Button variant="outline" className="rounded-full">
                   <Eye className="h-4 w-4 mr-2" />
                   View Details
                 </Button>

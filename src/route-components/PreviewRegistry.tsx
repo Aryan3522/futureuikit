@@ -1,6 +1,9 @@
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import { ProjectDeckDemo, PuzzleVideoDemo } from "@/components/internal/pro-demos/pro-media-demos";
+import { PuzzleGame, type PuzzleGameColor, type PuzzleGameShape, type PuzzleGameSpacing, type PuzzleGameTheme, type PuzzleGameVariant } from "@/components/ui/puzzle-game";
+import { TextEditor, type TextEditorColor, type TextEditorShape, type TextEditorSpacing, type TextEditorTheme, type TextEditorVariant } from "@/components/ui/text-editor";
+import { AutomationPipeline, type AutomationPipelineColor, type AutomationPipelineShape, type AutomationPipelineSpacing, type AutomationPipelineTheme, type AutomationPipelineVariant } from "@/components/ui/automation-pipeline";
 
 import React from "react";
 
@@ -835,7 +838,268 @@ export const PreviewRegistry: PreviewRegistryMap = {
       </PreviewContainer>
     );
   },
-  "puzzle-video": () => <PublicPremiumPreview slug="puzzle-video" />,
+  "puzzle-video": () => <PuzzleVideoDemo />,
+  "puzzle-game": function PuzzleGamePreview() {
+    const [layout, setLayout] = React.useState<"default" | "compact">("default");
+    const [gridSize, setGridSize] = React.useState<3 | 4>(3);
+    const [variant, setVariant] = React.useState<PuzzleGameVariant>("solid");
+    const [theme, setTheme] = React.useState<PuzzleGameTheme>("default");
+    const [color, setColor] = React.useState<PuzzleGameColor>("default");
+    const [shape, setShape] = React.useState<PuzzleGameShape>("default");
+    const [spacing, setSpacing] = React.useState<PuzzleGameSpacing>("default");
+
+    const pillClass = (active: boolean, uppercase = false) =>
+      cn(
+        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+        uppercase ? "uppercase" : "capitalize",
+        active
+          ? "bg-background text-foreground ring-1 ring-border"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+      );
+
+    return (
+      <PreviewContainer
+        title="Puzzle Game"
+        description="An interactive sliding-tile puzzle game with move counter, solvable shuffle, and arrow-key support."
+        variants={["default", "compact"] as const}
+        activeVariant={layout}
+        onVariantChange={(v) => setLayout(v as "default" | "compact")}
+        colors={DEFAULT_COLORS}
+        activeColor={color}
+        onColorChange={(c) => setColor(c as PuzzleGameColor)}
+        extraControls={
+          <div className="flex flex-col gap-5 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Grid</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {([3, 4] as const).map((g) => (
+                  <button key={g} type="button" onClick={() => setGridSize(g)} className={pillClass(gridSize === g)}>
+                    {g}×{g}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Style Variant</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["solid", "outline", "ghost", "link"] as const).map((v) => (
+                  <button key={v} type="button" onClick={() => setVariant(v)} className={pillClass(variant === v)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">UI Theme</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
+                  <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
+                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
+                    {sp}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <PuzzleGame
+          gridSize={gridSize}
+          compact={layout === "compact"}
+          variant={variant}
+          theme={theme}
+          color={color}
+          shape={shape}
+          spacing={spacing}
+        />
+      </PreviewContainer>
+    );
+  },
+  "text-editor": function TextEditorPreview() {
+    const [layout, setLayout] = React.useState<"default" | "compact">("default");
+    const [variant, setVariant] = React.useState<TextEditorVariant>("solid");
+    const [theme, setTheme] = React.useState<TextEditorTheme>("default");
+    const [color, setColor] = React.useState<TextEditorColor>("default");
+    const [shape, setShape] = React.useState<TextEditorShape>("default");
+    const [spacing, setSpacing] = React.useState<TextEditorSpacing>("default");
+
+    const pillClass = (active: boolean, uppercase = false) =>
+      cn(
+        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+        uppercase ? "uppercase" : "capitalize",
+        active
+          ? "bg-background text-foreground ring-1 ring-border"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+      );
+
+    return (
+      <PreviewContainer
+        title="Text Editor"
+        description="A lightweight live contentEditable text editor with formatting toolbar and live word count."
+        variants={["default", "compact"] as const}
+        activeVariant={layout}
+        onVariantChange={(v) => setLayout(v as "default" | "compact")}
+        colors={DEFAULT_COLORS}
+        activeColor={color}
+        onColorChange={(c) => setColor(c as TextEditorColor)}
+        extraControls={
+          <div className="flex flex-col gap-5 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Style Variant</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["solid", "outline", "ghost", "link"] as const).map((v) => (
+                  <button key={v} type="button" onClick={() => setVariant(v)} className={pillClass(variant === v)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">UI Theme</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
+                  <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
+                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
+                    {sp}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <TextEditor
+          compact={layout === "compact"}
+          variant={variant}
+          theme={theme}
+          color={color}
+          shape={shape}
+          spacing={spacing}
+        />
+      </PreviewContainer>
+    );
+  },
+  "automation-pipeline": function AutomationPipelinePreview() {
+    const [layout, setLayout] = React.useState<"default" | "compact">("default");
+    const [variant, setVariant] = React.useState<AutomationPipelineVariant>("solid");
+    const [theme, setTheme] = React.useState<AutomationPipelineTheme>("default");
+    const [color, setColor] = React.useState<AutomationPipelineColor>("default");
+    const [shape, setShape] = React.useState<AutomationPipelineShape>("default");
+    const [spacing, setSpacing] = React.useState<AutomationPipelineSpacing>("default");
+
+    const pillClass = (active: boolean, uppercase = false) =>
+      cn(
+        "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
+        uppercase ? "uppercase" : "capitalize",
+        active
+          ? "bg-background text-foreground ring-1 ring-border"
+          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+      );
+
+    return (
+      <PreviewContainer
+        title="Automation Pipeline"
+        description="A lightweight linear workflow pipeline with step selection, dynamic nodes, and animated run playback."
+        variants={["default", "compact"] as const}
+        activeVariant={layout}
+        onVariantChange={(v) => setLayout(v as "default" | "compact")}
+        colors={DEFAULT_COLORS}
+        activeColor={color}
+        onColorChange={(c) => setColor(c as AutomationPipelineColor)}
+        extraControls={
+          <div className="flex flex-col gap-5 w-full">
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Style Variant</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["solid", "outline", "ghost", "link"] as const).map((v) => (
+                  <button key={v} type="button" onClick={() => setVariant(v)} className={pillClass(variant === v)}>
+                    {v}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">UI Theme</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
+                  <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
+                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
+                    {sp}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <AutomationPipeline
+          compact={layout === "compact"}
+          variant={variant}
+          theme={theme}
+          color={color}
+          shape={shape}
+          spacing={spacing}
+        />
+      </PreviewContainer>
+    );
+  },
   "context-menu": function ContextMenuPreview() {
     const [previewVariant, setPreviewVariant] = React.useState<any>("default");
     const [previewColor, setPreviewColor] = React.useState<any>("default");
@@ -929,5 +1193,5 @@ export const PreviewRegistry: PreviewRegistryMap = {
     );
   },
 
-  "project-deck": () => <PublicPremiumPreview slug="project-deck" />,
+  "project-deck": () => <ProjectDeckDemo />,
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import { NoirHero3DDemo } from "@/components/internal/pro-demos/pro-3d-demos";
 
 import React from "react";
 import { Footer } from "@/components/ui/footer";
@@ -265,7 +265,7 @@ export const InfiniteSliderPreview: React.FC = () => {
   );
 };
 
-export const NoirHero3DPreview: React.FC = () => <PublicPremiumPreview slug="noir-hero-3d" />;
+export const NoirHero3DPreview: React.FC = () => <NoirHero3DDemo />;
 
 export const PrimaryButtonPreview: React.FC = () => {
   const [variant, setVariant] = React.useState<any>("primary");

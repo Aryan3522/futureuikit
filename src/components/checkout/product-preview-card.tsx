@@ -18,7 +18,7 @@ export function ProductPreviewCard({
   details: string[];
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card overflow-hidden">
+    <div className="rounded-[12px] border border-border bg-card/40 overflow-hidden">
       {/* Architectural Preview Frame (clean grid + component code identity, zero broken images) */}
       <div className="relative px-6 py-7 sm:px-7 sm:py-8 border-b border-border/70 bg-muted/25 overflow-hidden">
         <div

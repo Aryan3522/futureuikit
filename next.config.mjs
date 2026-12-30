@@ -3,6 +3,8 @@ const nextConfig = {
   turbopack: {},
   compress: true,
   experimental: {
+    // Avoid long Turbopack cache writes and compaction on slow Windows drives.
+    ...(process.platform === "win32" && { turbopackFileSystemCacheForDev: false }),
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
   images: {

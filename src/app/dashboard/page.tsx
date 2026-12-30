@@ -1,7 +1,9 @@
+import { staffRole } from "@/lib/premium/staff";
 import { checkoutEnabled, live } from "@/lib/premium/mode";
 import { testHistory } from "@/lib/premium/checkout";
 import { library } from "@/lib/premium/has-access";
 import { listUserTokens } from "@/lib/premium/tokens";
+import { getWorkspaceNotifications } from "@/lib/premium/notifications";
 import React from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-ssr/server";
@@ -13,6 +15,7 @@ import {
   type DashboardSection,
   type DashboardUserSummary,
 } from "@/components/internal/dashboard-client";
+import { WorkspaceAlert } from "@/components/internal/workspace-shell";
 
 export const dynamic = "force-dynamic";
 
@@ -67,7 +70,13 @@ export default async function DashboardPage({
     ? rawPrefs.favorites.filter((s): s is string => typeof s === "string")
     : [];
 
+  const staff = await staffRole(user.id);
+  const notifications = await getWorkspaceNotifications(user.id, staff);
+
   const userSummary: DashboardUserSummary = {
+    staff,
+    ordersBadge: notifications.ordersActionCount,
+    reviewsBadge: notifications.reviewsPendingCount,
     id: user.id,
     email: user.email ?? "",
     displayName:
@@ -92,10 +101,6 @@ export default async function DashboardPage({
       billingEmail:
         typeof rawPrefs.billingEmail === "string" ? rawPrefs.billingEmail : "",
       taxId: typeof rawPrefs.taxId === "string" ? rawPrefs.taxId : "",
-      releaseAlerts:
-        typeof rawPrefs.releaseAlerts === "boolean"
-          ? rawPrefs.releaseAlerts
-          : true,
       packageManager:
         rawPrefs.packageManager === "pnpm" ||
         rawPrefs.packageManager === "yarn" ||
@@ -111,15 +116,19 @@ export default async function DashboardPage({
   };
 
   return (
-    <>
-    {!access && <p role="alert" className="pt-24 text-center">Paid access could not be loaded. Refresh before purchasing.</p>}
     <DashboardClient
       user={userSummary}
       items={items}
       freeCount={freeCount}
       paidCount={paidCount}
       initialSection={initialSection}
+      accessWarning={
+        !access ? (
+          <WorkspaceAlert tone="danger">
+            Paid access could not be loaded. Refresh this page before purchasing.
+          </WorkspaceAlert>
+        ) : undefined
+      }
     />
-    </>
   );
 }

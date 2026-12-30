@@ -9,8 +9,8 @@ import { registry } from "@/data/registryData";
 import { registryMeta } from "@/data/registryMeta";
 import { GITHUB_URL, isPremiumSlug, PACKAGE_VERSION, SITE_NAME, SITE_URL } from "@/lib/site-config";
 import { extractComponentPropsSpec } from "@/lib/component-props";
-import { live } from "@/lib/premium/mode";
-import { hasPremiumAccess } from "@/lib/premium/has-access";
+import { purchasesEnabled } from "@/lib/premium/mode";
+import { hasPremiumAccess, premiumAdmin } from "@/lib/premium/has-access";
 import { createClient } from "@/lib/supabase-ssr/server";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +23,11 @@ interface PageProps {
 
 function findComponentBySlug(slug: string) {
   return componentsList.find((item) => item.slug === slug);
+}
+
+function findComponentBySlugInsensitive(slug: string) {
+  const key = slug.toLowerCase().replace(/-/g, "");
+  return componentsList.find((item) => item.slug.toLowerCase().replace(/-/g, "") === key);
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
@@ -118,6 +123,13 @@ export default async function Page(props: PageProps) {
     const slug = segments[0];
     const component = findComponentBySlug(slug);
 
+    if (!component) {
+      const ciMatch = findComponentBySlugInsensitive(slug);
+      if (ciMatch && ciMatch.slug !== slug) {
+        permanentRedirect(`/components/${ciMatch.slug}`);
+      }
+    }
+
     if (component) {
       const hasRegistryEntry = Object.prototype.hasOwnProperty.call(
         registry,
@@ -139,10 +151,18 @@ export default async function Page(props: PageProps) {
       const targetPath = metaEntry?.files?.[0]?.targetPath || registryEntry?.files?.[0]?.targetPath;
       const propsSpec = componentIsPremium ? undefined : extractComponentPropsSpec(component.slug, initialSourceCode, targetPath);
 
-      // Server-verified entitlement check for Pro owners.
-      // Never serializes private source code in SSR HTML — source is only fetched
-      // on-demand through the authenticated /api/premium/[slug] route.
+      // Server-verified entitlement check + public catalog pricing for Pro pages.
+      // Never serializes private source code or account data in SSR HTML.
       let hasOwnedAccess = false;
+      let paused = !purchasesEnabled("");
+      let premiumPricing:
+        | {
+            singleInr: number;
+            singleUsd: number;
+            yearlyInr: number;
+            yearlyUsd: number;
+          }
+        | undefined;
       if (componentIsPremium) {
         try {
           const supabase = await createClient();
@@ -150,10 +170,45 @@ export default async function Page(props: PageProps) {
             data: { user },
           } = await supabase.auth.getUser();
           if (user) {
+            paused = !purchasesEnabled(user.id);
             hasOwnedAccess = await hasPremiumAccess(user.id, component.slug);
           }
         } catch {
           hasOwnedAccess = false;
+        }
+        try {
+          const admin = premiumAdmin();
+          const [compRes, yearRes] = await Promise.all([
+            admin
+              .from("component_prices")
+              .select("currency,amount,premium_components!inner(active)")
+              .eq("slug", component.slug)
+              .in("currency", ["INR", "USD"])
+              .eq("premium_components.active", true),
+            admin
+              .from("plan_prices")
+              .select("currency,amount,plans!inner(active,kind)")
+              .eq("plan_id", "yearly")
+              .in("currency", ["INR", "USD"])
+              .eq("plans.active", true)
+              .eq("plans.kind", "yearly"),
+          ]);
+          const toMinor = (v?: number | string | null) =>
+            v != null ? Math.round(Number(v) * 100) : 0;
+          const compInr = compRes.data?.find((r) => r.currency === "INR");
+          const compUsd = compRes.data?.find((r) => r.currency === "USD");
+          const yearInr = yearRes.data?.find((r) => r.currency === "INR");
+          const yearUsd = yearRes.data?.find((r) => r.currency === "USD");
+          if (compInr || yearInr) {
+            premiumPricing = {
+              singleInr: toMinor(compInr?.amount),
+              singleUsd: toMinor(compUsd?.amount),
+              yearlyInr: toMinor(yearInr?.amount),
+              yearlyUsd: toMinor(yearUsd?.amount),
+            };
+          }
+        } catch {
+          premiumPricing = undefined;
         }
       }
 
@@ -192,7 +247,8 @@ export default async function Page(props: PageProps) {
             propsSpec={propsSpec}
             isPremium={componentIsPremium}
             hasOwnedAccess={hasOwnedAccess}
-            purchasesPaused={process.env.VERCEL_ENV === "production" && !live()}
+            purchasesPaused={paused}
+            premiumPricing={premiumPricing}
           />
         </>
       );

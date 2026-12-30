@@ -1,6 +1,6 @@
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import { ParticlesDemo } from "@/components/internal/pro-demos/pro-3d-demos";
 
 import React from "react";
 import { DotBackground } from "@/components/ui/dot-background";
@@ -74,7 +74,7 @@ export const DotBackgroundPreview: React.FC = () => {
   );
 };
 
-export const ParticlesPreview: React.FC = () => <PublicPremiumPreview slug="particles" />;
+export const ParticlesPreview: React.FC = () => <ParticlesDemo />;
 
 export const PerspectiveGridPreview: React.FC = () => {
   const [previewColor, setPreviewColor] = React.useState<any>("default");

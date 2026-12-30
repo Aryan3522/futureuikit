@@ -1,6 +1,13 @@
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import {
+  AIChatDemo,
+  BrowserWindowDemo,
+  RichTextEditorDemo,
+  TerminalDemo,
+  WorkflowBuilderDemo,
+} from "@/components/internal/pro-demos/pro-productivity-demos";
+import { AutomotiveCarouselDemo, BmwM4Demo, ScifiHelmetDemo } from "@/components/internal/pro-demos/pro-3d-demos";
 import { KanbanDemo } from "@/components/internal/kanban-demo";
 
 import React, { useState, useRef } from "react";
@@ -48,11 +55,11 @@ const WORKFLOW_DEMO_EDGES = [
   { id: "e2-4", source: "2", target: "4", animated: true, lineStyle: "solid" as const },
 ];
 
-export const WorkflowPreview: React.FC = () => <PublicPremiumPreview slug="workflow-builder" />;
+export const WorkflowPreview: React.FC = () => <WorkflowBuilderDemo />;
 
-export const RichTextEditorPreview: React.FC = () => <PublicPremiumPreview slug="rich-text-editor" />;
+export const RichTextEditorPreview: React.FC = () => <RichTextEditorDemo />;
 
-export const AIChatPreview: React.FC = () => <PublicPremiumPreview slug="ai-chat" />;
+export const AIChatPreview: React.FC = () => <AIChatDemo />;
 
 const AUTOMOTIVE_SLIDES = [
   {
@@ -89,15 +96,15 @@ const AUTOMOTIVE_SLIDES = [
   },
 ];
 
-export const AutomotiveCarouselPreview: React.FC = () => <PublicPremiumPreview slug="automotive-carousel" />;
+export const AutomotiveCarouselPreview: React.FC = () => <AutomotiveCarouselDemo />;
 
-export const ScifiHelmetPreview: React.FC = () => <PublicPremiumPreview slug="scifi-helmet" />;
+export const ScifiHelmetPreview: React.FC = () => <ScifiHelmetDemo />;
 
-export const BmwM4Preview: React.FC = () => <PublicPremiumPreview slug="bmw-m4" />;
+export const BmwM4Preview: React.FC = () => <BmwM4Demo />;
 
-export const BrowserWindowPreview: React.FC = () => <PublicPremiumPreview slug="browser-window" />;
+export const BrowserWindowPreview: React.FC = () => <BrowserWindowDemo />;
 
-export const TerminalPreview: React.FC = () => <PublicPremiumPreview slug="terminal" />;
+export const TerminalPreview: React.FC = () => <TerminalDemo />;
 
 export const CursorGlowButtonPreview: React.FC = () => {
   const [previewColor, setPreviewColor] = React.useState<any>("default");

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence, MotionConfig, LayoutGroup } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import Image from "next/image";
 import type { User } from "@supabase/supabase-js";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -550,7 +551,7 @@ export const Header = React.memo(
       const mobileNavThemeClass = getMobileNavThemeClass(propTheme);
 
       return (
-        <MotionConfig reducedMotion="user">
+        <>
           {/* Top Announcement Strip (single-palette Electric Indigo, flat border-first) */}
           <div className="relative z-50 w-full h-9 bg-primary text-primary-foreground border-b border-primary/20">
             <Link
@@ -797,6 +798,7 @@ export const Header = React.memo(
                   onClick={() => setIsOpen((prev) => !prev)}
                   aria-label="Toggle navigation menu"
                   aria-expanded={isOpen}
+                  aria-controls="mobile-navigation-drawer"
                   className={cn(
                     "lg:hidden w-9 h-9 shrink-0 flex items-center justify-center border border-border/60 bg-background/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors duration-150",
                     shapeClass
@@ -812,35 +814,40 @@ export const Header = React.memo(
             </div>
           </header>
 
-          {/* Lightweight Mobile Drawer */}
-          <AnimatePresence>
-            {isOpen && (
-              <>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.16, ease: "easeOut" }}
-                  onClick={() => setIsOpen(false)}
-                  className="fixed inset-0 bg-black/45 dark:bg-black/65 backdrop-blur-sm z-[55] lg:hidden"
-                />
-                <motion.aside
-                  initial={{ x: "-100%" }}
-                  animate={{ x: 0 }}
-                  exit={{ x: "-100%" }}
-                  transition={{
-                    type: "spring",
-                    damping: 32,
-                    stiffness: 340,
-                    mass: 0.8,
-                  }}
-                  aria-label="Mobile navigation"
-                  className={cn(
-                    "fixed inset-y-0 left-0 w-80 max-w-[85vw] bg-background/95 backdrop-blur-lg border-r border-border/60 z-[60] lg:hidden flex flex-col p-6 gap-6",
-                    mobileNavShapeClass,
-                    mobileNavThemeClass
-                  )}
-                >
+          {/* Lightweight Mobile Drawer (portaled to body above overlays) */}
+          {mounted &&
+            createPortal(
+              <AnimatePresence>
+                {isOpen && (
+                  <>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.16, ease: "easeOut" }}
+                      onClick={() => setIsOpen(false)}
+                      className="fixed inset-0 bg-black/45 dark:bg-black/65 backdrop-blur-sm z-[110] lg:hidden"
+                    />
+                    <motion.aside
+                      id="mobile-navigation-drawer"
+                      role="dialog"
+                      aria-modal="true"
+                      initial={{ x: "-100%" }}
+                      animate={{ x: 0 }}
+                      exit={{ x: "-100%" }}
+                      transition={{
+                        type: "spring",
+                        damping: 32,
+                        stiffness: 340,
+                        mass: 0.8,
+                      }}
+                      aria-label="Mobile navigation"
+                      className={cn(
+                        "fixed inset-y-0 left-0 w-80 max-w-[85vw] bg-background border-r border-border/60 z-[120] lg:hidden flex flex-col p-6 gap-6 overflow-y-auto",
+                        mobileNavShapeClass,
+                        mobileNavThemeClass
+                      )}
+                    >
                   <div className="flex justify-between items-center">
                     <Link
                       href="/"
@@ -1041,8 +1048,10 @@ export const Header = React.memo(
                 </motion.aside>
               </>
             )}
-          </AnimatePresence>
-        </MotionConfig>
+          </AnimatePresence>,
+              document.body
+            )}
+        </>
       );
     }
   )

@@ -20,8 +20,8 @@ const PM_COMMANDS: Record<
     add: "pnpm dlx futureuikit add button card input",
   },
   yarn: {
-    init: "npx futureuikit init",
-    add: "npx futureuikit add button card input",
+    init: "yarn dlx futureuikit init",
+    add: "yarn dlx futureuikit add button card input",
   },
   bun: {
     init: "bunx futureuikit init",

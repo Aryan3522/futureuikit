@@ -97,7 +97,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
-      <main>
+      <main id="main-content">
         {/* 01 — Lightweight Hero (announcement pill, H1, CTAs, stack icons, MendSpire provenance) */}
         <HeroSection
           registryCount={registryStats.registryCount}

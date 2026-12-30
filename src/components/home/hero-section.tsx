@@ -72,7 +72,7 @@ const STACK_ITEMS = [
 
 export function HeroSection({
   registryCount = 91,
-  iconsCount = 304,
+  iconsCount = 303,
 }: {
   registryCount?: number;
   totalLibraryCount?: number;
@@ -108,12 +108,12 @@ export function HeroSection({
         {/* Announcement Pill */}
         <Link
           href="/components"
-          className="hero-badge group inline-flex h-9 sm:h-10 items-center gap-2.5 rounded-full border border-border bg-card px-4 text-xs sm:text-sm font-medium text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="hero-badge group inline-flex max-w-full min-w-0 h-9 sm:h-10 items-center gap-2 sm:gap-2.5 rounded-full border border-border bg-card px-3 sm:px-4 text-xs sm:text-sm font-medium text-foreground transition-colors hover:border-foreground/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="h-2 w-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
-          <span className="font-mono text-[11px] sm:text-xs text-muted-foreground">v{PACKAGE_VERSION}</span>
-          <span className="h-4 w-px bg-border" aria-hidden="true" />
-          <span className="truncate">
+          <span className="font-mono text-[11px] sm:text-xs text-muted-foreground shrink-0">v{PACKAGE_VERSION}</span>
+          <span className="h-4 w-px bg-border shrink-0" aria-hidden="true" />
+          <span className="truncate min-w-0">
             {registryCount} free CLI components &amp; {iconsCount}+ animated icons
           </span>
           <ChevronRightIcon className="h-4 w-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 shrink-0" />

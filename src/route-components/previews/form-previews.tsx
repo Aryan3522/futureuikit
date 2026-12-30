@@ -1,6 +1,12 @@
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import {
+  CalculatorDemo,
+  DynamicFormDemo,
+  FilterBuilderDemo,
+  FormBuilderDemo,
+  OTPVerificationDemo,
+} from "@/components/internal/pro-demos/pro-forms-demos";
 
 import React, { useState } from "react";
 import { Calendar } from "@/components/ui/calendar";
@@ -182,9 +188,9 @@ export const CalendarPreview: React.FC = () => {
   );
 };
 
-export const CalculatorPreview: React.FC = () => <PublicPremiumPreview slug="calculator" />;
+export const CalculatorPreview: React.FC = () => <CalculatorDemo />;
 
-export const DynamicFormPreview: React.FC = () => <PublicPremiumPreview slug="dynamic-form" />;
+export const DynamicFormPreview: React.FC = () => <DynamicFormDemo />;
 
 export const SelectPreview: React.FC = () => {
     const [previewColor, setPreviewColor] = React.useState<any>("default");
@@ -312,8 +318,8 @@ export const FileUploadPreview: React.FC = () => {
   );
 };
 
-export const FormBuilderPreview: React.FC = () => <PublicPremiumPreview slug="form-builder" />;
+export const FormBuilderPreview: React.FC = () => <FormBuilderDemo />;
 
-export const OTPVerificationPreview: React.FC = () => <PublicPremiumPreview slug="otp-verification" />;
+export const OTPVerificationPreview: React.FC = () => <OTPVerificationDemo />;
 
-export const FilterBuilderPreview: React.FC = () => <PublicPremiumPreview slug="filter-builder" />;
+export const FilterBuilderPreview: React.FC = () => <FilterBuilderDemo />;

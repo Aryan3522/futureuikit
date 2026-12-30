@@ -43,13 +43,13 @@ async function precheckFutureUiToken(tokenHash: string, slug: string) {
   const admin = premiumAdmin();
   const { data: tok, error } = await admin
     .from("access_tokens")
-    .select("user_id,scope,slug,max_downloads,downloads_used,revoked_at")
+    .select("user_id,scope,slug,max_downloads,downloads_used,paused_at,revoked_at")
     .eq("token_hash", tokenHash)
     .maybeSingle();
 
   if (error) return { error };
   if (!tok) return { fail: getTokenErrorResponse("INVALID_TOKEN") };
-  if (tok.revoked_at) return { fail: getTokenErrorResponse("TOKEN_REVOKED") };
+  if (tok.revoked_at || tok.paused_at) return { fail: getTokenErrorResponse("TOKEN_REVOKED") };
   if (tok.scope === "single") {
     if (tok.slug !== slug) return { fail: getTokenErrorResponse("WRONG_COMPONENT", tok.slug) };
     if (tok.max_downloads !== null && tok.downloads_used >= tok.max_downloads) {

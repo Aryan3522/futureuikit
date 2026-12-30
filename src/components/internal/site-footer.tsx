@@ -10,8 +10,13 @@ import {
   Package,
   RotateCcw,
   Terminal,
+  Zap,
 } from "lucide-react";
-import { FooterToybox } from "@/components/internal/footer-toybox";
+import {
+  FooterToybox,
+  type ToyboxGravityMode,
+  type ToyboxStats,
+} from "@/components/internal/footer-toybox";
 import {
   BILLING_EMAIL,
   DISCORD_URL,
@@ -97,7 +102,7 @@ const SOCIAL_LINKS = [
 ];
 
 const WORDMARK_CLASS =
-  "font-wordmark text-[clamp(3.25rem,9vw,7.5rem)] font-extrabold leading-[0.98] tracking-[-0.03em] uppercase whitespace-nowrap select-none";
+  "font-wordmark text-[clamp(2.25rem,8.5vw,7rem)] font-extrabold leading-[0.98] tracking-[-0.03em] uppercase whitespace-nowrap select-none";
 
 function MarqueeSequence({ duplicate = false }: { duplicate?: boolean }) {
   const tabIndex = duplicate ? -1 : undefined;
@@ -147,9 +152,18 @@ function MarqueeSequence({ duplicate = false }: { duplicate?: boolean }) {
 }
 
 export function SiteFooter() {
-  const footerRef = useRef<HTMLElement>(null);
+  const toyboxRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const [resetCount, setResetCount] = useState(0);
+  const [blastCount, setBlastCount] = useState(0);
+  const [gravityMode, setGravityMode] = useState<ToyboxGravityMode>("earth");
+  const [stats, setStats] = useState<ToyboxStats>({
+    throws: 0,
+    hits: 0,
+    swaps: 0,
+    stackHeight: 0,
+    bestHeight: 0,
+  });
   const currentYear = new Date().getFullYear();
 
   const handleCopy = async () => {
@@ -164,8 +178,7 @@ export function SiteFooter() {
 
   return (
     <footer
-      ref={footerRef}
-      className="relative z-10 mt-auto w-full min-h-[680px] sm:min-h-[720px] lg:min-h-[780px] border-t border-border bg-muted/20 dark:bg-card overflow-hidden flex flex-col justify-between"
+      className="relative z-10 mt-auto w-full border-t border-border bg-muted/20 dark:bg-card overflow-hidden flex flex-col justify-between"
     >
       {/* Subtle architectural grid matching Future UI Hero */}
       <div
@@ -178,11 +191,8 @@ export function SiteFooter() {
         }}
       />
 
-      {/* Interactive Physics Toybox Layer (chaosmos.studio-inspired mini FutureUI components!) */}
-      <FooterToybox containerRef={footerRef} resetSignal={resetCount} />
-
-      {/* Foreground Editorial Stack — crisp & readable above thrown components */}
-      <div className="relative z-20 pointer-events-none mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-64 sm:pb-72 lg:pb-80 space-y-10">
+      {/* Foreground Editorial Stack — sits cleanly above the toybox stage at all widths */}
+      <div className="relative z-20 mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 lg:pt-16 pb-10 sm:pb-12 lg:pb-8 space-y-8 sm:space-y-10">
         {/* 1. Monumental Moving FUTUREUIKIT × MENDSPIRE Marquee (locked to 1400px spine) */}
         <div
           className="group/marquee relative w-full overflow-hidden pointer-events-auto"
@@ -205,12 +215,12 @@ export function SiteFooter() {
 
         {/* 2. Tagline + Contact + Socials + CLI Pill */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             <p className="text-lg sm:text-2xl font-display font-medium tracking-tight text-foreground max-w-xl">
               Motion-first React 19 primitives, built to own.
             </p>
 
-            <div className="pointer-events-auto flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div className="pointer-events-auto flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-5 gap-y-3">
               <a
                 href={`mailto:${BILLING_EMAIL}`}
                 className="font-mono text-sm sm:text-base font-medium text-foreground underline underline-offset-4 decoration-border hover:decoration-foreground transition-colors break-all"
@@ -240,15 +250,17 @@ export function SiteFooter() {
           </div>
 
           {/* Right compact controls: CLI copy pill + MendSpire attribution */}
-          <div className="pointer-events-auto flex flex-wrap items-center gap-2.5">
+          <div className="pointer-events-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={handleCopy}
               aria-label="Copy CLI init command"
-              className="inline-flex h-10 items-center gap-2.5 rounded-full border border-border bg-background px-4 font-mono text-xs text-foreground transition-colors hover:border-foreground/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-10 w-full sm:w-auto items-center justify-between sm:justify-center gap-2.5 rounded-full border border-border bg-background px-4 font-mono text-xs text-foreground transition-colors hover:border-foreground/40 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <Terminal className="h-3.5 w-3.5 text-primary shrink-0" />
-              <span>npx futureuikit init</span>
+              <span className="inline-flex items-center gap-2.5 min-w-0">
+                <Terminal className="h-3.5 w-3.5 text-primary shrink-0" />
+                <span className="truncate">npx futureuikit init</span>
+              </span>
               {copied ? (
                 <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
               ) : (
@@ -260,7 +272,7 @@ export function SiteFooter() {
               href={MENDSPIRE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex h-10 items-center gap-2 rounded-full border border-border bg-background px-4 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="group inline-flex h-10 w-full sm:w-auto items-center justify-center gap-2 rounded-full border border-border bg-background px-4 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <MendSpireMark className="h-4 w-4 text-foreground shrink-0" />
               <span>
@@ -271,9 +283,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* 3. Inline Nav + Legal + Copyright Row (chaosmos.studio layout) */}
-        <div className="pointer-events-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-6 border-t border-border/60">
-          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        {/* 3. Inline Nav + Legal + Copyright Row */}
+        <div className="pointer-events-auto flex flex-col lg:flex-row lg:items-center justify-between gap-5 pt-6 border-t border-border/60">
+          <nav aria-label="Footer navigation" className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-5 gap-y-2.5">
             {NAV_LINKS.map((item) =>
               item.external ? (
                 <a
@@ -297,47 +309,127 @@ export function SiteFooter() {
             )}
           </nav>
 
-          <p className="font-mono text-xs text-muted-foreground shrink-0">
-            © {currentYear}{" "}
-            <a
-              href={MENDSPIRE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground hover:underline underline-offset-4"
-            >
-              MendSpire
-            </a>
-            . Future UI v{PACKAGE_VERSION}
-          </p>
-        </div>
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 shrink-0">
+            <p className="font-mono text-xs text-muted-foreground">
+              © {currentYear}{" "}
+              <a
+                href={MENDSPIRE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:underline underline-offset-4"
+              >
+                MendSpire
+              </a>
+              . Future UI v{PACKAGE_VERSION}
+            </p>
 
-        {/* 4. Subtle Playground Hint Row + Drop Reset & Top */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
-            <span className="h-2 w-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
-            <span>Hover, click, or drag &amp; throw our mini UI components below.</span>
-          </p>
-
-          <div className="pointer-events-auto flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setResetCount((c) => c + 1)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <RotateCcw className="h-3 w-3" />
-              <span>Re-drop</span>
-            </button>
+            {/* Mobile/tablet Back to Top button (shown when toybox bar is hidden) */}
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               aria-label="Scroll back to top"
-              className="group inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="lg:hidden group inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>Top</span>
               <ArrowUp className="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5" />
             </button>
           </div>
         </div>
+
+        {/* 4. Desktop-Only Mini-Game HUD & Controls */}
+        <div className="hidden lg:flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <span className="h-2 w-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
+              <span>Throw components left or right off the edge to morph them into new ones.</span>
+            </p>
+
+            {/* Live Game Stats */}
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 h-8 font-mono text-xs tabular-nums">
+              <span className="text-muted-foreground">Swaps</span>
+              <span className="font-semibold text-primary">{stats.swaps}</span>
+              <span className="text-border">·</span>
+              <span className="text-muted-foreground">Height</span>
+              <span className="font-semibold text-foreground">{stats.stackHeight}px</span>
+              <span className="text-border">·</span>
+              <span className="text-muted-foreground">Best</span>
+              <span className="font-semibold text-foreground">{stats.bestHeight}px</span>
+              <span className="text-border">·</span>
+              <span className="text-muted-foreground">Throws</span>
+              <span className="font-semibold text-foreground">{stats.throws}</span>
+              <span className="text-border">·</span>
+              <span className="text-muted-foreground">Hits</span>
+              <span className="font-semibold text-foreground">{stats.hits}</span>
+            </div>
+          </div>
+
+          <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+            {/* Gravity Mode Selector */}
+            <div
+              role="group"
+              aria-label="Toybox gravity mode"
+              className="inline-flex items-center rounded-full border border-border bg-background p-0.5 h-8"
+            >
+              {(["earth", "moon", "heavy"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={gravityMode === mode}
+                  onClick={() => setGravityMode(mode)}
+                  className={
+                    gravityMode === mode
+                      ? "h-7 px-2.5 rounded-full bg-foreground text-background font-mono text-xs capitalize transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      : "h-7 px-2.5 rounded-full text-muted-foreground hover:text-foreground font-mono text-xs capitalize transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  }
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setBlastCount((c) => c + 1)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 font-mono text-xs font-medium text-primary transition-colors hover:bg-primary/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <Zap className="h-3.5 w-3.5" />
+              <span>Blast</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setResetCount((c) => c + 1)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>Re-drop</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Scroll back to top"
+              className="group inline-flex h-8 items-center gap-1.5 rounded-full border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span>Top</span>
+              <ArrowUp className="h-3 w-3 transition-transform duration-150 group-hover:-translate-y-0.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop-Only Interactive Toybox Stage — hidden on mobile/tablet so footer renders normally */}
+      <div
+        ref={toyboxRef}
+        className="relative z-10 hidden lg:block w-full h-[360px] xl:h-[400px] overflow-hidden border-t border-border/40 cursor-crosshair"
+      >
+        <FooterToybox
+          containerRef={toyboxRef}
+          resetSignal={resetCount}
+          blastSignal={blastCount}
+          gravityMode={gravityMode}
+          onStatsChange={setStats}
+        />
       </div>
     </footer>
   );

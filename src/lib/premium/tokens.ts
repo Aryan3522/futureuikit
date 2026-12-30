@@ -46,6 +46,7 @@ interface RawTokenRow {
   created_at: string;
   consumed_at: string | null;
   last_used_at: string | null;
+  paused_at: string | null;
   revoked_at: string | null;
 }
 
@@ -139,7 +140,7 @@ function isMissingRelationOrFunction(error: { code?: string; message?: string } 
  */
 export async function ensureUserTokens(userId: string): Promise<void> {
   const admin = premiumAdmin();
-  const allowedModes = sandbox(userId) ? ["test", "live"] : ["live"];
+  const allowedModes = sandbox(userId) ? ["test", "live", "manual"] : ["live", "manual"];
   const now = Date.now();
 
   const [existingRes, ordersRes, purchasesRes, subsRes] = await Promise.all([
@@ -155,8 +156,8 @@ export async function ensureUserTokens(userId: string): Promise<void> {
       .eq("status", "paid")
       .not("paid_at", "is", null)
       .not("payment_id", "is", null)
-      .not("provider_order", "is", null),
-    admin.from("purchases").select("id,slug").eq("user_id", userId),
+      .or("mode.eq.manual,provider_order.not.is.null"),
+    admin.from("single_access").select("slug").eq("user_id", userId),
     admin
       .from("subscriptions")
       .select("id,plan_id,starts_at,expires_at,status")
@@ -276,15 +277,24 @@ export async function ensureUserTokens(userId: string): Promise<void> {
 
 export async function listUserTokens(userId: string, reveal = false): Promise<AccessTokenSummary[]> {
   await ensureUserTokens(userId);
+  return readTokenSummaries(userId, reveal);
+}
+
+// Owner inspection must never mint or reveal another account's credentials.
+export function inspectUserTokens(userId: string) {
+  return readTokenSummaries(userId, false);
+}
+
+async function readTokenSummaries(userId: string, reveal: boolean): Promise<AccessTokenSummary[]> {
   const admin = premiumAdmin();
-  const allowedModes = sandbox(userId) ? ["test", "live"] : ["live"];
+  const allowedModes = sandbox(userId) ? ["test", "live", "manual"] : ["live", "manual"];
   const now = Date.now();
 
   const [tokensRes, ordersRes, subsRes, purchasesRes] = await Promise.all([
     admin
       .from("access_tokens")
       .select(
-        "id,user_id,scope,source_type,slug,order_id,subscription_id,token_prefix,token_last4,token_ciphertext,max_downloads,downloads_used,created_at,consumed_at,last_used_at,revoked_at"
+        `id,user_id,scope,source_type,slug,order_id,subscription_id,token_prefix,token_last4,max_downloads,downloads_used,created_at,consumed_at,last_used_at,paused_at,revoked_at${reveal ? ",token_ciphertext" : ""}`
       )
       .eq("user_id", userId)
       .order("created_at", { ascending: false }),
@@ -297,7 +307,7 @@ export async function listUserTokens(userId: string, reveal = false): Promise<Ac
       .from("subscriptions")
       .select("id,status,starts_at,expires_at")
       .eq("user_id", userId),
-    admin.from("purchases").select("slug").eq("user_id", userId),
+    admin.from("single_access").select("slug").eq("user_id", userId),
   ]);
 
   if (tokensRes.error) {
@@ -314,7 +324,7 @@ export async function listUserTokens(userId: string, reveal = false): Promise<Ac
 
   const summaries: AccessTokenSummary[] = [];
 
-  for (const row of (tokensRes.data ?? []) as RawTokenRow[]) {
+  for (const row of (tokensRes.data ?? []) as unknown as RawTokenRow[]) {
     let status: AccessTokenStatus = "active";
     let expiresAt: string | null = null;
 
@@ -343,6 +353,7 @@ export async function listUserTokens(userId: string, reveal = false): Promise<Ac
       }
     }
 
+    if (row.paused_at && status === "active") status = "revoked";
     if (status === "active" && row.scope === "single" && row.max_downloads !== null) {
       if (row.downloads_used >= row.max_downloads) {
         status = "used";

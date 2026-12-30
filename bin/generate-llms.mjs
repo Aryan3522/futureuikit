@@ -214,7 +214,7 @@ function main() {
 
   const iconCount = fs
     .readdirSync(ICONS_DIR)
-    .filter((f) => (f.endsWith(".tsx") || f.endsWith(".ts")) && f !== "utils.ts").length;
+    .filter((f) => (f.endsWith(".tsx") || f.endsWith(".ts")) && f !== "utils.ts" && f !== "index.ts").length;
 
   const publicSlugs = Object.keys(registry).sort();
 
@@ -264,7 +264,7 @@ function main() {
   llmsLines.push(`- Website: ${BASE_URL}`);
   llmsLines.push(`- Public Registry Index (JSON): ${BASE_URL}/registry.json`);
   llmsLines.push(`- Public Registry API: ${BASE_URL}/api/registry`);
-  llmsLines.push(`- GitHub: https://github.com/Aryan3522/future-ui`);
+  llmsLines.push(`- GitHub: https://github.com/Aryan3522/futureuikit`);
   llmsLines.push(`- Discord Community: https://discord.gg/ExeYKeQNNn`);
   llmsLines.push(`- Full AI Handbook (all props, examples, step-by-step guide): ${BASE_URL}/llms-full.txt`);
   llmsLines.push(``);
@@ -360,7 +360,7 @@ function main() {
   full.push(`- **Website:** ${BASE_URL}`);
   full.push(`- **Public Registry Index (JSON):** ${BASE_URL}/registry.json`);
   full.push(`- **Public Registry API:** ${BASE_URL}/api/registry`);
-  full.push(`- **GitHub:** https://github.com/Aryan3522/future-ui`);
+  full.push(`- **GitHub:** https://github.com/Aryan3522/futureuikit`);
   full.push(`- **Discord Community:** https://discord.gg/ExeYKeQNNn`);
   full.push(`- **npm:** https://www.npmjs.com/package/futureuikit`);
   full.push(``);

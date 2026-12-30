@@ -246,7 +246,6 @@ export function DocsThemePlayground() {
               color={color}
               shape={shape}
               spacing={spacing}
-              className={variant === "link" ? "underline" : undefined}
             >
               Primary Action
             </Button>

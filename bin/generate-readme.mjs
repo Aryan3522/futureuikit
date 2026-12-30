@@ -203,7 +203,7 @@ function main() {
 
   // Count icons
   const iconFiles = fs.readdirSync(ICONS_DIR).filter(
-    (f) => (f.endsWith(".tsx") || f.endsWith(".ts")) && f !== "utils.ts"
+    (f) => (f.endsWith(".tsx") || f.endsWith(".ts")) && f !== "utils.ts" && f !== "index.ts"
   );
 
   const componentCount = freeComponents.length;

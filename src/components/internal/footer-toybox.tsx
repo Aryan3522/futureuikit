@@ -162,31 +162,48 @@ const RAW_TOYS: ToyDef[] = [
   { id: "ring-1", kind: "ring", circle: true },
 ];
 
-// Deterministic high-contrast sculptural sizing (compact pebbles 0.86× → bold hero boulders 1.99×)
-const TOY_DEFS: ToyDef[] = [...RAW_TOYS]
-  .map((toy) => {
-    const h =
-      Math.imul(
-        toy.id.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 13),
-        1597334677
-      ) >>> 0;
-    const bucket = h % 10;
-    // Noticeably larger overall with strong contrast between small, medium, large, and hero pieces
-    const autoScale =
-      bucket <= 2
-        ? 0.86 + (h % 10) * 0.01      // 0.86–0.95 compact pebbles
-        : bucket <= 5
-        ? 1.16 + (h % 16) * 0.01      // 1.16–1.31 medium
-        : bucket <= 8
-        ? 1.48 + (h % 18) * 0.01      // 1.48–1.65 large
-        : 1.82 + (h % 18) * 0.01;     // 1.82–1.99 hero boulders
-    return { ...toy, scale: toy.scale ?? Number(autoScale.toFixed(2)) };
-  })
-  .sort((a, b) => {
-    const ha = Math.imul(a.id.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7), 2654435761) >>> 0;
-    const hb = Math.imul(b.id.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7), 2654435761) >>> 0;
-    return ha - hb;
-  });
+// Full random pool (~68 variants) used when components wrap left/right and morph
+const TOY_POOL: ToyDef[] = [...RAW_TOYS].map((toy) => {
+  const h =
+    Math.imul(
+      toy.id.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 13),
+      1597334677
+    ) >>> 0;
+  const bucket = h % 10;
+  const autoScale =
+    bucket <= 2
+      ? 1.04 + (h % 6) * 0.01
+      : bucket <= 6
+      ? 1.12 + (h % 8) * 0.01
+      : 1.2 + (h % 8) * 0.01;
+  return { ...toy, scale: toy.scale ?? Number(autoScale.toFixed(2)) };
+});
+
+// Diverse starting hand of 12 roomy components (buttons, card, slider, switch, tabs, dock, etc.)
+const INITIAL_IDS = [
+  "btn-deploy",
+  "btn-started",
+  "dsp-card",
+  "frm-slider",
+  "frm-sw-on",
+  "nav-tabs",
+  "nav-dock",
+  "frm-otp",
+  "dsp-cal",
+  "dsp-toast",
+  "pill-live",
+  "frm-select",
+];
+
+const INITIAL_TOYS: ToyDef[] = INITIAL_IDS
+  .map((id) => TOY_POOL.find((t) => t.id === id))
+  .filter((t): t is ToyDef => Boolean(t));
+
+function pickRandomReplacement(currentId: string, activeIds: Set<string>): ToyDef {
+  const unused = TOY_POOL.filter((t) => t.id !== currentId && !activeIds.has(t.id));
+  const pool = unused.length > 0 ? unused : TOY_POOL.filter((t) => t.id !== currentId);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 
 interface Body {
   x: number;
@@ -231,6 +248,114 @@ function updateCache(b: Body) {
 }
 
 const GAP_PAD = 1.5;
+
+export type ToyboxGravityMode = "earth" | "moon" | "heavy";
+
+export interface ToyboxStats {
+  throws: number;
+  hits: number;
+  swaps: number;
+  stackHeight: number;
+  bestHeight: number;
+}
+
+const GRAVITY_VALUES: Record<ToyboxGravityMode, number> = {
+  earth: 2100,
+  moon: 680,
+  heavy: 3300,
+};
+
+/**
+ * Wakes any body resting directly above or beside a moved/removed body so
+ * pulling a rock out from under a pile causes a realistic cascade drop.
+ */
+function wakeNeighbors(bodies: Body[], sourceIdx: number) {
+  const src = bodies[sourceIdx];
+  if (!src) return;
+  for (let i = 0; i < bodies.length; i++) {
+    if (i === sourceIdx) continue;
+    const b = bodies[i];
+    if (!b.sleeping) continue;
+    const dx = Math.abs(b.x - src.x);
+    const maxHoriz = src.hw + b.hw + 28;
+    const isAbove = b.y < src.y + src.hh + 12;
+    const isClose = dx < maxHoriz && Math.abs(b.y - src.y) < src.hh + b.hh + 28;
+    if (isClose || (isAbove && dx < maxHoriz * 1.15)) {
+      b.sleeping = false;
+      b.sleepFrames = 0;
+    }
+  }
+}
+
+/**
+ * Computes the height (px from floor) of the tallest rock in the stage.
+ */
+function computeStackHeight(bodies: Body[], stageHeight: number): number {
+  const floorY = stageHeight - 6;
+  let minTop = floorY;
+  for (let i = 0; i < bodies.length; i++) {
+    const b = bodies[i];
+    const exY = b.circle ? b.hw : b.hw * Math.abs(b.s) + b.hh * Math.abs(b.c);
+    const top = b.y - exY;
+    if (top < minTop) minTop = top;
+  }
+  return Math.max(0, Math.round(floorY - minTop));
+}
+
+/**
+ * Iteratively separates any overlapping bodies (ignoring sleep state) so
+ * no two toybox components ever rest on top of one another.
+ */
+function resolveOverlaps(
+  bodies: Body[],
+  width: number,
+  height: number,
+  iterations = 18,
+  pinnedIdx: number | null = null
+) {
+  for (let iter = 0; iter < iterations; iter++) {
+    let anyHit = false;
+    for (let i = 0; i < bodies.length; i++) {
+      const a = bodies[i];
+      for (let j = i + 1; j < bodies.length; j++) {
+        const b = bodies[j];
+        const hit = collide(a, b);
+        if (!hit || hit.pen <= 0.1) continue;
+        anyHit = true;
+
+        const aPinned = i === pinnedIdx;
+        const bPinned = j === pinnedIdx;
+        if (aPinned && bPinned) continue;
+
+        const push = hit.pen * 0.85;
+        if (aPinned) {
+          b.x += hit.nx * push;
+          b.y += hit.ny * push;
+          updateCache(b);
+        } else if (bPinned) {
+          a.x -= hit.nx * push;
+          a.y -= hit.ny * push;
+          updateCache(a);
+        } else {
+          const sum = a.invMass + b.invMass || 1;
+          const wa = a.invMass / sum;
+          const wb = b.invMass / sum;
+          a.x -= hit.nx * push * wa;
+          a.y -= hit.ny * push * wa;
+          b.x += hit.nx * push * wb;
+          b.y += hit.ny * push * wb;
+          updateCache(a);
+          updateCache(b);
+        }
+      }
+    }
+    for (let i = 0; i < bodies.length; i++) {
+      containInBounds(bodies[i], width, height, 0, 0.72, true);
+      updateCache(bodies[i]);
+    }
+    if (!anyHit) break;
+  }
+}
 
 function renderToyVisual(toy: ToyDef) {
   switch (toy.kind) {
@@ -707,21 +832,33 @@ function collide(a: Body, b: Body) {
   };
 }
 
-function containInBounds(b: Body, width: number, height: number, restitution: number, friction: number, posOnly: boolean) {
+function containInBounds(
+  b: Body,
+  width: number,
+  height: number,
+  restitution: number,
+  friction: number,
+  posOnly: boolean,
+  allowSideExit = false
+) {
   const c = Math.abs(Math.cos(b.angle));
   const s = Math.abs(Math.sin(b.angle));
   const extX = b.circle ? b.hw : b.hw * c + b.hh * s;
   const extY = b.circle ? b.hw : b.hw * s + b.hh * c;
   const wallPad = 6;
 
-  if (b.x < extX + wallPad) {
+  // Allow fast-moving / thrown components to fly past left/right edges and wrap+morph
+  const exitingLeft = allowSideExit && b.vx < -140;
+  const exitingRight = allowSideExit && b.vx > 140;
+
+  if (!exitingLeft && b.x < extX + wallPad) {
     b.x = extX + wallPad;
     if (!posOnly && b.vx < 0) {
       b.vx = -b.vx * restitution;
       b.vy *= friction;
       b.va *= 0.85;
     }
-  } else if (b.x > width - extX - wallPad) {
+  } else if (!exitingRight && b.x > width - extX - wallPad) {
     b.x = width - extX - wallPad;
     if (!posOnly && b.vx > 0) {
       b.vx = -b.vx * restitution;
@@ -747,103 +884,306 @@ function containInBounds(b: Body, width: number, height: number, restitution: nu
 export function FooterToybox({
   containerRef,
   resetSignal,
+  blastSignal = 0,
+  gravityMode = "earth",
+  onStatsChange,
 }: {
   containerRef: React.RefObject<HTMLElement | null>;
   resetSignal: number;
+  blastSignal?: number;
+  gravityMode?: ToyboxGravityMode;
+  onStatsChange?: (stats: ToyboxStats) => void;
 }) {
   const layerRef = useRef<HTMLDivElement>(null);
   const elRefs = useRef<(HTMLDivElement | null)[]>([]);
   const bodiesRef = useRef<Body[]>([]);
-  const sizeRef = useRef({ width: 1200, height: 800 });
+  const sizeRef = useRef({ width: 1200, height: 360 });
+  const gravityRef = useRef<number>(GRAVITY_VALUES[gravityMode]);
+  const pendingWakeRef = useRef(false);
+  const statsRef = useRef<ToyboxStats>({ throws: 0, hits: 0, swaps: 0, stackHeight: 0, bestHeight: 0 });
+  const throwActiveRef = useRef(false);
+  const onStatsRef = useRef(onStatsChange);
+  const lastHitTimeRef = useRef(0);
+  const lastStatsPushRef = useRef(0);
+  const lastMorphTimeRef = useRef<number[]>([]);
+  const pendingRemeasureRef = useRef<Map<number, "left" | "right">>(new Map());
   const dragRef = useRef<{
     idx: number;
     pointerId: number;
     offsetX: number;
     offsetY: number;
-    lastX: number;
-    lastY: number;
-    lastT: number;
-    vx: number;
-    vy: number;
+    samples: { x: number; y: number; t: number }[];
   } | null>(null);
-  const cursorRef = useRef({ x: 0, y: 0, prevX: 0, prevY: 0, active: false });
-  const sleepRef = useRef(60);
-  const engagedRef = useRef(false);
-  const lastScrollRef = useRef(0);
-  const lastInteractionRef = useRef(0);
+  const [activeToys, setActiveToys] = useState<ToyDef[]>(INITIAL_TOYS);
+  const activeToysRef = useRef<ToyDef[]>(INITIAL_TOYS);
   const [draggingIdx, setDraggingIdx] = useState<number | null>(null);
+  const [morphedIdx, setMorphedIdx] = useState<number | null>(null);
+  const [portalFlash, setPortalFlash] = useState<"left" | "right" | null>(null);
   const [ready, setReady] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
+  const [flashHit, setFlashHit] = useState(false);
+
+  useEffect(() => {
+    activeToysRef.current = activeToys;
+  }, [activeToys]);
+
+  const morphSlot = (idx: number, enterSide: "left" | "right") => {
+    const now = performance.now();
+    if (now - (lastMorphTimeRef.current[idx] || 0) < 280) return;
+    lastMorphTimeRef.current[idx] = now;
+
+    const current = activeToysRef.current;
+    const oldToy = current[idx];
+    if (!oldToy) return;
+    const activeIds = new Set(current.map((t) => t.id));
+    const nextToy = pickRandomReplacement(oldToy.id, activeIds);
+
+    pendingRemeasureRef.current.set(idx, enterSide);
+    statsRef.current.swaps += 1;
+    onStatsRef.current?.({ ...statsRef.current });
+
+    setPortalFlash(enterSide);
+    window.setTimeout(() => setPortalFlash((cur) => (cur === enterSide ? null : cur)), 320);
+
+    setMorphedIdx(idx);
+    window.setTimeout(() => setMorphedIdx((cur) => (cur === idx ? null : cur)), 520);
+
+    setActiveToys((prev) => {
+      const next = [...prev];
+      next[idx] = nextToy;
+      activeToysRef.current = next;
+      return next;
+    });
+  };
+
+  // Re-measure hitbox cleanly after a wrapped component morphs into a new component shape/size
+  useEffect(() => {
+    if (!isDesktop || pendingRemeasureRef.current.size === 0) return;
+    const entries = Array.from(pendingRemeasureRef.current.entries());
+    pendingRemeasureRef.current.clear();
+
+    const rafId = requestAnimationFrame(() => {
+      const { width, height } = sizeRef.current;
+      for (const [idx, enterSide] of entries) {
+        const el = elRefs.current[idx];
+        const b = bodiesRef.current[idx];
+        const toy = activeToysRef.current[idx];
+        if (!el || !b || !toy) continue;
+
+        const rawW = el.offsetWidth > 0 ? el.offsetWidth : 64;
+        const rawH = el.offsetHeight > 0 ? el.offsetHeight : 32;
+        const scale = toy.scale ?? 1.1;
+        const w = rawW * scale;
+        const h = rawH * scale;
+        const area = Math.max(300, w * h);
+        const mass = area / 1100;
+        const inertia = (mass * (w * w + h * h)) / 12;
+
+        b.rawHw = rawW * 0.5;
+        b.rawHh = rawH * 0.5;
+        b.scale = scale;
+        b.hw = w * 0.5;
+        b.hh = h * 0.5;
+        b.br = Math.hypot(b.hw, b.hh) + GAP_PAD;
+        b.mass = mass;
+        b.invMass = 1 / mass;
+        b.invInertia = 1 / inertia;
+        b.circle = Boolean(toy.circle);
+
+        // Place entering smoothly from the opposite portal edge with lively inward momentum
+        const padY = b.hh + 14;
+        b.y = Math.min(height - padY, Math.max(padY, b.y));
+        if (enterSide === "left") {
+          b.x = b.hw + 8;
+          b.vx = Math.max(320, Math.abs(b.vx) * 0.9);
+        } else {
+          b.x = width - b.hw - 8;
+          b.vx = -Math.max(320, Math.abs(b.vx) * 0.9);
+        }
+        b.vy = Math.min(b.vy, -140);
+        b.sleeping = false;
+        b.sleepFrames = 0;
+        updateCache(b);
+        el.style.transform = `translate3d(${b.x - b.rawHw}px, ${b.y - b.rawHh}px, 0) rotate(${b.angle}rad) scale(${b.scale})`;
+      }
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [activeToys, isDesktop]);
+
+  useEffect(() => {
+    onStatsRef.current = onStatsChange;
+  }, [onStatsChange]);
+
+  useEffect(() => {
+    gravityRef.current = GRAVITY_VALUES[gravityMode];
+    // Changing gravity flags the physics loop to wake the pile cleanly
+    pendingWakeRef.current = true;
+  }, [gravityMode]);
+
+  // Load saved best stack height once on desktop mount
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem("fui-toybox-best") || 0);
+      if (saved > 0 && Number.isFinite(saved)) {
+        statsRef.current.bestHeight = saved;
+        onStatsRef.current?.({ ...statsRef.current });
+      }
+    } catch {}
+  }, []);
+
+  const spawnRipple = (x: number, y: number) => {
+    const id = Date.now() + Math.random();
+    setRipples((prev) => [...prev.slice(-3), { id, x, y }]);
+    window.setTimeout(() => {
+      setRipples((prev) => prev.filter((r) => r.id !== id));
+    }, 520);
+  };
+
+  const triggerBlastAt = (cx: number, cy: number, radius = 280, power = 760) => {
+    const bodies = bodiesRef.current;
+    if (!bodies.length) return;
+    spawnRipple(cx, cy);
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      const dx = b.x - cx;
+      const dy = b.y - cy;
+      const dist = Math.hypot(dx, dy);
+      if (dist < radius) {
+        const falloff = 1 - dist / radius;
+        const mag = falloff * power;
+        const invDist = dist > 0.01 ? 1 / dist : 0;
+        b.vx += dx * invDist * mag * 0.72 + (Math.random() - 0.5) * 90;
+        b.vy -= Math.abs(dy * invDist * mag * 0.55) + mag * 0.85 + 120;
+        b.va += (dx >= 0 ? 1 : -1) * falloff * (2.2 + Math.random() * 2.5);
+        b.sleeping = false;
+        b.sleepFrames = 0;
+      }
+    }
+    throwActiveRef.current = true;
+  };
+
+  // Only mount the interactive physics toybox on desktop viewports (>= 1024px)
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => {
+      setIsDesktop(mq.matches);
+      if (!mq.matches) {
+        setReady(false);
+        dragRef.current = null;
+        setDraggingIdx(null);
+      }
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const measureAndSeed = (width: number, height: number, dropFromAbove: boolean) => {
-    const safeW = Math.max(320, width);
+    const safeW = Math.max(960, width);
     const padX = 16;
+    const padTop = 10;
+    const padBottom = 10;
     const gap = 8;
-    const floorY = height - 8;
+    const floorY = height - padBottom;
 
-    const dims = TOY_DEFS.map((toy, i) => {
+    const rawDims = activeToysRef.current.map((toy, i) => {
       const el = elRefs.current[i];
       const rawW = el && el.offsetWidth > 0 ? el.offsetWidth : 60;
       const rawH = el && el.offsetHeight > 0 ? el.offsetHeight : 28;
-      const scale = toy.scale ?? 1;
-      return { rawW, rawH, scale, w: rawW * scale, h: rawH * scale, circle: Boolean(toy.circle) };
+      return { rawW, rawH, baseScale: toy.scale ?? 1, circle: Boolean(toy.circle) };
     });
 
-    // Skyline heightmap (1px buckets) packs varied sizes flush from bottom up — zero floating gaps!
-    const mapW = Math.ceil(safeW);
-    const skyline = new Float32Array(mapW);
-    skyline.fill(floorY);
+    const packSkyline = (fitFactor: number) => {
+      const mapW = Math.ceil(safeW);
+      const skyline = new Float32Array(mapW);
+      skyline.fill(floorY);
+      let cursorX = padX;
+      let maxOverflow = 0;
+      const placed: {
+        rawW: number;
+        rawH: number;
+        scale: number;
+        w: number;
+        h: number;
+        x: number;
+        baseBottomY: number;
+        circle: boolean;
+      }[] = [];
 
-    let cursorX = padX;
-    const bodies: Body[] = [];
+      for (let i = 0; i < rawDims.length; i++) {
+        const { rawW, rawH, baseScale, circle } = rawDims[i];
+        const scale = baseScale * fitFactor;
+        const w = rawW * scale;
+        const h = rawH * scale;
+        const hw = w * 0.5;
+        const hh = h * 0.5;
 
-    for (let i = 0; i < dims.length; i++) {
-      const { rawW, rawH, scale, w, h, circle } = dims[i];
-      const hw = w * 0.5;
-      const hh = h * 0.5;
-      const area = Math.max(300, w * h);
+        if (cursorX + w > safeW - padX && cursorX > padX) {
+          cursorX = padX;
+        }
+
+        const x = Math.min(safeW - hw - padX, Math.max(hw + padX, cursorX + hw));
+        const startX = Math.max(0, Math.min(mapW - 1, Math.floor(x - hw)));
+        const endX = Math.max(startX + 1, Math.min(mapW, Math.ceil(x + hw)));
+        let supportY = floorY;
+        for (let sx = startX; sx < endX; sx++) {
+          if (skyline[sx] < supportY) supportY = skyline[sx];
+        }
+
+        const baseBottomY = supportY - hh;
+        const topEdge = baseBottomY - hh;
+        if (topEdge < padTop) {
+          maxOverflow = Math.max(maxOverflow, padTop - topEdge);
+        }
+
+        const topY = baseBottomY - hh - gap;
+        for (let sx = startX; sx < endX; sx++) {
+          skyline[sx] = topY;
+        }
+
+        placed.push({ rawW, rawH, scale, w, h, x, baseBottomY, circle });
+        cursorX += w + gap;
+      }
+
+      return { placed, maxOverflow };
+    };
+
+    // Shrink uniformly if needed so every single piece fits comfortably inside the stage with zero ceiling pile-up
+    let fitFactor = 1;
+    let pack = packSkyline(fitFactor);
+    for (let attempt = 0; attempt < 8 && pack.maxOverflow > 0; attempt++) {
+      fitFactor *= 0.9;
+      pack = packSkyline(fitFactor);
+    }
+
+    const bodies: Body[] = pack.placed.map((p, i) => {
+      const hw = p.w * 0.5;
+      const hh = p.h * 0.5;
+      const area = Math.max(300, p.w * p.h);
       const mass = area / 1100;
-      const inertia = (mass * (w * w + h * h)) / 12;
-
-      if (cursorX + w > safeW - padX && cursorX > padX) {
-        cursorX = padX;
-      }
-
-      const x = Math.min(safeW - hw - padX, Math.max(hw + padX, cursorX + hw));
-      const startX = Math.max(0, Math.min(mapW - 1, Math.floor(x - hw)));
-      const endX = Math.max(startX + 1, Math.min(mapW, Math.ceil(x + hw)));
-      let supportY = floorY;
-      for (let sx = startX; sx < endX; sx++) {
-        if (skyline[sx] < supportY) supportY = skyline[sx];
-      }
-
-      const baseBottomY = supportY - hh;
+      const inertia = (mass * (p.w * p.w + p.h * p.h)) / 12;
       const y = dropFromAbove
-        ? Math.max(hh + 12, baseBottomY - (90 + ((i * 41) % 140)))
-        : baseBottomY;
-
-      // Update skyline across placed span so subsequent pieces rest solidly right on top
-      const topY = Math.max(hh + 8, baseBottomY - hh - gap);
-      for (let sx = startX; sx < endX; sx++) {
-        skyline[sx] = topY;
-      }
+        ? Math.max(hh + padTop, p.baseBottomY - (40 + ((i * 23) % 70)))
+        : p.baseBottomY;
 
       const body: Body = {
-        x,
+        x: p.x,
         y,
-        vx: dropFromAbove ? (((i * 29) % 100) / 100 - 0.5) * 80 : 0,
+        vx: dropFromAbove ? (((i * 29) % 100) / 100 - 0.5) * 70 : 0,
         vy: 0,
-        angle: dropFromAbove ? (((i * 43) % 100) / 100 - 0.5) * 0.22 : 0,
+        angle: dropFromAbove ? (((i * 43) % 100) / 100 - 0.5) * 0.16 : 0,
         va: 0,
-        rawHw: rawW * 0.5,
-        rawHh: rawH * 0.5,
-        scale,
+        rawHw: p.rawW * 0.5,
+        rawHh: p.rawH * 0.5,
+        scale: p.scale,
         hw,
         hh,
         br: Math.hypot(hw, hh) + GAP_PAD,
         mass,
         invMass: 1 / mass,
         invInertia: 1 / inertia,
-        circle,
+        circle: p.circle,
         c: 1,
         s: 0,
         minX: 0,
@@ -857,33 +1197,46 @@ export function FooterToybox({
         containInBounds(body, safeW, height, 0, 0.72, true);
       }
       updateCache(body);
-      bodies.push(body);
+      return body;
+    });
 
-      cursorX += w + gap;
+    if (!dropFromAbove) {
+      resolveOverlaps(bodies, safeW, height, 24);
     }
 
     bodiesRef.current = bodies;
   };
 
   useEffect(() => {
-    if (resetSignal === 0) return;
-    engagedRef.current = true;
-    sleepRef.current = 0;
-    lastInteractionRef.current = performance.now();
+    if (!isDesktop || resetSignal === 0) return;
+    statsRef.current = {
+      ...statsRef.current,
+      hits: 0,
+    };
+    throwActiveRef.current = false;
     measureAndSeed(sizeRef.current.width, sizeRef.current.height, true);
-  }, [resetSignal]);
+    onStatsRef.current?.({ ...statsRef.current });
+  }, [resetSignal, isDesktop]);
 
   useEffect(() => {
+    if (!isDesktop || blastSignal === 0) return;
+    triggerBlastAt(sizeRef.current.width * 0.5, sizeRef.current.height - 24, 560, 820);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blastSignal, isDesktop]);
+
+  useEffect(() => {
+    if (!isDesktop) return;
     const container = containerRef.current;
     if (!container) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let engaged = false;
 
     const measureContainer = () => {
       const rect = container.getBoundingClientRect();
       sizeRef.current = {
-        width: Math.max(320, rect.width),
-        height: Math.max(600, rect.height),
+        width: Math.max(960, rect.width),
+        height: Math.max(260, rect.height),
       };
     };
 
@@ -900,7 +1253,12 @@ export function FooterToybox({
     const seedCalm = () => {
       measureContainer();
       measureAndSeed(sizeRef.current.width, sizeRef.current.height, false);
-      sleepRef.current = 60;
+      const h = computeStackHeight(bodiesRef.current, sizeRef.current.height);
+      statsRef.current.stackHeight = h;
+      if (statsRef.current.bestHeight === 0 && h > 0) {
+        statsRef.current.bestHeight = h;
+      }
+      onStatsRef.current?.({ ...statsRef.current });
       paint();
     };
 
@@ -909,11 +1267,10 @@ export function FooterToybox({
       setReady(true);
     });
 
-    // Re-seat calmly once web fonts finish loading if the user hasn't interacted yet
     let cancelled = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
       document.fonts.ready.then(() => {
-        if (!cancelled && !engagedRef.current && !dragRef.current) {
+        if (!cancelled && !engaged && !dragRef.current) {
           seedCalm();
         }
       });
@@ -924,74 +1281,17 @@ export function FooterToybox({
       const prevH = sizeRef.current.height;
       measureContainer();
       const { width, height } = sizeRef.current;
-      if (!engagedRef.current && (Math.abs(width - prevW) > 12 || Math.abs(height - prevH) > 12)) {
+      if (!engaged && (Math.abs(width - prevW) > 12 || Math.abs(height - prevH) > 12)) {
         seedCalm();
         return;
       }
       for (const b of bodiesRef.current) {
-        containInBounds(b, width, height, 0.22, 0.72, true);
+        containInBounds(b, width, height, 0.18, 0.72, true);
         updateCache(b);
       }
       paint();
     });
     ro.observe(container);
-
-    const onScroll = () => {
-      lastScrollRef.current = performance.now();
-    };
-
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const cur = cursorRef.current;
-      if (cur.active) {
-        cur.prevX = cur.x;
-        cur.prevY = cur.y;
-      } else {
-        cur.prevX = x;
-        cur.prevY = y;
-      }
-      cur.x = x;
-      cur.y = y;
-      cur.active = true;
-
-      // Ignore synthetic pointermove events triggered while the user is simply scrolling the page
-      if (performance.now() - lastScrollRef.current < 160) return;
-
-      if (!dragRef.current && !reducedMotion) {
-        const dvx = x - cur.prevX;
-        const dvy = y - cur.prevY;
-        const speed = Math.hypot(dvx, dvy);
-        if (speed > 2.2) {
-          let woke = false;
-          for (const b of bodiesRef.current) {
-            const dx = b.x - x;
-            const dy = b.y - y;
-            const dist = Math.hypot(dx, dy);
-            const reach = b.br + 36;
-            if (dist > 0.01 && dist < reach) {
-              const factor = (1 - dist / reach) * Math.min(180, speed * 11) * Math.min(1.2, b.invMass);
-              b.vx += (dx / dist) * factor + dvx * 2.0;
-              b.vy += (dy / dist) * factor + dvy * 1.4;
-              b.va += ((dx * dvy - dy * dvx) / 16000) * 1.0;
-              b.sleeping = false;
-              b.sleepFrames = 0;
-              woke = true;
-            }
-          }
-          if (woke) {
-            engagedRef.current = true;
-            sleepRef.current = 0;
-            lastInteractionRef.current = performance.now();
-          }
-        }
-      }
-    };
-
-    const onPointerLeave = () => {
-      cursorRef.current.active = false;
-    };
 
     const onClick = (e: MouseEvent) => {
       if (reducedMotion || dragRef.current) return;
@@ -1000,31 +1300,10 @@ export function FooterToybox({
       const rect = container.getBoundingClientRect();
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
-      let woke = false;
-      for (const b of bodiesRef.current) {
-        const dx = b.x - cx;
-        const dy = b.y - cy;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 210) {
-          const strength = (1 - dist / 210) * 400;
-          b.vy -= strength + 120;
-          b.vx += (dx / (dist || 1)) * strength * 0.45;
-          b.va += (Math.random() - 0.5) * 2.8;
-          b.sleeping = false;
-          b.sleepFrames = 0;
-          woke = true;
-        }
-      }
-      if (woke) {
-        engagedRef.current = true;
-        sleepRef.current = 0;
-        lastInteractionRef.current = performance.now();
-      }
+      engaged = true;
+      triggerBlastAt(cx, cy, 290, 740);
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    container.addEventListener("pointermove", onPointerMove, { passive: true });
-    container.addEventListener("pointerleave", onPointerLeave);
     container.addEventListener("click", onClick);
 
     let visible = true;
@@ -1038,16 +1317,13 @@ export function FooterToybox({
 
     let raf = 0;
     let last = performance.now();
-    const gravity = 1850;
-    const restitution = 0.16;
-    const floorFriction = 0.62;
-    const pairFriction = 0.64;
-    const airDamping = 0.975;
-    const substeps = 2;
-    const velIters = 3;
-    const posIters = 4;
-    const SETTLE_START_SEC = 0.7;
-    const SETTLE_HARD_SEC = 1.35;
+    const restitution = 0.18;
+    const floorFriction = 0.78;
+    const pairFriction = 0.68;
+    const airDamping = 0.996;
+    const angDamping = 0.965;
+    const substeps = 4;
+    const velIters = 6;
 
     const step = (now: number) => {
       raf = requestAnimationFrame(step);
@@ -1062,9 +1338,16 @@ export function FooterToybox({
       const bodies = bodiesRef.current;
       if (!bodies.length) return;
       const drag = dragRef.current;
+      const gravity = gravityRef.current;
 
-      // Auto-sleep settled piles so scroll & compositor stay at 0% idle CPU
-      let idleSec = 0;
+      if (pendingWakeRef.current) {
+        pendingWakeRef.current = false;
+        for (let i = 0; i < bodies.length; i++) {
+          bodies[i].sleeping = false;
+          bodies[i].sleepFrames = 0;
+        }
+      }
+
       if (!drag) {
         let anyAwake = false;
         for (let i = 0; i < bodies.length; i++) {
@@ -1074,42 +1357,16 @@ export function FooterToybox({
           }
         }
         if (!anyAwake) return;
-
-        idleSec = (now - lastInteractionRef.current) / 1000;
-        // Guaranteed full stabilization within ~1.35s after the user stops moving components
-        if (idleSec >= SETTLE_HARD_SEC) {
-          for (let i = 0; i < bodies.length; i++) {
-            const b = bodies[i];
-            if (!b.sleeping) {
-              b.vx = 0;
-              b.vy = 0;
-              b.va = 0;
-              b.sleeping = true;
-              b.sleepFrames = 60;
-              containInBounds(b, sizeRef.current.width, sizeRef.current.height, 0, floorFriction, true);
-              updateCache(b);
-            }
-          }
-          paint();
-          return;
-        }
       } else {
-        sleepRef.current = 0;
-        lastInteractionRef.current = now;
+        engaged = true;
       }
-
-      // Smooth progressive settle brake between 0.7s and 1.35s idle
-      const brake =
-        !drag && idleSec > SETTLE_START_SEC
-          ? Math.min(1, (idleSec - SETTLE_START_SEC) / (SETTLE_HARD_SEC - SETTLE_START_SEC))
-          : 0;
-      const stepDamping = airDamping * (1 - brake * 0.16);
-      const angDamping = 0.86 * (1 - brake * 0.25);
 
       const dt = fullDt / substeps;
       const { width, height } = sizeRef.current;
+      let hitThisFrame = false;
 
       for (let sub = 0; sub < substeps; sub++) {
+        // 1. Integrate velocities & positions like solid rocks under gravity
         for (let i = 0; i < bodies.length; i++) {
           const b = bodies[i];
           if ((drag && drag.idx === i) || b.sleeping) {
@@ -1117,9 +1374,8 @@ export function FooterToybox({
             continue;
           }
           b.vy += gravity * dt;
-          b.vx *= stepDamping;
-          // Damp upward bounce strongly while letting downward gravity finish landing cleanly
-          b.vy *= b.vy < 0 ? Math.min(0.97, stepDamping) : 0.985;
+          b.vx *= airDamping;
+          b.vy *= airDamping;
           b.va *= angDamping;
 
           b.x += b.vx * dt;
@@ -1131,6 +1387,7 @@ export function FooterToybox({
           updateCache(b);
         }
 
+        // 2. Sequential impulse solver with real rotational torque & friction
         for (let iter = 0; iter < velIters; iter++) {
           for (let i = 0; i < bodies.length; i++) {
             const a = bodies[i];
@@ -1164,15 +1421,21 @@ export function FooterToybox({
               const velAlongNormal = rvx * hit.nx + rvy * hit.ny;
               if (velAlongNormal > 0) continue;
 
-              // Wake a sleeping neighbor only on a genuine moving impact
-              if (Math.abs(velAlongNormal) > 45) {
+              // Wake resting rocks on realistic knock impacts so piles tumble & re-settle naturally
+              const impactSpeed = Math.abs(velAlongNormal);
+              if (impactSpeed > 22) {
                 if (a.sleeping && drag?.idx !== i) {
                   a.sleeping = false;
                   a.sleepFrames = 0;
+                  wakeNeighbors(bodies, i);
                 }
                 if (b.sleeping && drag?.idx !== j) {
                   b.sleeping = false;
                   b.sleepFrames = 0;
+                  wakeNeighbors(bodies, j);
+                }
+                if (iter === 0 && throwActiveRef.current && impactSpeed > 180) {
+                  hitThisFrame = true;
                 }
               }
 
@@ -1180,7 +1443,7 @@ export function FooterToybox({
               const rBCrossN = rBx * hit.ny - rBy * hit.nx;
               const denom = invMSum + rACrossN * rACrossN * invIA + rBCrossN * rBCrossN * invIB;
 
-              const e = Math.abs(velAlongNormal) < 70 ? 0 : restitution;
+              const e = impactSpeed < 55 ? 0 : restitution;
               const jImp = (-(1 + e) * velAlongNormal) / denom;
               const ix = jImp * hit.nx;
               const iy = jImp * hit.ny;
@@ -1188,14 +1451,15 @@ export function FooterToybox({
               if (!aPinned) {
                 a.vx -= ix * invMA;
                 a.vy -= iy * invMA;
-                a.va -= rACrossN * jImp * invIA * 0.5;
+                a.va -= rACrossN * jImp * invIA * 0.85;
               }
               if (!bPinned) {
                 b.vx += ix * invMB;
                 b.vy += iy * invMB;
-                b.va += rBCrossN * jImp * invIB * 0.5;
+                b.va += rBCrossN * jImp * invIB * 0.85;
               }
 
+              // Tangential rock friction (causes realistic tipping, sliding, and rolling)
               let tx = rvx - velAlongNormal * hit.nx;
               let ty = rvy - velAlongNormal * hit.ny;
               const tLen = Math.hypot(tx, ty);
@@ -1215,40 +1479,56 @@ export function FooterToybox({
                 if (!aPinned) {
                   a.vx -= fx * invMA;
                   a.vy -= fy * invMA;
-                  a.va -= rACrossT * jt * invIA * 0.4;
+                  a.va -= rACrossT * jt * invIA * 0.75;
                 }
                 if (!bPinned) {
                   b.vx += fx * invMB;
                   b.vy += fy * invMB;
-                  b.va += rBCrossT * jt * invIB * 0.4;
+                  b.va += rBCrossT * jt * invIB * 0.75;
                 }
               }
             }
           }
 
           for (let i = 0; i < bodies.length; i++) {
-            containInBounds(bodies[i], width, height, restitution, floorFriction, false);
+            const b = bodies[i];
+            containInBounds(b, width, height, restitution, floorFriction, false, true);
+            const extX = b.circle ? b.hw : b.hw * Math.abs(b.c) + b.hh * Math.abs(b.s);
+            if (drag?.idx !== i) {
+              if (b.x - extX > width + 6 && b.vx > 140) {
+                b.x = -extX + 6;
+                b.vx = Math.max(300, Math.abs(b.vx) * 0.92);
+                b.vy = Math.min(b.vy, -120);
+                updateCache(b);
+                morphSlot(i, "left");
+              } else if (b.x + extX < -6 && b.vx < -140) {
+                b.x = width + extX - 6;
+                b.vx = -Math.max(300, Math.abs(b.vx) * 0.92);
+                b.vy = Math.min(b.vy, -120);
+                updateCache(b);
+                morphSlot(i, "right");
+              }
+            }
           }
         }
 
-        // Slop-damped positional projection eliminates resting stack jitter
-        for (let iter = 0; iter < posIters; iter++) {
+        // 3. Solid positional projection (prevents any rock from sinking into another)
+        for (let iter = 0; iter < 5; iter++) {
           for (let i = 0; i < bodies.length; i++) {
             const a = bodies[i];
             for (let j = i + 1; j < bodies.length; j++) {
               const b = bodies[j];
-              if (a.sleeping && b.sleeping) continue;
               const hit = collide(a, b);
-              if (!hit || hit.pen <= 0.5) continue;
+              if (!hit || hit.pen <= 0.15) continue;
 
-              const aPinned = drag?.idx === i || a.sleeping;
-              const bPinned = drag?.idx === j || b.sleeping;
+              const aPinned = drag?.idx === i;
+              const bPinned = drag?.idx === j;
               const invMA = aPinned ? 0 : a.invMass;
               const invMB = bPinned ? 0 : b.invMass;
               const sum = invMA + invMB;
               if (sum === 0) continue;
 
-              const corr = Math.max(0, hit.pen - 0.5) * 0.45;
+              const corr = Math.max(0, hit.pen - 0.15) * 0.65;
               if (!aPinned) {
                 a.x -= hit.nx * corr * (invMA / sum);
                 a.y -= hit.ny * corr * (invMA / sum);
@@ -1263,29 +1543,57 @@ export function FooterToybox({
           }
 
           for (let i = 0; i < bodies.length; i++) {
-            if (bodies[i].sleeping) continue;
-            containInBounds(bodies[i], width, height, 0, floorFriction, true);
+            containInBounds(bodies[i], width, height, 0, floorFriction, true, true);
             updateCache(bodies[i]);
           }
         }
       }
 
-      // Per-body sleep snap once motion decays below resting threshold
+      // 4. Natural per-body sleep (ONLY when truly settled & motionless)
+      let anyStillMoving = false;
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
         if ((drag && drag.idx === i) || b.sleeping) continue;
         const linSpeed = Math.hypot(b.vx, b.vy);
-        if (linSpeed < 24 && Math.abs(b.va) < 0.3) {
+        if (linSpeed < 16 && Math.abs(b.va) < 0.22) {
           b.sleepFrames++;
-          if (b.sleepFrames > 10) {
+          if (b.sleepFrames > 20) {
             b.vx = 0;
             b.vy = 0;
             b.va = 0;
             b.sleeping = true;
+          } else {
+            anyStillMoving = true;
           }
         } else {
           b.sleepFrames = 0;
+          anyStillMoving = true;
         }
+      }
+
+      if (!anyStillMoving && !drag) {
+        throwActiveRef.current = false;
+      }
+
+      // 5. Update live game HUD stats (throttled ~12fps so React stays super light)
+      if (hitThisFrame && now - lastHitTimeRef.current > 90) {
+        lastHitTimeRef.current = now;
+        statsRef.current.hits += 1;
+        setFlashHit(true);
+        window.setTimeout(() => setFlashHit(false), 120);
+      }
+
+      if (now - lastStatsPushRef.current > 85 || (!anyStillMoving && !drag)) {
+        lastStatsPushRef.current = now;
+        const stackHeight = computeStackHeight(bodies, height);
+        statsRef.current.stackHeight = stackHeight;
+        if (stackHeight > statsRef.current.bestHeight) {
+          statsRef.current.bestHeight = stackHeight;
+          try {
+            localStorage.setItem("fui-toybox-best", String(stackHeight));
+          } catch {}
+        }
+        onStatsRef.current?.({ ...statsRef.current });
       }
 
       paint();
@@ -1299,12 +1607,10 @@ export function FooterToybox({
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      container.removeEventListener("pointermove", onPointerMove);
-      container.removeEventListener("pointerleave", onPointerLeave);
       container.removeEventListener("click", onClick);
     };
-  }, [containerRef]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [containerRef, isDesktop]);
 
   const onItemPointerDown = (idx: number) => (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
@@ -1314,26 +1620,22 @@ export function FooterToybox({
     const rect = container.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
+    const now = performance.now();
     e.currentTarget.setPointerCapture(e.pointerId);
     dragRef.current = {
       idx,
       pointerId: e.pointerId,
       offsetX: b.x - px,
       offsetY: b.y - py,
-      lastX: px,
-      lastY: py,
-      lastT: performance.now(),
-      vx: 0,
-      vy: 0,
+      samples: [{ x: px, y: py, t: now }],
     };
     b.vx = 0;
     b.vy = 0;
     b.va = 0;
     b.sleeping = false;
     b.sleepFrames = 0;
-    engagedRef.current = true;
-    sleepRef.current = 0;
-    lastInteractionRef.current = performance.now();
+    // Wake everything resting above this rock so pulling it out drops the pile naturally!
+    wakeNeighbors(bodiesRef.current, idx);
     setDraggingIdx(idx);
   };
 
@@ -1346,45 +1648,77 @@ export function FooterToybox({
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
     const now = performance.now();
-    const dt = Math.max(0.008, (now - drag.lastT) / 1000);
-    drag.vx = (px - drag.lastX) / dt;
-    drag.vy = (py - drag.lastY) / dt;
-    drag.lastX = px;
-    drag.lastY = py;
-    drag.lastT = now;
+
+    // Rolling 100ms velocity buffer for crisp, natural rock throws
+    drag.samples.push({ x: px, y: py, t: now });
+    while (drag.samples.length > 6 || (drag.samples.length > 2 && now - drag.samples[0].t > 100)) {
+      drag.samples.shift();
+    }
+
+    const first = drag.samples[0];
+    const dt = Math.max(0.016, (now - first.t) / 1000);
+    const liveVx = (px - first.x) / dt;
+
     b.x = Math.min(sizeRef.current.width - b.hw - 6, Math.max(b.hw + 6, px + drag.offsetX));
     b.y = Math.min(sizeRef.current.height - b.hh - 6, Math.max(b.hh + 6, py + drag.offsetY));
-    b.angle = Math.max(-0.4, Math.min(0.4, drag.vx * 0.00024));
+    b.angle = Math.max(-0.35, Math.min(0.35, liveVx * 0.0002));
     b.sleeping = false;
     b.sleepFrames = 0;
     updateCache(b);
-    // Wake sleeping neighbors brushed directly by the dragged component
-    const bodies = bodiesRef.current;
-    for (let j = 0; j < bodies.length; j++) {
-      if (j === idx || !bodies[j].sleeping) continue;
-      const nb = bodies[j];
-      if (Math.hypot(nb.x - b.x, nb.y - b.y) < b.br + nb.br + 4) {
-        nb.sleeping = false;
-        nb.sleepFrames = 0;
-      }
-    }
-    sleepRef.current = 0;
-    lastInteractionRef.current = now;
+    wakeNeighbors(bodiesRef.current, idx);
+    resolveOverlaps(bodiesRef.current, sizeRef.current.width, sizeRef.current.height, 4, idx);
   };
 
   const endDrag = (idx: number) => (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     const b = bodiesRef.current[idx];
     if (!drag || drag.idx !== idx || drag.pointerId !== e.pointerId) return;
+
+    const now = performance.now();
+    const first = drag.samples[0];
+    const last = drag.samples[drag.samples.length - 1];
+    const stale = now - last.t > 110;
+    const dt = Math.max(0.016, (last.t - first.t) / 1000);
+    const vx = stale ? 0 : (last.x - first.x) / dt;
+    const vy = stale ? 0 : (last.y - first.y) / dt;
+
     if (b) {
-      b.vx = Math.max(-950, Math.min(950, drag.vx * 0.72));
-      b.vy = Math.max(-950, Math.min(950, drag.vy * 0.72));
-      b.va = Math.max(-3.6, Math.min(3.6, drag.vx * 0.002));
+      b.vx = Math.max(-1350, Math.min(1350, vx * 0.88));
+      b.vy = Math.max(-1350, Math.min(1350, vy * 0.88));
+      b.va = Math.max(-6, Math.min(6, vx * 0.0032));
+      b.sleeping = false;
+      b.sleepFrames = 0;
+      wakeNeighbors(bodiesRef.current, idx);
+
+      // Instant wrap & morph if released right at either side edge
+      const { width } = sizeRef.current;
+      const extX = b.circle ? b.hw : b.hw * Math.abs(b.c) + b.hh * Math.abs(b.s);
+      if (b.x + extX >= width - 4 && b.vx > 180) {
+        b.x = -extX + 6;
+        b.vx = Math.max(320, Math.abs(b.vx) * 0.92);
+        updateCache(b);
+        morphSlot(idx, "left");
+      } else if (b.x - extX <= 4 && b.vx < -180) {
+        b.x = width + extX - 6;
+        b.vx = -Math.max(320, Math.abs(b.vx) * 0.92);
+        updateCache(b);
+        morphSlot(idx, "right");
+      }
     }
-    lastInteractionRef.current = performance.now();
+
+    if (Math.hypot(vx, vy) > 120) {
+      statsRef.current.throws += 1;
+      throwActiveRef.current = true;
+      onStatsRef.current?.({ ...statsRef.current });
+    }
+
     dragRef.current = null;
     setDraggingIdx(null);
   };
+
+  if (!isDesktop) {
+    return null;
+  }
 
   return (
     <div
@@ -1392,12 +1726,36 @@ export function FooterToybox({
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-0 z-10 overflow-hidden transition-opacity duration-300",
-        ready ? "opacity-100" : "opacity-0"
+        ready ? "opacity-100" : "opacity-0",
+        flashHit && "ring-1 ring-inset ring-primary/30"
       )}
     >
-      {TOY_DEFS.map((toy, idx) => (
+      {/* Click / Blast shockwave rings */}
+      {ripples.map((r) => (
+        <span
+          key={r.id}
+          className="pointer-events-none absolute z-20 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary/60 animate-ping"
+          style={{ left: `${r.x}px`, top: `${r.y}px` }}
+        />
+      ))}
+
+      {/* Left & Right Wrap-Portal Edge Guides */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-0 w-1.5 transition-colors duration-200",
+          portalFlash === "left" ? "bg-primary/60" : "border-r border-dashed border-primary/25"
+        )}
+      />
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-y-0 right-0 w-1.5 transition-colors duration-200",
+          portalFlash === "right" ? "bg-primary/60" : "border-l border-dashed border-primary/25"
+        )}
+      />
+
+      {activeToys.map((toy, idx) => (
         <div
-          key={toy.id}
+          key={`${idx}-${toy.id}`}
           ref={(node) => {
             elRefs.current[idx] = node;
           }}
@@ -1406,8 +1764,12 @@ export function FooterToybox({
           onPointerUp={endDrag(idx)}
           onPointerCancel={endDrag(idx)}
           className={cn(
-            "pointer-events-auto absolute left-0 top-0 select-none will-change-transform",
-            draggingIdx === idx ? "touch-none cursor-grabbing z-30" : "touch-pan-y cursor-grab"
+            "pointer-events-auto absolute left-0 top-0 select-none will-change-transform rounded-lg",
+            draggingIdx === idx
+              ? "touch-none cursor-grabbing z-30 ring-2 ring-primary"
+              : morphedIdx === idx
+              ? "touch-pan-y cursor-grab z-20 ring-2 ring-primary/70"
+              : "touch-pan-y cursor-grab hover:z-20"
           )}
         >
           {renderToyVisual(toy)}

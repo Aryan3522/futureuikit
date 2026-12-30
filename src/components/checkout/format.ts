@@ -9,6 +9,17 @@ export function formatINR(paise: number): string {
   }).format(rupees);
 }
 
+export function formatUSD(cents: number): string {
+  const dollars = cents / 100;
+  const hasFraction = !Number.isInteger(dollars);
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: hasFraction ? 2 : 0,
+  }).format(dollars);
+}
+
 /**
  * Computes the UTC 1-year expiry matching backend `testAccess` logic
  * (handles Feb 29 leap-year rollover safely).

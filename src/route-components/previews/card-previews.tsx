@@ -87,10 +87,9 @@ export const StandardCardPreview: React.FC = () => {
   const [theme, setTheme] = React.useState<CardTheme>("default");
   const [shape, setShape] = React.useState<CardShape>("default");
   const [spacing, setSpacing] = React.useState<CardSpacing>("default");
-  const [shadow, setShadow] = React.useState<"default" | "none" | "xxs" | "xs" | "sm" | "md" | "lg" | "xl" | "xxl">("default");
 
   const renderCardContent = () => {
-    const cardProps = { variant: stylingVariant, color: previewColor, theme, shape, spacing, shadow, layout };
+    const cardProps = { variant: stylingVariant, color: previewColor, theme, shape, spacing, layout };
     switch (layout) {
       case "media":
         return (
@@ -258,15 +257,6 @@ export const StandardCardPreview: React.FC = () => {
               {(["default", "2x", "4x", "6x", "8x"] as CardSpacing[]).map(s => (
                 <button key={s} onClick={() => setSpacing(s)}
                   className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", spacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shadow</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "none", "xxs", "xs", "sm", "md", "lg", "xl", "xxl"] as const).map(s => (
-                <button key={s} onClick={() => setShadow(s)}
-                  className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", shadow === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
               ))}
             </div>
           </div>

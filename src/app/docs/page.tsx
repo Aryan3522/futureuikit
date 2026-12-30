@@ -275,9 +275,13 @@ export default function DocsPage() {
                     <span>Flagship Premium</span>
                   </CardTitle>
                   <CardDescription className="text-[15px] text-foreground/80 leading-relaxed">
-                    Complex modules—AI Chat, Kanban, Workflow Builder, Rich Text Editor, and 3D WebGL scenes—previewable in the{" "}
+                    Complex modules—AI Chat, Kanban, Workflow Builder, Rich Text Editor, and 3D WebGL scenes—available as one-time individual licenses or a yearly all-access pass (no auto-renewal) with verified receipts and dashboard tokens. Browse in{" "}
                     <Link href="/components" className="text-foreground font-medium underline underline-offset-4">
                       Components Gallery
+                    </Link>{" "}
+                    or view{" "}
+                    <Link href="/refunds" className="text-foreground font-medium underline underline-offset-4">
+                      Refund policy
                     </Link>
                     .
                   </CardDescription>

@@ -2,8 +2,8 @@
 
 [![npm version](https://img.shields.io/npm/v/futureuikit?color=%236366f1&label=npm&style=flat-square)](https://www.npmjs.com/package/futureuikit)
 [![npm downloads](https://img.shields.io/npm/dm/futureuikit?color=%236366f1&style=flat-square)](https://www.npmjs.com/package/futureuikit)
-[![license](https://img.shields.io/npm/l/futureuikit?color=%236366f1&style=flat-square)](https://github.com/Aryan3522/future-ui/blob/main/LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/Aryan3522/future-ui?color=%236366f1&style=flat-square)](https://github.com/Aryan3522/future-ui/stargazers)
+[![license](https://img.shields.io/npm/l/futureuikit?color=%236366f1&style=flat-square)](https://github.com/Aryan3522/futureuikit/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Aryan3522/future-ui?color=%236366f1&style=flat-square)](https://github.com/Aryan3522/futureuikit/stargazers)
 
 **Future UI** is an open-source CLI-powered component library built specifically for **Next.js 16** and **React 19**. Each component is crafted with **Framer Motion**, **Tailwind CSS 4**, and **Radix UI** — delivering cinematic animations, glassmorphism, and a seamless dark/light theme system out of the box.
 
@@ -17,7 +17,7 @@
 - 🌗 **Theme-adaptive** — Full dark/light mode support using CSS variables
 - ⚡ **CLI-powered** — Install individual components directly into your codebase (zero runtime bundle)
 - 🔒 **Zero lock-in** — You own the code. No runtime dependency on Future UI after install
-- 🧩 **91+ free components** — Buttons, loaders, cards, particles, calendars, error pages, and more
+- 🧩 **91 free components** — Buttons, loaders, cards, calendars, forms, navigation, error pages, and more (+ **21 Premium** flagship modules)
 - 🏗️ **App Router ready** — Built for Next.js 16 App Router
 
 ---
@@ -80,7 +80,7 @@ The CLI will:
 
 ## 📦 Available Components
 
-### Free Registry Components (91 + 304+ Icons)
+### Free Registry Components (95 + 303+ Icons)
 
 | Slug | Component | Category |
 |------|-----------|----------|
@@ -88,6 +88,7 @@ The CLI will:
 | `alert` | Alert | UI |
 | `alert-dialog` | Alert Dialog | Feedback |
 | `aspect-ratio` | Aspect Ratio | Layout |
+| `automation-pipeline` | Automation Pipeline | UI |
 | `avatar` | Avatar | UI |
 | `badge` | Badge | Display |
 | `basic-card` | Basic Card | Display |
@@ -123,6 +124,7 @@ The CLI will:
 | `highlighter` | Highlighter | Typography |
 | `hover-card` | Hover Card | Navigation |
 | `hover-glare-card` | Hover Glare Card | Display |
+| `icon-wave` | Icon Wave | UI |
 | `infinite-slider` | Infinite Carousel Slider | Display |
 | `input` | Input | UI |
 | `input-otp` | Input Otp | Form |
@@ -143,6 +145,7 @@ The CLI will:
 | `pricing` | Pricing | Layout |
 | `primary` | Primary Button | Form |
 | `progress` | Progress | UI |
+| `puzzle-game` | Puzzle Game | UI |
 | `radio-group` | Radio Group | Form |
 | `resizable` | Resizable | Layout |
 | `scroll-area` | Scroll Area | Layout |
@@ -166,6 +169,7 @@ The CLI will:
 | `tabs` | Tabs | UI |
 | `testimonials` | Testimonials | Layout |
 | `text-3d-flip` | Text 3d Flip | Typography |
+| `text-editor` | Text Editor | UI |
 | `text-system` | Typography System | Typography |
 | `textarea` | Textarea | UI |
 | `theme-toggle` | Theme Toggle | Utility |
@@ -230,8 +234,8 @@ npm install framer-motion lucide-react
 To run the Future UI website locally:
 
 ```bash
-git clone https://github.com/Aryan3522/future-ui.git
-cd future-ui
+git clone https://github.com/Aryan3522/futureuikit.git
+cd futureuikit
 npm install
 npm run dev
 ```
@@ -249,6 +253,7 @@ Usage:
   npx futureuikit list [options]
 
 Options:
+  --token <token>     Access token for purchased Premium components (fui_s_... or fui_y_...)
   --force             Overwrite existing component files
   --registry <url>    Use a custom component registry URL
   --version, -v       Print CLI version
@@ -264,6 +269,52 @@ You can point the CLI to a self-hosted registry:
 
 ```bash
 npx futureuikit add button --registry https://your-domain.com/api/registry
+```
+
+---
+
+## 🔐 Auth, Workspace & Manual Payments
+
+Future UI uses **Supabase Auth** (Google OAuth, email/password sign-in, and **Forgot password?** recovery via `/login` → `/auth/callback?next=/reset-password` → `/reset-password`) and a unified workspace shell across:
+
+| Route | Purpose | Access |
+| :--- | :--- | :--- |
+| `/dashboard` | Component library, Access Tokens (`?section=tokens`), Billing (`?section=billing`), Settings (`?section=preferences`) | Signed-in users |
+| `/dashboard/orders` | Customer purchase requests, UPI copy, verification submission, cancellation of unpaid requests | Signed-in users (own orders only) |
+| `/account` | Profile overview, quick shortcuts, and sign out | Signed-in users |
+| `/checkout` · `/checkout/[slug]` | Live Supabase-backed INR catalog & manual/Razorpay license checkout | Signed-in users |
+| `/admin` | Owner dashboard: team role management (`admin`, `reviewer`, `viewer`), KPIs, audit log | Protected owner only |
+| `/admin/orders` | Staff payment review queue, instructions publishing, approval, receipts, refunds | Staff (`owner` / `admin` / `reviewer` / `viewer`) |
+
+### Payment & Receipt Environment Variables
+
+```env
+# Payment mode: manual | razorpay | disabled
+PAYMENT_MODE=manual
+MANUAL_UPI_ID=your-upi-id@bank
+
+# Recommended dedicated key for encrypting access tokens (AES-256-GCM)
+ACCESS_TOKEN_ENCRYPTION_KEY=<32+-byte-random-secret>
+
+# Receipt emails via Gmail SMTP App Password (no custom domain needed)
+GMAIL_USER=your-gmail@gmail.com
+GMAIL_APP_PASSWORD=<16-char-app-password>
+
+# Optional future custom-domain option (Resend HTTP API)
+# RESEND_API_KEY=re_...
+# RECEIPT_FROM_EMAIL=Future UI <receipts@your-domain.com>
+```
+
+---
+
+## ✅ Testing & Verification
+
+```bash
+npx tsc --noEmit           # TypeScript typecheck
+npm run lint               # ESLint across the repo
+npm run test:registry      # Registry sync, 0-drift check, and e2e consumer CLI typecheck
+npm run test:payments      # Payment & session boundary tests
+node --test tests/access-tokens.test.mjs tests/manual-orders.test.mjs tests/source-access.test.mjs
 ```
 
 ---
@@ -324,6 +375,6 @@ MIT © [Aryan Hooda](https://github.com/Aryan3522)
 
 ## 🌟 Support
 
-If Future UI helped you build something cool, please give it a ⭐ on [GitHub](https://github.com/Aryan3522/future-ui) — it helps more developers discover the project!
+If Future UI helped you build something cool, please give it a ⭐ on [GitHub](https://github.com/Aryan3522/futureuikit) — it helps more developers discover the project!
 
 Built with ❤️ by [Aryan Hooda](https://github.com/Aryan3522)

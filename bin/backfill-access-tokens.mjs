@@ -87,7 +87,7 @@ const pending = [];
 
 for (const o of ordersRes.data) {
   const eligibleTest = o.mode === "test" && o.user_id === process.env.CHECKOUT_TEST_USER_ID &&
-    process.env.VERCEL_ENV !== "production" && process.env.RAZORPAY_MODE !== "live" &&
+    process.env.VERCEL_ENV !== "production" && process.env.CONTEXT !== "production" && process.env.RAZORPAY_MODE !== "live" &&
     process.env.RAZORPAY_KEY_ID?.startsWith("rzp_test_") &&
     process.env.RAZORPAY_KEY_SECRET && process.env.RAZORPAY_WEBHOOK_SECRET;
   if (o.mode !== "live" && !eligibleTest) continue;

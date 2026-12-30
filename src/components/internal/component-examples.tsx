@@ -3,6 +3,8 @@
 import React from "react";
 import { ComponentRenderer } from "@/registry/ComponentRenderer";
 import { PreviewModeProvider } from "@/route-components/preview-engine/preview-context";
+import { ProDemoPresetProvider } from "@/components/internal/pro-demos/demo-shell";
+import { isPremiumSlug } from "@/lib/site-config";
 import { componentsList } from "@/data/component-library-data";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -559,6 +561,44 @@ const SINGLE_EXAMPLE_SLUGS = new Set([
 function buildFallbackExamples(slug: string): ExampleBlock[] {
   const item = componentsList.find((c) => c.slug === slug);
   const title = item?.title ?? slug;
+  const isPro = isPremiumSlug(slug);
+
+  if (isPro) {
+    const firstProExample: ExampleBlock = {
+      title: "Indigo Accent · Modern Style",
+      subtitle: `${title} styled with Electric Indigo accent and modern glass surface.`,
+      content: (
+        <div className="w-full overflow-x-auto">
+          <ProDemoPresetProvider preset={{ color: "indigo", variant: "outline", theme: "modern", shape: "rounded" }}>
+            <PreviewModeProvider mode="showcase">
+              <ComponentRenderer slug={slug} />
+            </PreviewModeProvider>
+          </ProDemoPresetProvider>
+        </div>
+      ),
+    };
+
+    if (SINGLE_EXAMPLE_SLUGS.has(slug)) {
+      return [firstProExample];
+    }
+
+    return [
+      firstProExample,
+      {
+        title: "Emerald Accent · Brutal Theme",
+        subtitle: `${title} styled with Emerald accent and bold brutalist 4px border.`,
+        content: (
+          <div className="w-full overflow-x-auto">
+            <ProDemoPresetProvider preset={{ color: "emerald", variant: "solid", theme: "brutal", shape: "sharp" }}>
+              <PreviewModeProvider mode="showcase">
+                <ComponentRenderer slug={slug} />
+              </PreviewModeProvider>
+            </ProDemoPresetProvider>
+          </div>
+        ),
+      },
+    ];
+  }
 
   const firstExample: ExampleBlock = {
     title: "Outlined Surface Context",

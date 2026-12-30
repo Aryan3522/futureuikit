@@ -4,15 +4,17 @@ import type { LucideIcon } from "lucide-react";
 import { motion } from "framer-motion";
 import { Check, Infinity as InfinityIcon, Layers } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatINR } from "./format";
+import { formatINR, formatUSD } from "./format";
 
 export type PurchaseKind = "single" | "yearly";
+export type DisplayCurrency = "INR" | "USD";
 
 interface PlanOption {
   value: PurchaseKind;
   title: string;
   subtitle: string;
   price: number;
+  usdPrice: number;
   cadence: string;
   badge?: string;
   icon: LucideIcon;
@@ -23,7 +25,10 @@ export function PlanSelector({
   selected,
   onSelect,
   single,
+  singleUsd = 0,
   yearly,
+  yearlyUsd = 0,
+  displayCurrency = "INR",
   componentTitle,
   premiumCount,
   disabled = false,
@@ -31,7 +36,10 @@ export function PlanSelector({
   selected: PurchaseKind;
   onSelect: (kind: PurchaseKind) => void;
   single: number;
+  singleUsd?: number;
   yearly: number;
+  yearlyUsd?: number;
+  displayCurrency?: DisplayCurrency;
   componentTitle: string;
   premiumCount: number;
   disabled?: boolean;
@@ -42,9 +50,10 @@ export function PlanSelector({
     options.push({
       value: "single",
       title: "Individual component",
-      subtitle: `Permanent source access to ${componentTitle}.`,
+      subtitle: `One source delivery for ${componentTitle}.`,
       price: single,
-      cadence: "One-time · Permanent access",
+      usdPrice: singleUsd,
+      cadence: "One-time · Permanent license",
       icon: InfinityIcon,
       features: [
         `Editable source code for ${componentTitle}`,
@@ -60,6 +69,7 @@ export function PlanSelector({
       title: "Yearly premium access",
       subtitle: `Access all ${premiumCount} active premium components for one full year.`,
       price: yearly,
+      usdPrice: yearlyUsd,
       cadence: "One-time · 12 months access",
       badge: "Full catalog",
       icon: Layers,
@@ -91,7 +101,7 @@ export function PlanSelector({
             <label
               key={option.value}
               className={cn(
-                "group relative flex flex-col gap-4 rounded-2xl border p-5 sm:p-6 transition-colors duration-200 cursor-pointer select-none",
+                "group relative flex flex-col gap-4 rounded-[12px] border p-5 sm:p-6 transition-colors duration-200 cursor-pointer select-none",
                 isSelected
                   ? "border-foreground/80 bg-muted/40 dark:bg-muted/30"
                   : "border-border/80 bg-card/50 hover:border-foreground/30 hover:bg-muted/20",
@@ -109,7 +119,7 @@ export function PlanSelector({
                     mass: 0.7,
                   }}
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-px rounded-2xl ring-1 ring-primary/40"
+                  className="pointer-events-none absolute -inset-px rounded-[12px] ring-1 ring-primary/40"
                 />
               )}
 
@@ -166,12 +176,25 @@ export function PlanSelector({
                 </div>
 
                 <div className="text-right shrink-0">
-                  <div className="font-display text-xl sm:text-2xl font-semibold tracking-tight tabular-nums text-foreground">
-                    {formatINR(option.price)}
-                  </div>
-                  <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground whitespace-nowrap">
-                    INR
-                  </div>
+                  {displayCurrency === "USD" ? (
+                    <>
+                      <div className="font-display text-xl sm:text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                        {option.usdPrice > 0 ? formatUSD(option.usdPrice) : "Unavailable"}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground whitespace-nowrap tabular-nums">
+                        USD
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="font-display text-xl sm:text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                        {formatINR(option.price)}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground whitespace-nowrap tabular-nums">
+                        INR
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 

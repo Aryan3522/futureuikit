@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect } from"react";
-import { ThemeProvider } from"@/contexts/ThemeContext";
+import { useEffect } from "react";
+import { MotionConfig } from "framer-motion";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 import { Toaster } from "@/components/internal/toaster";
 import { SiteToaster } from "@/components/internal/site-toaster";
 import { SiteContextMenu } from "@/components/internal/site-context-menu";
+import { OverlayScrollbar } from "@/components/internal/overlay-scrollbar";
 
 export default function AppProviders({ children }: { children: React.ReactNode }) {
  useEffect(() => {
@@ -30,11 +32,14 @@ export default function AppProviders({ children }: { children: React.ReactNode }
  }, []);
 
  return (
- <ThemeProvider>
- {children}
- <Toaster />
- <SiteToaster />
- <SiteContextMenu />
- </ThemeProvider>
+   <MotionConfig reducedMotion="user">
+     <ThemeProvider>
+       {children}
+       <Toaster />
+       <SiteToaster />
+       <SiteContextMenu />
+       <OverlayScrollbar />
+     </ThemeProvider>
+   </MotionConfig>
  );
 }

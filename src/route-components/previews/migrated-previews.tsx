@@ -1,6 +1,7 @@
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import { IconCloudDemo } from "@/components/internal/pro-demos/pro-media-demos";
+import { IconWave, type IconWaveVariant, type IconWaveTheme, type IconWaveShape, type IconWaveSpacing } from "@/components/ui/icon-wave";
 
 import React from "react";
 import { cn } from "@/lib/utils";
@@ -1040,7 +1041,68 @@ export const MigratedPreviews = {
     );
   },
 
-  "icon-cloud": () => <PublicPremiumPreview slug="icon-cloud" />,
+  "icon-cloud": () => <IconCloudDemo />,
+
+  "icon-wave": function IconWavePreview() {
+    const [variant, setVariant] = React.useState<IconWaveVariant>("solid");
+    const [previewColor, setPreviewColor] = React.useState<any>("default");
+    const [theme, setTheme] = React.useState<IconWaveTheme>("default");
+    const [shape, setShape] = React.useState<IconWaveShape>("default");
+    const [spacing, setSpacing] = React.useState<IconWaveSpacing>("default");
+    return (
+      <PreviewContainer
+        title="Icon Wave"
+        description="An animated orbital wave of icons that pauses smoothly while hovering any icon."
+        variants={["solid", "outline", "ghost", "link"]}
+        activeVariant={variant}
+        onVariantChange={setVariant}
+        colors={DEFAULT_COLORS}
+        activeColor={previewColor}
+        onColorChange={setPreviewColor}
+        extraControls={
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Theme</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
+                  <button key={t} type="button" onClick={() => setTheme(t)}
+                    className={cn("px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap cursor-pointer", theme === t ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>{t}</button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
+                  <button key={s} type="button" onClick={() => setShape(s)}
+                    className={cn("px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap cursor-pointer", shape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>{s}</button>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
+              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
+              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
+                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
+                  <button key={sp} type="button" onClick={() => setSpacing(sp)}
+                    className={cn("px-3 py-1.5 text-xs font-medium rounded-md uppercase transition-colors whitespace-nowrap cursor-pointer", spacing === sp ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/60")}>{sp}</button>
+                ))}
+              </div>
+            </div>
+          </>
+        }
+      >
+        <IconWave
+          variant={variant}
+          color={previewColor}
+          theme={theme}
+          shape={shape}
+          spacing={spacing}
+          pauseOnHover
+          showControls
+        />
+      </PreviewContainer>
+    );
+  },
 
   "typing-animation": function TypingAnimationPreview() {
     const [previewColor, setPreviewColor] = React.useState<any>("default");

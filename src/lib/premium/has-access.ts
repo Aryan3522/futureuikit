@@ -18,8 +18,8 @@ export async function library(userId: string) {
   const admin = premiumAdmin();
   const paid = await admin.from("checkout_orders")
     .select("slug,plan_id,status,paid_at").eq("user_id", userId)
-    .in("mode", sandbox(userId) ? ["test", "live"] : ["live"])
-    .eq("status","paid").not("payment_id","is",null).not("provider_order","is",null);
+    .in("mode", sandbox(userId) ? ["test", "live", "manual"] : ["live", "manual"])
+    .eq("status","paid").not("payment_id","is",null).or("mode.eq.manual,provider_order.not.is.null");
   if (paid.error) throw paid.error;
   if (!paid.data.length) return rows;
   const catalog = await admin.from("premium_components").select("slug").eq("active",true);

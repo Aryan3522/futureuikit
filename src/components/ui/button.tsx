@@ -21,7 +21,7 @@ const buttonVariants = cva(
         solid: "border-transparent",
         outline: "border bg-transparent",
         ghost: "border-transparent bg-transparent",
-        link: "border-transparent bg-transparent underline-offset-4 hover:underline",
+        link: "border-transparent bg-transparent underline underline-offset-4 hover:opacity-80",
       },
       color: {
         default: "",

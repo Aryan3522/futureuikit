@@ -282,6 +282,9 @@ export const SelectTrigger = React.memo(React.forwardRef<HTMLButtonElement, Sele
               <PopoverPrimitive.Trigger asChild>
                 <button
                   ref={ref}
+                  type="button"
+                  role="combobox"
+                  aria-haspopup="listbox"
                   disabled={disabled}
                   className={cn(selectTriggerVariants({ variant, color, shape, size, spacing: variant === "link" ? "default" : spacing }), className)}
                   aria-expanded={open}

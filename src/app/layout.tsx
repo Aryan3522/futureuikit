@@ -231,6 +231,12 @@ export default function RootLayout({
         className="antialiased bg-background text-foreground overflow-x-clip selection:bg-primary/25"
         suppressHydrationWarning
       >
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:rounded-lg focus:border focus:border-border focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          Skip to main content
+        </a>
         <div className="fixed inset-0 noise-overlay z-100" aria-hidden="true" />
         <AppProviders>
           <div className="flex flex-col min-h-screen @container">

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, AlertCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { checkoutEnabled, live, orderMode } from "@/lib/premium/mode";
+import { purchasesEnabled, manualEnabled, live, orderMode } from "@/lib/premium/mode";
 import { checkoutUser } from "@/lib/premium/checkout-user";
 import { offers } from "@/lib/premium/checkout";
 import { library, premiumAdmin } from "@/lib/premium/has-access";
@@ -11,6 +11,7 @@ import { componentsList } from "@/data/component-library-data";
 import { getRegistryStats } from "@/lib/registry-stats";
 import { SessionSync } from "../session-sync";
 import { SourceActions } from "@/components/checkout/source-actions";
+import { ManualCheckout } from "@/components/checkout/manual-checkout";
 import { Checkout } from "./checkout";
 
 export const dynamic = "force-dynamic";
@@ -60,7 +61,7 @@ export default async function CheckoutPage({
 
   const access = await library(user.id).catch(() => null);
   const owned = Boolean(access?.some((item) => item.slug === slug));
-  const enabled = checkoutEnabled(user.id);
+  const enabled = purchasesEnabled(user.id);
   const prices =
     enabled && access
       ? await offers(user.id, slug, access).catch(() => null)
@@ -128,7 +129,7 @@ export default async function CheckoutPage({
             Purchases temporarily unavailable
           </h1>
           <p className="text-sm text-muted-foreground leading-relaxed">
-            New purchases are currently paused. Existing owners retain full access to download their components anytime.
+            New purchases are currently paused. Existing orders and remaining deliveries are available in your dashboard.
           </p>
           <div className="flex flex-col gap-2 pt-2">
             <Button asChild variant="solid" size="md" className="w-full rounded-xl">
@@ -147,7 +148,7 @@ export default async function CheckoutPage({
   }
 
   // Existing owner when purchases are disabled — retain full source access!
-  if (!enabled && owned) {
+  if (owned && (!enabled || (manualEnabled() && !prices?.yearly))) {
     return (
       <main className="flex min-h-[calc(100dvh-var(--chrome-height))] w-full items-center justify-center px-5 py-16">
         <SessionSync account={user.id} />
@@ -160,7 +161,7 @@ export default async function CheckoutPage({
               {title}
             </h1>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Your verified access remains active. View or download the source package anytime.
+              Your verified access remains active. Single purchases include one source delivery.
             </p>
           </div>
           <SourceActions slug={slug} layout="row" />
@@ -204,7 +205,9 @@ export default async function CheckoutPage({
   }
 
   const singlePrice = prices?.single ?? 0;
+  const singleUsdPrice = prices?.singleUsd ?? 0;
   const yearlyPrice = prices?.yearly ?? 0;
+  const yearlyUsdPrice = prices?.yearlyUsd ?? 0;
 
   // Component not active/available and not owned
   if (!owned && !prices?.simulated && singlePrice === 0 && yearlyPrice === 0) {
@@ -226,6 +229,58 @@ export default async function CheckoutPage({
     );
   }
 
+  if (manualEnabled()) {
+    const pending = await premiumAdmin().from("checkout_orders").select("id,slug,plan_id")
+      .eq("user_id", user.id).eq("mode", "manual").eq("status", "pending");
+    const existing = pending.data?.find(row => row.slug === slug || row.plan_id === "yearly");
+    return (
+      <main className="relative flex min-h-[calc(100dvh-var(--chrome-height))] items-center overflow-x-clip px-5 py-10 sm:px-8 sm:py-16">
+        <SessionSync account={user.id} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_38%,rgba(99,102,241,0.07),transparent_52%)]" />
+        <div className="relative mx-auto w-full max-w-[1080px]">
+          <div className="mb-8 flex items-center justify-between gap-4 border-b border-border pb-5 sm:mb-12">
+            <Link href={`/components/${slug}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <ArrowLeft className="size-4" /> Back to preview
+            </Link>
+            <span className="text-sm font-medium tracking-tight">Future UI <span className="mx-2 text-muted-foreground/50">/</span> Checkout</span>
+          </div>
+          {pending.error ? (
+            <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm">
+              We couldn’t check your orders. Refresh this page before paying.
+            </p>
+          ) : existing ? (
+            <section className="mx-auto max-w-md space-y-5 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-9">
+              <p className="text-sm font-medium text-muted-foreground">{existing.plan_id === "yearly" ? "Yearly access" : title}</p>
+              <h1 className="font-display text-3xl font-semibold tracking-tight">You have an open order</h1>
+              <p className="text-sm leading-6 text-muted-foreground">Continue payment or check verification status. If you’ve already paid, don’t pay again.</p>
+              <Button asChild variant="solid" color="default" className="h-12 w-full rounded-xl">
+                <Link href={"/dashboard/orders?q=" + existing.id}>View payment status</Link>
+              </Button>
+            </section>
+          ) : (
+            <ManualCheckout
+              key={slug + singlePrice + ":" + yearlyPrice}
+              account={user.id}
+              email={user.email ?? ""}
+              slug={slug}
+              title={title}
+              single={singlePrice}
+              singleUsd={singleUsdPrice}
+              yearly={yearlyPrice}
+              yearlyUsd={yearlyUsdPrice}
+              yearlySelected={yearlySelected}
+              premiumCount={premiumCount}
+              description={description}
+              details={details}
+              owned={owned}
+              pendingOrder={Boolean(pendingOrderId)}
+            />
+          )}
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="min-h-[calc(100dvh-var(--chrome-height))] w-full flex flex-col justify-center">
       <SessionSync account={user.id} />
@@ -239,7 +294,9 @@ export default async function CheckoutPage({
         description={description}
         details={details}
         single={singlePrice}
+        singleUsd={singleUsdPrice}
         yearly={yearlyPrice}
+        yearlyUsd={yearlyUsdPrice}
         yearlySelected={yearlySelected}
         owned={owned}
         premiumCount={premiumCount}

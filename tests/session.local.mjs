@@ -26,8 +26,8 @@ const auth = createServer((req,res)=>{
       q.get("mode").includes(o.mode) && (!q.has("status") || q.get("status")==="eq."+o.status)));
   }
   if (path === "/rest/v1/premium_components") return send([{slug:"kanban",title:"Kanban",component_prices:[{amount:999}]}]);
-  if (path === "/rest/v1/component_prices") return send([{amount:999}]);
-  if (path === "/rest/v1/plan_prices") return send([{amount:4999}]);
+  if (path === "/rest/v1/component_prices") return send([{currency:"USD",amount:12},{currency:"INR",amount:999}]);
+  if (path === "/rest/v1/plan_prices") return send([{currency:"INR",amount:4999},{currency:"USD",amount:59}]);
   res.statusCode=401;
   send({message:"Invalid session"});
 });
@@ -98,6 +98,8 @@ try {
     assert.ok(sandbox(user.id));
     assert.equal(sandbox("unrelated"),false);
     const prices = await offers(user.id,"kanban");
+    assert.equal(prices.singleUsd,1200);
+    assert.equal(prices.yearlyUsd,5900);
     assert.equal(prices.single,99900);
     assert.equal(prices.yearly,499900);
     assert.match(response.headers.get("cache-control")??"",/no-store/);

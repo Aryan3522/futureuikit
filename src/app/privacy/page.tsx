@@ -17,7 +17,7 @@ export default function PrivacyPage() {
 
       <div className="max-w-[800px] mx-auto px-6 pt-32 relative z-10">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl glass-mantle text-primary mb-6 ring-1 ring-border shadow-2xl">
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl glass-mantle text-primary mb-6 ring-1 ring-border">
             <Shield size={32} />
           </div>
           <h1 className="font-display text-4xl md:text-5xl lg:text-6xl tracking-tight mb-6 text-foreground">
@@ -38,10 +38,10 @@ export default function PrivacyPage() {
             </div>
             <div className="space-y-4 text-muted-foreground leading-relaxed relative z-10">
               <p>
-                When you sign in, MendSpire uses account information such as your email address and user ID to authenticate you and manage your access to Future UI.
+                When you sign in, MendSpire uses account information such as your email address and user ID to authenticate you and manage your access to Future UI. The site owner can see registration, sign-in and recorded activity times for account administration.
               </p>
               <p>
-                For purchases, MendSpire uses order IDs, payment references, amounts and transaction status to verify payments, provide access and handle billing enquiries or refunds.
+                For purchases, MendSpire uses your registered email, order IDs, payer UPI ID, bank name, payment links, payment references, amounts, review history and transaction status to verify payments, email receipts, provide access and handle billing enquiries or refunds.
               </p>
               <p>
                 For premium source requests, MendSpire records your account ID, the component and release,

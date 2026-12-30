@@ -3,32 +3,35 @@
 import { PremiumSource } from "./premium-source";
 import { TestHistory } from "./test-history";
 import { AccessTokensPanel } from "./access-tokens-panel";
+import {
+  WorkspaceAlert,
+  WorkspaceBadge,
+  WorkspaceFrameHeader,
+  WorkspaceSectionHeader,
+  WorkspaceShell,
+  type WorkspaceTabId,
+} from "./workspace-shell";
 import type { AccessTokenSummary } from "@/lib/premium/tokens";
 import type { TestOrder } from "@/lib/premium/test-orders";
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, LayoutGroup, motion, MotionConfig } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
 import { createClient } from "@/lib/supabase-ssr/client";
 import { cn } from "@/lib/utils";
 import {
   ArrowUpRightIcon,
-  BookOpenIcon,
-  BoxIcon,
   CheckIcon,
   CopyIcon,
   CreditCardIcon,
   LockIcon,
-
   MoonIcon,
   PaletteIcon,
   SearchIcon,
-  Settings2Icon,
   ShieldCheckIcon,
   SparklesIcon,
   SunIcon,
@@ -53,6 +56,9 @@ export interface DashboardUserSummary {
   plan: "lifetime_bundle" | "free" | "monthly" | "yearly";
   ownedSlugs: string[];
   accessTokens: AccessTokenSummary[] | null;
+  staff?: "owner" | "admin" | "reviewer" | "viewer" | null;
+  ordersBadge?: number;
+  reviewsBadge?: number;
   isTest?: boolean;
   testOrders?: TestOrder[] | null;
   preferences: {
@@ -62,7 +68,6 @@ export interface DashboardUserSummary {
     invoiceEmails: boolean;
     billingEmail: string;
     taxId: string;
-    releaseAlerts: boolean;
     packageManager: "npm" | "pnpm" | "yarn" | "bun";
     defaultColor: string;
     favorites: string[];
@@ -101,12 +106,14 @@ export function DashboardClient({
   freeCount,
   paidCount,
   initialSection = "components",
+  accessWarning,
 }: {
   user: DashboardUserSummary;
   items: DashboardComponentItem[];
   freeCount: number;
   paidCount: number;
   initialSection?: DashboardSection;
+  accessWarning?: React.ReactNode;
 }) {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme() as {
@@ -145,7 +152,6 @@ export function DashboardClient({
   );
 
   const ownedPaidCount = ownedPaidSet.size;
-  const totalOwnedCount = freeCount + ownedPaidCount;
 
   const filteredComponents = useMemo(() => {
     let list = items;
@@ -208,7 +214,7 @@ export function DashboardClient({
   const handleSavePreferences = async (
     nextPrefs = prefs,
     nextNickname = nickname,
-    successTitle = "Preferences saved"
+    successTitle = "Preferences saved",
   ) => {
     setSavingPrefs(true);
     try {
@@ -256,7 +262,7 @@ export function DashboardClient({
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.resetPasswordForEmail(user.email, {
-        redirectTo: `${window.location.origin}/login`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       });
       if (error) throw error;
       toast.success("Password reset email sent", {
@@ -275,7 +281,7 @@ export function DashboardClient({
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      const { error } = await createClient().auth.signOut({scope:"local"});
+      const { error } = await createClient().auth.signOut({ scope: "local" });
       if (error) throw error;
       window.location.replace("/login");
     } catch {
@@ -291,16 +297,34 @@ export function DashboardClient({
     setSelectedCategory("all");
   };
 
-  const mainTabs: {
-    id: DashboardSection;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }[] = [
-    { id: "components", label: "Components", icon: BoxIcon },
-    { id: "tokens", label: "Tokens", icon: LockIcon },
-    { id: "billing", label: "Billing", icon: CreditCardIcon },
-    { id: "preferences", label: "Preferences", icon: Settings2Icon },
-  ];
+  const tabToSection: Partial<Record<WorkspaceTabId, DashboardSection>> = {
+    library: "components",
+    tokens: "tokens",
+    billing: "billing",
+    settings: "preferences",
+  };
+
+  const sectionToTab: Record<DashboardSection, WorkspaceTabId> = {
+    components: "library",
+    tokens: "tokens",
+    billing: "billing",
+    preferences: "settings",
+  };
+
+  const handleTabSelect = (tabId: WorkspaceTabId) => {
+    const nextSection = tabToSection[tabId];
+    if (!nextSection) return;
+    setActiveSection(nextSection);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (nextSection === "components") {
+        url.searchParams.delete("section");
+      } else {
+        url.searchParams.set("section", nextSection);
+      }
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  };
 
   const componentTitleMap = useMemo(() => {
     const map: Record<string, string> = {};
@@ -308,735 +332,670 @@ export function DashboardClient({
     return map;
   }, [items]);
 
+  const planLabel =
+    user.staff === "owner"
+      ? "Owner"
+      : user.plan === "free"
+        ? "Free Core"
+        : `Pro · ${user.plan.replace("_", " ")}`;
+
+  const activeTokenCount =
+    user.accessTokens?.filter((t) => t.status === "active").length ?? 0;
+
   return (
     <MotionConfig reducedMotion="user">
-      <main className="min-h-[calc(100vh-64px)] w-full px-4 sm:px-6 lg:px-8 py-12 bg-background">
-        <div className="w-full space-y-8">
-          {/* 1. UNIFIED HEADER */}
-          <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
-                  Welcome back, {nickname || "Builder"}
-                </h1>
-                <button
-                  type="button"
-                  onClick={() => setEditingNickname((prev) => !prev)}
-                  className="h-8 px-3 rounded-[8px] border border-border bg-background hover:bg-muted/50 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                >
-                  {editingNickname ? "Cancel" : "Edit nickname"}
-                </button>
-              </div>
+      <WorkspaceShell>
+        {/* Fixed header + uniform tab buttons (identical coordinates across all tabs) */}
+        <WorkspaceFrameHeader
+          activeTab={sectionToTab[activeSection]}
+          role={user.staff}
+          badgeLabel={planLabel}
+          ordersBadge={user.ordersBadge}
+          reviewsBadge={user.reviewsBadge}
+          onTabSelect={handleTabSelect}
+        />
 
-              {editingNickname && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleSavePreferences(prefs, nickname, "Nickname updated");
-                  }}
-                  className="flex flex-wrap items-center gap-2 pt-2 max-w-md"
-                >
-                  <Input
-                    type="text"
-                    value={nickname}
-                    onChange={(e) => setNickname(e.target.value)}
-                    placeholder="What should we call you?"
-                    maxLength={32}
-                    variant="outline"
-                    color="default"
-                    className="h-10 flex-1 min-w-[180px] rounded-[8px] bg-background"
-                  />
-                  <Button
-                    type="submit"
-                    variant="solid"
-                    color="default"
-                    disabled={savingPrefs}
-                    className="h-10 px-4 rounded-[8px] text-xs font-medium"
-                  >
-                    {savingPrefs ? "Saving..." : "Save"}
-                  </Button>
-                </form>
-              )}
+        {accessWarning}
 
-              <p className="text-sm text-muted-foreground">
-                Manage your components, CLI preferences, and billing in one place.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="h-10 px-4 rounded-[8px] border border-border bg-card/50 inline-flex items-center gap-2 font-mono text-xs text-foreground">
-                <ShieldCheckIcon className="w-4 h-4 text-primary" />
-                <span>
-                  {user.plan === "free"
-                    ? "Free Core Plan"
-                    : `Pro · ${user.plan}`}
-                </span>
-              </span>
-              <Link
-                href="/docs"
-                className="h-10 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 inline-flex items-center gap-2 text-xs font-medium text-foreground transition-colors"
-              >
-                <BookOpenIcon className="w-4 h-4" />
-                <span>Docs</span>
-              </Link>
-              <Button
-                type="button"
-                variant="outline"
-                color="default"
-                onClick={handleSignOut}
-                disabled={signingOut}
-                className="h-10 px-4 rounded-[8px] text-xs font-medium"
-              >
-                {signingOut ? "Signing out..." : "Log out"}
-              </Button>
-            </div>
-          </header>
-
-          {/* 2. UNIFIED OVERVIEW STRIP */}
-          <section
-            aria-label="Account summary"
-            className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border rounded-[12px] border border-border bg-card/40 overflow-hidden"
-          >
-            <div className="p-6 space-y-1">
-              <span className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground">
-                Total Owned
-              </span>
-              <p className="font-display text-2xl font-semibold text-foreground tabular-nums">
-                {totalOwnedCount}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {freeCount} free · {ownedPaidCount} paid
-              </p>
-            </div>
-
-            <div className="p-6 space-y-1">
-              <span className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground">
-                Pro Access
-              </span>
-              <p className="font-display text-2xl font-semibold text-foreground tabular-nums">
-                {ownedPaidCount} / {paidCount}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Flagship modules unlocked
-              </p>
-            </div>
-
-            <div className="p-6 space-y-1">
-              <span className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground">
-                CLI Runner
-              </span>
-              <p className="font-mono text-xl font-semibold text-foreground">
-                {prefs.packageManager}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Default package manager
-              </p>
-            </div>
-
-            <div className="p-6 space-y-1">
-              <span className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground">
-                Autopay
-              </span>
-              <p className="font-display text-2xl font-semibold text-foreground">
-                Off
-              </p>
-              <p className="text-xs text-muted-foreground capitalize">
-                Prepaid · INR
-              </p>
-            </div>
-          </section>
-
-          {/* 3. CLEAN UNDERLINE NAVIGATION BAR */}
-          <LayoutGroup id="dashboard-nav-tabs">
-            <nav
-              aria-label="Dashboard sections"
-              className="flex items-center gap-6 border-b border-border overflow-x-auto"
+        {/* 4. SECTION CONTENT */}
+        <AnimatePresence mode="wait">
+          {/* ─── LIBRARY TAB ─── */}
+          {activeSection === "components" && (
+            <motion.section
+              key="components"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="space-y-6"
             >
-              {mainTabs.map((tab) => {
-                const Icon = tab.icon;
-                const active = activeSection === tab.id;
-                return (
+              <WorkspaceSectionHeader
+                title={`Welcome back, ${nickname || "Builder"}`}
+                description="Find a component, preview it or copy its install command."
+                actions={
                   <button
-                    key={tab.id}
                     type="button"
-                    onClick={() => setActiveSection(tab.id)}
-                    className={cn(
-                      "relative py-3 inline-flex items-center gap-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-                      active
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
+                    onClick={() => setEditingNickname((prev) => !prev)}
+                    className="h-9 px-3.5 rounded-[8px] border border-border bg-background hover:bg-muted/50 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   >
-                    <Icon className="w-4 h-4" />
-                    <span>{tab.label}</span>
-                    {active && (
-                      <motion.span
-                        layoutId="dashboard-tab-underline"
-                        initial={false}
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 36,
-                          mass: 0.7,
-                        }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-foreground"
-                      />
-                    )}
+                    {editingNickname ? "Cancel" : "Edit nickname"}
                   </button>
-                );
-              })}
-            </nav>
-          </LayoutGroup>
-
-          {/* 4. SECTION CONTENT */}
-          <AnimatePresence mode="wait">
-            {/* ─── COMPONENTS TAB ─── */}
-            {activeSection === "components" && (
-              <motion.section
-                key="components"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                className="space-y-6"
+                }
               >
-                {/* Filter Toolbar */}
-                <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => switchFilter("free")}
-                      className={cn(
-                        "h-10 px-4 rounded-[8px] inline-flex items-center gap-2 text-xs font-medium border transition-colors cursor-pointer",
-                        libraryFilter === "free"
-                          ? "bg-foreground text-background border-foreground"
-                          : "bg-background text-foreground border-border hover:bg-muted/50"
-                      )}
+                {editingNickname && (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSavePreferences(prefs, nickname, "Nickname updated");
+                    }}
+                    className="flex flex-wrap items-center gap-2 pt-2 max-w-md"
+                  >
+                    <Input
+                      type="text"
+                      value={nickname}
+                      onChange={(e) => setNickname(e.target.value)}
+                      placeholder="What should we call you?"
+                      maxLength={32}
+                      variant="outline"
+                      color="default"
+                      className="h-10 flex-1 min-w-[180px] rounded-[8px] bg-background"
+                    />
+                    <Button
+                      type="submit"
+                      variant="solid"
+                      color="default"
+                      disabled={savingPrefs}
+                      className="h-10 px-4 rounded-[8px] text-xs font-medium"
                     >
-                      <TerminalIcon className="w-4 h-4" />
-                      <span>All Free ({freeCount})</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => switchFilter("owned-paid")}
-                      className={cn(
-                        "h-10 px-4 rounded-[8px] inline-flex items-center gap-2 text-xs font-medium border transition-colors cursor-pointer",
-                        libraryFilter === "owned-paid"
-                          ? "bg-foreground text-background border-foreground"
-                          : "bg-background text-foreground border-border hover:bg-muted/50"
-                      )}
-                    >
-                      <ShieldCheckIcon className="w-4 h-4" />
-                      <span>My Paid ({ownedPaidCount})</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => switchFilter("all-paid")}
-                      className={cn(
-                        "h-10 px-4 rounded-[8px] inline-flex items-center gap-2 text-xs font-medium border transition-colors cursor-pointer",
-                        libraryFilter === "all-paid"
-                          ? "bg-foreground text-background border-foreground"
-                          : "bg-background text-foreground border-border hover:bg-muted/50"
-                      )}
-                    >
-                      <SparklesIcon className="w-4 h-4" />
-                      <span>All Paid ({paidCount})</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => switchFilter("saved")}
-                      className={cn(
-                        "h-10 px-4 rounded-[8px] inline-flex items-center gap-2 text-xs font-medium border transition-colors cursor-pointer",
-                        libraryFilter === "saved"
-                          ? "bg-foreground text-background border-foreground"
-                          : "bg-background text-foreground border-border hover:bg-muted/50"
-                      )}
-                    >
-                      <span>Saved ({prefs.favorites.length})</span>
-                    </button>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <div className="relative w-full sm:w-64">
-                      <SearchIcon className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <Input
-                        type="text"
-                        placeholder="Search components..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        variant="outline"
-                        color="default"
-                        className="h-10 pl-10 rounded-[8px] bg-background"
-                      />
-                    </div>
-                    {categories.length > 0 && (
-                      <select
-                        aria-label="Filter by category"
-                        value={selectedCategory}
-                        onChange={(e) => setSelectedCategory(e.target.value)}
-                        className="h-10 px-3 rounded-[8px] border border-border bg-background text-xs font-medium text-foreground focus:outline-none focus:border-foreground"
-                      >
-                        <option value="all">All categories</option>
-                        {categories.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                  </div>
-                </div>
-
-                {/* Uniform Architectural Directory Table */}
-                {filteredComponents.length > 0 ? (
-                  <div className="rounded-[12px] border border-border bg-card/40 divide-y divide-border overflow-hidden">
-                    {filteredComponents.map((item) => {
-                      const isOwned =
-                        !item.isPremium || ownedPaidSet.has(item.slug);
-                      const isCopied = copiedSlug === item.slug;
-                      const isFav = favoritesSet.has(item.slug);
-
-                      return (
-                        <div
-                          key={item.slug}
-                          className="p-4 sm:px-6 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-muted/30 transition-colors"
-                        >
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <Link
-                                href={`/components/${item.slug}`}
-                                className="font-display text-base font-medium text-foreground hover:text-primary transition-colors"
-                              >
-                                {item.title}
-                              </Link>
-                              <span className="font-mono text-[11px] text-muted-foreground">
-                                · {item.type}
-                              </span>
-                              {item.isNew && (
-                                <span className="px-2 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 font-mono text-[10px] leading-none text-emerald-600 dark:text-emerald-400">
-                                  New
-                                </span>
-                              )}
-                              {item.isPremium ? (
-                                isOwned ? (
-                                  <span className="px-2 py-1 rounded-full border border-primary/40 bg-primary/10 font-mono text-[10px] leading-none text-primary">
-                                    Owned Pro
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 font-mono text-[10px] leading-none text-amber-600 dark:text-amber-400">
-                                    <LockIcon className="w-3 h-3" />
-                                    <span>Pro</span>
-                                  </span>
-                                )
-                              ) : (
-                                <span className="px-2 py-1 rounded-full border border-border bg-background font-mono text-[10px] leading-none text-muted-foreground">
-                                  Free MIT
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-xs text-muted-foreground line-clamp-1">
-                              {item.description}
-                            </p>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => toggleFavorite(item.slug)}
-                              aria-label={
-                                isFav ? "Remove from saved" : "Save component"
-                              }
-                              title={isFav ? "Saved" : "Save to favorites"}
-                              className={cn(
-                                "h-10 w-10 rounded-[8px] border inline-flex items-center justify-center transition-colors cursor-pointer",
-                                isFav
-                                  ? "border-primary/50 bg-primary/10 text-primary"
-                                  : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                              )}
-                            >
-                              <SparklesIcon className="w-4 h-4" />
-                            </button>
-
-                            {item.isPremium ? (
-                              isOwned ? (
-                                <PremiumSource key={item.slug} slug={item.slug} />
-                              ) : (
-                                <Link className="text-sm underline underline-offset-4" href={`/checkout/${item.slug}`}>View pricing</Link>
-                              )
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => handleCopyCli(item.slug)}
-                                className="h-10 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 inline-flex items-center gap-2 font-mono text-xs text-foreground transition-colors cursor-pointer"
-                              >
-                                {isCopied ? (
-                                  <CheckIcon className="w-4 h-4 text-emerald-500" />
-                                ) : (
-                                  <CopyIcon className="w-4 h-4 text-muted-foreground" />
-                                )}
-                                <span>
-                                  {isCopied ? "Copied" : `${item.slug}`}
-                                </span>
-                              </button>
-                            )}
-
-                            <Link
-                              href={`/components/${item.slug}`}
-                              className="h-10 px-4 rounded-[8px] bg-foreground text-background hover:opacity-90 inline-flex items-center gap-2 text-xs font-medium transition-opacity"
-                            >
-                              <span>Preview</span>
-                              <ArrowUpRightIcon className="w-4 h-4" />
-                            </Link>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="p-12 rounded-[12px] border border-dashed border-border bg-card/30 text-center space-y-4">
-                    <p className="text-sm text-muted-foreground">
-                      {libraryFilter === "owned-paid" && ownedPaidCount === 0
-                        ? "You do not own any paid Pro components yet. You have full access to all free MIT components."
-                        : libraryFilter === "saved"
-                        ? "You have no saved components yet. Click the sparkle button on any component to save it here."
-                        : "No components match your current search."}
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-3">
-                      <Button
-                        type="button"
-                        variant="solid"
-                        color="default"
-                        onClick={() => switchFilter("all-paid")}
-                        className="h-10 px-4 rounded-[8px] text-xs font-medium"
-                      >
-                        Browse All Paid ({paidCount})
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        color="default"
-                        onClick={() => switchFilter("free")}
-                        className="h-10 px-4 rounded-[8px] text-xs font-medium"
-                      >
-                        Browse All Free ({freeCount})
-                      </Button>
-                    </div>
-                  </div>
+                      {savingPrefs ? "Saving..." : "Save"}
+                    </Button>
+                  </form>
                 )}
-              </motion.section>
-            )}
+              </WorkspaceSectionHeader>
 
-            {/* ─── TOKENS TAB ─── */}
-            {activeSection === "tokens" && (
-              <motion.section
-                key="tokens"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-              >
-                {user.accessTokens ? (
-                  <AccessTokensPanel tokens={user.accessTokens} titleMap={componentTitleMap} />
-                ) : (
-                  <p role="alert">Access tokens are temporarily unavailable. Refresh to retry. Your purchase is still recorded.</p>
-                )}
-              </motion.section>
-            )}
-
-            {/* ─── BILLING & AUTOPAY TAB ─── */}
-            {activeSection === "billing" && (
-              <motion.section
-                key="billing"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6"
-              >
-                <div className="lg:col-span-7">
-                  {user.testOrders !== undefined ? <TestHistory isTest={user.isTest} orders={user.testOrders}/> :
-                    <div className="rounded-xl border border-border p-6">
-                      <h2 className="font-semibold">Your access</h2>
-                      <p className="mt-2 text-sm">Plan · {user.plan}</p>
-                      <p className="text-sm text-muted-foreground">Prepaid passes do not renew automatically.</p>
-                    </div>}
+              {(user.ordersBadge ?? 0) > 0 && (
+                <Link href="/dashboard/orders" className="flex items-center justify-between gap-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm font-medium">
+                  <span>{user.ordersBadge} {user.ordersBadge === 1 ? "order needs" : "orders need"} payment or verification</span>
+                  <span className="inline-flex items-center gap-1 shrink-0">View orders <ArrowUpRightIcon className="size-4" /></span>
+                </Link>
+              )}
+              <section aria-label="Library overview" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-[1.55fr_1fr_1fr] shadow-sm">
+                <button type="button" onClick={() => switchFilter("owned-paid")}
+                  className="group col-span-2 sm:col-span-1 cursor-pointer bg-card p-5 sm:p-6 text-left transition-colors hover:bg-muted">
+                  <span className="flex items-center justify-between gap-2 text-sm font-medium">
+                    Premium library
+                    <span className="font-mono text-xs tabular-nums">{ownedPaidCount} / {paidCount} unlocked</span>
+                  </span>
+                  <span aria-hidden="true" className="mt-4 flex h-6 gap-1">
+                    {Array.from({ length: paidCount }, (_, i) => (
+                      <span key={i} className={cn("flex-1 rounded-sm", i < ownedPaidCount ? "bg-indigo-600 dark:bg-indigo-400" : "bg-muted-foreground/20")} />
+                    ))}
+                  </span>
+                </button>
+                <button type="button" onClick={() => handleTabSelect("tokens")} className="group cursor-pointer bg-card p-5 sm:p-6 text-left transition-colors hover:bg-muted">
+                  <span className="flex items-center justify-between text-sm text-muted-foreground">Active tokens <ArrowUpRightIcon className="size-4 group-hover:text-foreground" /></span>
+                  <span className="mt-2 block font-display text-2xl font-semibold tabular-nums">{user.accessTokens ? activeTokenCount : <span className="text-xs text-muted-foreground">Unavailable</span>}</span>
+                </button>
+                <button type="button" onClick={() => switchFilter("saved")} className="group cursor-pointer bg-card p-5 sm:p-6 text-left transition-colors hover:bg-muted">
+                  <span className="flex items-center justify-between text-sm text-muted-foreground">Saved components <ArrowUpRightIcon className="size-4 group-hover:text-foreground" /></span>
+                  <span className="mt-2 block font-display text-2xl font-semibold tabular-nums">{prefs.favorites.length}</span>
+                </button>
+              </section>
+              {/* Filter Toolbar */}
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+                  {[
+                    { id: "free" as const, label: `Free (${freeCount})`, icon: TerminalIcon },
+                    { id: "owned-paid" as const, label: `Unlocked (${ownedPaidCount})`, icon: ShieldCheckIcon },
+                    { id: "all-paid" as const, label: `Premium (${paidCount})`, icon: SparklesIcon },
+                    { id: "saved" as const, label: `Saved (${prefs.favorites.length})`, icon: null },
+                  ].map((filter) => {
+                    const Icon = filter.icon;
+                    const active = libraryFilter === filter.id;
+                    return (
+                      <button
+                        key={filter.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => switchFilter(filter.id)}
+                        className={cn(
+                          "h-10 px-2.5 sm:px-4 rounded-lg inline-flex items-center justify-center gap-2 text-xs font-medium border transition-colors cursor-pointer",
+                          active
+                            ? "bg-foreground text-background border-foreground"
+                            : "bg-background text-foreground border-border hover:bg-muted/50"
+                        )}
+                      >
+                        {Icon && <Icon className="w-4 h-4 shrink-0" />}
+                        <span>{filter.label}</span>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                <div className="lg:col-span-5 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6 h-fit">
-                  <div className="flex items-center justify-between gap-3 pb-6 border-b border-border">
-                    <h2 className="font-display text-xl font-semibold text-foreground">
-                      Payment Method
-                    </h2>
-                    <CreditCardIcon className="w-5 h-5 text-muted-foreground" />
-                  </div>
-
-                  <div className="p-4 rounded-[8px] border border-dashed border-border bg-background space-y-2">
-                    <p className="text-sm font-medium text-foreground">
-                      No payment method saved
-                    </p>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      Payment details are handled by Razorpay.
-                    </p>
-                  </div>
-
-                  <div className="divide-y divide-border text-xs">
-                    <div className="py-3 flex items-center justify-between">
-                      <span className="text-muted-foreground">Free MIT Registry</span>
-                      <span className="font-mono text-foreground">{freeCount} components</span>
-                    </div>
-                    <div className="py-3 flex items-center justify-between">
-                      <span className="text-muted-foreground">Owned Pro Modules</span>
-                      <span className="font-mono text-foreground">
-                        {ownedPaidCount} / {paidCount}
-                      </span>
-                    </div>
-                    <div className="py-3 flex items-center justify-between">
-                      <span className="text-muted-foreground">Commercial Projects</span>
-                      <span className="font-mono text-foreground">Unlimited</span>
-                    </div>
-                  </div>
-                </div>
-              </motion.section>
-            )}
-
-            {/* ─── PREFERENCES TAB ─── */}
-            {activeSection === "preferences" && (
-              <motion.section
-                key="preferences"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: "easeOut" }}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6"
-              >
-                <div className="lg:col-span-7 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6">
-                  <div className="pb-6 border-b border-border space-y-1">
-                    <h2 className="font-display text-xl font-semibold text-foreground">
-                      Account &amp; Developer Preferences
-                    </h2>
-                    <p className="text-xs text-muted-foreground">
-                      Update your nickname, CLI runner, and default design system tokens.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="pref-nickname"
-                        className="block text-xs font-medium text-foreground"
-                      >
-                        Nickname (What should we call you?)
-                      </label>
-                      <div className="relative">
-                        <UserIcon className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <Input
-                          id="pref-nickname"
-                          value={nickname}
-                          onChange={(e) => setNickname(e.target.value)}
-                          maxLength={32}
-                          placeholder="Enter your nickname"
-                          variant="outline"
-                          color="default"
-                          className="h-10 pl-10 rounded-[8px] bg-background"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="pref-email"
-                        className="block text-xs font-medium text-foreground"
-                      >
-                        Account Email
-                      </label>
-                      <Input
-                        id="pref-email"
-                        value={user.email}
-                        disabled
-                        variant="outline"
-                        color="default"
-                        className="h-10 rounded-[8px] bg-muted/40"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <span className="block text-xs font-medium text-foreground">
-                      CLI Package Manager
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {(["npm", "pnpm", "yarn", "bun"] as const).map((pm) => (
-                        <button
-                          key={pm}
-                          type="button"
-                          onClick={() =>
-                            setPrefs((p) => ({ ...p, packageManager: pm }))
-                          }
-                          className={cn(
-                            "h-10 rounded-[8px] border font-mono text-xs transition-colors cursor-pointer",
-                            prefs.packageManager === pm
-                              ? "bg-foreground text-background border-foreground"
-                              : "bg-background text-muted-foreground border-border hover:text-foreground"
-                          )}
-                        >
-                          {pm}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
-                      <PaletteIcon className="w-4 h-4 text-muted-foreground" />
-                      <span>Default Component Accent</span>
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {COLOR_SWATCHES.map((swatch) => (
-                        <button
-                          key={swatch.id}
-                          type="button"
-                          onClick={() =>
-                            setPrefs((p) => ({ ...p, defaultColor: swatch.id }))
-                          }
-                          className={cn(
-                            "h-10 px-3 rounded-[8px] border inline-flex items-center gap-2 text-xs transition-colors cursor-pointer",
-                            prefs.defaultColor === swatch.id
-                              ? "bg-foreground text-background border-foreground"
-                              : "bg-background text-muted-foreground border-border hover:text-foreground"
-                          )}
-                        >
-                          <span
-                            className={cn("w-2 h-2 rounded-full", swatch.dot)}
-                          />
-                          <span>{swatch.label}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 p-4 rounded-[8px] border border-border bg-background">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-foreground">
-                        New Component Release Updates
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Notify me when new UI primitives or 3D blocks ship.
-                      </p>
-                    </div>
-                    <Switch
-                      checked={prefs.releaseAlerts}
-                      onCheckedChange={(checked) =>
-                        setPrefs((p) => ({ ...p, releaseAlerts: checked }))
-                      }
-                      color="indigo"
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <div className="relative w-full sm:w-64">
+                    <SearchIcon className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Input
+                      type="text"
+                      aria-label="Search components"
+                      placeholder="Search components…"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      variant="outline"
+                      color="default"
+                      className="h-10 pl-10 rounded-[8px] bg-background"
                     />
                   </div>
+                  {categories.length > 0 && (
+                    <select
+                      aria-label="Filter by category"
+                      value={selectedCategory}
+                      onChange={(e) => setSelectedCategory(e.target.value)}
+                      className="h-10 px-3 rounded-[8px] border border-border bg-background text-xs font-medium text-foreground focus:outline-none focus:border-foreground cursor-pointer"
+                    >
+                      <option value="all">All categories</option>
+                      {categories.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {cat}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              </div>
 
-                  <div className="flex justify-end pt-2">
+              {/* Architectural Directory List */}
+              {filteredComponents.length > 0 ? (
+                <div className="rounded-[12px] border border-border bg-card/40 divide-y divide-border overflow-hidden">
+                  {filteredComponents.map((item) => {
+                    const isOwned =
+                      !item.isPremium || ownedPaidSet.has(item.slug);
+                    const isCopied = copiedSlug === item.slug;
+                    const isFav = favoritesSet.has(item.slug);
+
+                    return (
+                      <div
+                        key={item.slug}
+                        className="p-4 sm:px-6 sm:py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-muted/25 transition-colors"
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              href={`/components/${item.slug}`}
+                              className="text-[15px] font-semibold text-foreground hover:text-indigo-500 transition-colors"
+                            >
+                              {item.title}
+                            </Link>
+                            <span className="font-mono text-[11px] text-muted-foreground">
+                              · {item.type}
+                            </span>
+                            {item.isNew && (
+                              <WorkspaceBadge tone="success">New</WorkspaceBadge>
+                            )}
+                            {item.isPremium ? (
+                              isOwned ? (
+                                <WorkspaceBadge tone="primary">Unlocked</WorkspaceBadge>
+                              ) : (
+                                <WorkspaceBadge tone="warning">
+                                  <LockIcon className="w-3 h-3" />
+                                  <span>Pro</span>
+                                </WorkspaceBadge>
+                              )
+                            ) : (
+                              <WorkspaceBadge>Free MIT</WorkspaceBadge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground line-clamp-1">
+                            {item.description}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => toggleFavorite(item.slug)}
+                            aria-label={
+                              isFav ? "Remove from saved" : "Save component"
+                            }
+                            title={isFav ? "Saved" : "Save to favorites"}
+                            className={cn(
+                              "h-10 w-10 rounded-[8px] border inline-flex items-center justify-center transition-colors cursor-pointer",
+                              isFav
+                                ? "border-primary/50 bg-primary/10 text-primary"
+                                : "border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                            )}
+                          >
+                            <SparklesIcon className="w-4 h-4" />
+                          </button>
+
+                          {item.isPremium ? (
+                            isOwned ? (
+                              <PremiumSource key={item.slug} slug={item.slug} />
+                            ) : (
+                              <Link
+                                href={`/checkout/${item.slug}`}
+                                className="h-10 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 inline-flex items-center gap-2 text-xs font-medium text-foreground transition-colors"
+                              >
+                                <span>View pricing</span>
+                              </Link>
+                            )
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCli(item.slug)}
+                              className="h-10 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 inline-flex items-center gap-2 font-mono text-xs text-foreground transition-colors cursor-pointer"
+                            >
+                              {isCopied ? (
+                                <CheckIcon className="w-4 h-4 text-emerald-500" />
+                              ) : (
+                                <CopyIcon className="w-4 h-4 text-muted-foreground" />
+                              )}
+                              <span>
+                                {isCopied ? "Copied" : "Copy CLI"}
+                              </span>
+                            </button>
+                          )}
+
+                          <Link
+                            href={`/components/${item.slug}`}
+                            className="h-10 px-4 rounded-[8px] bg-foreground text-background hover:opacity-90 inline-flex items-center gap-2 text-xs font-medium transition-opacity"
+                          >
+                            <span>Preview</span>
+                            <ArrowUpRightIcon className="w-4 h-4" />
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="p-10 sm:p-12 rounded-[12px] border border-dashed border-border bg-card/30 text-center space-y-4">
+                  <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+                    {libraryFilter === "owned-paid" && ownedPaidCount === 0
+                      ? "Your premium library is empty. Browse premium components or explore the free collection."
+                      : libraryFilter === "saved"
+                      ? "You have no saved components yet. Click the sparkle button on any component to save it here."
+                      : "No components match your current search."}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <Button
                       type="button"
                       variant="solid"
                       color="default"
-                      disabled={savingPrefs}
-                      onClick={() =>
-                        handleSavePreferences(
-                          prefs,
-                          nickname,
-                          "Preferences saved"
-                        )
-                      }
-                      className="h-10 px-6 rounded-[8px] text-xs font-medium"
-                    >
-                      {savingPrefs ? "Saving..." : "Save Preferences"}
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6 h-fit">
-                  <div className="pb-6 border-b border-border space-y-1">
-                    <h2 className="font-display text-xl font-semibold text-foreground">
-                      Appearance &amp; Security
-                    </h2>
-                    <p className="text-xs text-muted-foreground">
-                      Theme polarity, password management, and session control.
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 p-4 rounded-[8px] border border-border bg-background">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-foreground">
-                        Website Theme
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {theme === "dark" ? "Obsidian Dark" : "Alabaster Light"}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      color="default"
-                      onClick={toggleTheme}
-                      className="h-10 px-4 rounded-[8px] gap-2 text-xs font-medium"
-                    >
-                      {theme === "dark" ? (
-                        <>
-                          <SunIcon className="w-4 h-4" />
-                          <span>Light</span>
-                        </>
-                      ) : (
-                        <>
-                          <MoonIcon className="w-4 h-4" />
-                          <span>Dark</span>
-                        </>
-                      )}
-                    </Button>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-4 p-4 rounded-[8px] border border-border bg-background">
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-foreground">
-                        Password Reset
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Email a secure password reset link.
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      color="default"
-                      disabled={sendingReset}
-                      onClick={handlePasswordReset}
-                      className="h-10 px-4 rounded-[8px] text-xs font-medium shrink-0"
-                    >
-                      {sendingReset ? "Sending..." : "Send Link"}
-                    </Button>
-                  </div>
-
-                  <div className="pt-4 border-t border-border flex items-center justify-between gap-4">
-                    <span className="text-xs text-muted-foreground">
-                      End current session
-                    </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      color="rose"
-                      onClick={handleSignOut}
-                      disabled={signingOut}
+                      onClick={() => switchFilter("all-paid")}
                       className="h-10 px-4 rounded-[8px] text-xs font-medium"
                     >
-                      {signingOut ? "Signing out..." : "Log out"}
+                      Browse All Paid ({paidCount})
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      color="default"
+                      onClick={() => switchFilter("free")}
+                      className="h-10 px-4 rounded-[8px] text-xs font-medium"
+                    >
+                      Browse All Free ({freeCount})
                     </Button>
                   </div>
                 </div>
-              </motion.section>
-            )}
-          </AnimatePresence>
-        </div>
-      </main>
+              )}
+            </motion.section>
+          )}
+
+          {/* ─── TOKENS TAB ─── */}
+          {activeSection === "tokens" && (
+            <motion.section
+              key="tokens"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="space-y-6"
+            >
+              <WorkspaceSectionHeader
+                title="Access tokens"
+                description="Keep tokens private. Viewing or downloading source uses a single-use token."
+              />
+              {user.accessTokens ? (
+                <AccessTokensPanel
+                  tokens={user.accessTokens}
+                  titleMap={componentTitleMap}
+                />
+              ) : (
+                <WorkspaceAlert tone="danger">
+                  Access tokens are temporarily unavailable. Refresh to retry. Your purchase is still recorded.
+                </WorkspaceAlert>
+              )}
+            </motion.section>
+          )}
+
+          {/* ─── BILLING TAB ─── */}
+          {activeSection === "billing" && (
+            <motion.section
+              key="billing"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="space-y-6"
+            >
+              <WorkspaceSectionHeader
+                title="Billing & payments"
+                description="Review your prepaid plan, payment history, and commercial licensing."
+              />
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-7">
+                {user.testOrders !== undefined ? (
+                  <TestHistory isTest={user.isTest} orders={user.testOrders} />
+                ) : (
+                  <div className="rounded-[12px] border border-border bg-card/40 p-6 sm:p-8 space-y-5">
+                    <div className="flex items-start justify-between gap-4 pb-5 border-b border-border">
+                      <div className="space-y-1">
+                        <h2 className="font-display text-xl font-semibold text-foreground">
+                          Your Plan
+                        </h2>
+                        <p className="text-xs text-muted-foreground">
+                          Prepaid passes never renew automatically.
+                        </p>
+                      </div>
+                      <WorkspaceBadge tone={user.plan === "free" ? "neutral" : "primary"}>
+                        {planLabel}
+                      </WorkspaceBadge>
+                    </div>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      View submitted purchase requests, payment instructions, and approval timelines on your orders page.
+                    </p>
+                    <Button
+                      asChild
+                      variant="solid"
+                      color="default"
+                      className="h-10 px-4 rounded-[8px] text-xs font-medium gap-2"
+                    >
+                      <Link href="/dashboard/orders">
+                        <span>View order history</span>
+                        <ArrowUpRightIcon className="w-4 h-4" />
+                      </Link>
+                    </Button>
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-5 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6 h-fit">
+                <div className="flex items-center justify-between gap-3 pb-5 border-b border-border">
+                  <div className="space-y-1">
+                    <h2 className="font-display text-xl font-semibold text-foreground">
+                      Payment Method
+                    </h2>
+                    <p className="text-xs text-muted-foreground">
+                      One-time prepaid purchases only.
+                    </p>
+                  </div>
+                  <CreditCardIcon className="w-5 h-5 text-muted-foreground shrink-0" />
+                </div>
+
+                <div className="p-4 rounded-[8px] border border-dashed border-border bg-background space-y-2">
+                  <p className="text-sm font-medium text-foreground">
+                    No payment method saved
+                  </p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    <Link
+                      href="/dashboard/orders"
+                      className="text-foreground underline underline-offset-4 hover:text-primary transition-colors"
+                    >
+                      Open payment instructions and order history
+                    </Link>
+                  </p>
+                </div>
+
+                <details className="divide-y divide-border text-xs">
+                  <summary className="cursor-pointer py-2 text-sm font-medium">License details</summary>
+                  <div className="py-3 flex items-center justify-between">
+                    <span className="text-muted-foreground">Free MIT Registry</span>
+                    <span className="font-mono text-foreground tabular-nums">
+                      {freeCount} components
+                    </span>
+                  </div>
+                  <div className="py-3 flex items-center justify-between">
+                    <span className="text-muted-foreground">Owned Pro Modules</span>
+                    <span className="font-mono text-foreground tabular-nums">
+                      {ownedPaidCount} / {paidCount}
+                    </span>
+                  </div>
+                  <div className="py-3 flex items-center justify-between">
+                    <span className="text-muted-foreground">Commercial Projects</span>
+                    <span className="font-mono text-foreground">Unlimited</span>
+                  </div>
+                </details>
+              </div>
+              </div>
+            </motion.section>
+          )}
+
+          {/* ─── SETTINGS / PREFERENCES TAB ─── */}
+          {activeSection === "preferences" && (
+            <motion.section
+              key="preferences"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="space-y-6"
+            >
+              <WorkspaceSectionHeader
+                title="Settings"
+                description="Customize your display name, CLI runner, accent color, theme, and password."
+              />
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="lg:col-span-7 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6">
+                <div className="pb-5 border-b border-border space-y-1">
+                  <h2 className="font-display text-xl font-semibold text-foreground">
+                    Developer Settings
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Update your display name, CLI runner, and default design tokens.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="pref-nickname"
+                      className="block text-xs font-medium text-foreground"
+                    >
+                      Nickname
+                    </label>
+                    <div className="relative">
+                      <UserIcon className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Input
+                        id="pref-nickname"
+                        value={nickname}
+                        onChange={(e) => setNickname(e.target.value)}
+                        maxLength={32}
+                        placeholder="Enter your nickname"
+                        variant="outline"
+                        color="default"
+                        className="h-11 pl-10 rounded-[8px] bg-background"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="pref-email"
+                      className="block text-xs font-medium text-foreground"
+                    >
+                      Account Email
+                    </label>
+                    <Input
+                      id="pref-email"
+                      value={user.email}
+                      disabled
+                      variant="outline"
+                      color="default"
+                      className="h-11 rounded-[8px] bg-muted/40"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="block text-xs font-medium text-foreground">
+                    CLI Package Manager
+                  </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {(["npm", "pnpm", "yarn", "bun"] as const).map((pm) => (
+                      <button
+                        key={pm}
+                        type="button"
+                        onClick={() =>
+                          setPrefs((p) => ({ ...p, packageManager: pm }))
+                        }
+                        className={cn(
+                          "h-10 rounded-[8px] border font-mono text-xs transition-colors cursor-pointer",
+                          prefs.packageManager === pm
+                            ? "bg-foreground text-background border-foreground"
+                            : "bg-background text-muted-foreground border-border hover:text-foreground hover:bg-muted/40"
+                        )}
+                      >
+                        {pm}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <span className="inline-flex items-center gap-2 text-xs font-medium text-foreground">
+                    <PaletteIcon className="w-4 h-4 text-muted-foreground" />
+                    <span>Default Component Accent</span>
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {COLOR_SWATCHES.map((swatch) => (
+                      <button
+                        key={swatch.id}
+                        type="button"
+                        onClick={() =>
+                          setPrefs((p) => ({ ...p, defaultColor: swatch.id }))
+                        }
+                        className={cn(
+                          "h-10 px-3 rounded-[8px] border inline-flex items-center gap-2 text-xs transition-colors cursor-pointer",
+                          prefs.defaultColor === swatch.id
+                            ? "bg-foreground text-background border-foreground"
+                            : "bg-background text-muted-foreground border-border hover:text-foreground hover:bg-muted/40"
+                        )}
+                      >
+                        <span
+                          className={cn("w-2 h-2 rounded-full", swatch.dot)}
+                        />
+                        <span>{swatch.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-2">
+                  <Button
+                    type="button"
+                    variant="solid"
+                    color="default"
+                    disabled={savingPrefs}
+                    onClick={() =>
+                      handleSavePreferences(
+                        prefs,
+                        nickname,
+                        "Preferences saved"
+                      )
+                    }
+                    className="h-10 px-6 rounded-[8px] text-xs font-medium"
+                  >
+                    {savingPrefs ? "Saving..." : "Save Preferences"}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5 p-6 sm:p-8 rounded-[12px] border border-border bg-card/40 space-y-6 h-fit">
+                <div className="pb-5 border-b border-border space-y-1">
+                  <h2 className="font-display text-xl font-semibold text-foreground">
+                    Appearance &amp; Security
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    Theme polarity, password recovery, and session control.
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 p-4 rounded-[8px] border border-border bg-background">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-medium text-foreground">
+                      Interface Theme
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {theme === "dark" ? "Obsidian Dark" : "Alabaster Light"}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    color="default"
+                    onClick={toggleTheme}
+                    className="h-10 px-4 rounded-[8px] gap-2 text-xs font-medium shrink-0"
+                  >
+                    {theme === "dark" ? (
+                      <>
+                        <SunIcon className="w-4 h-4" />
+                        <span>Light</span>
+                      </>
+                    ) : (
+                      <>
+                        <MoonIcon className="w-4 h-4" />
+                        <span>Dark</span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 p-4 rounded-[8px] border border-border bg-background">
+                  <div className="space-y-0.5">
+                    <p className="text-sm font-medium text-foreground">
+                      Password Reset
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Email a secure link to update your password.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    color="default"
+                    disabled={sendingReset}
+                    onClick={handlePasswordReset}
+                    className="h-10 px-4 rounded-[8px] text-xs font-medium shrink-0"
+                  >
+                    {sendingReset ? "Sending..." : "Send Link"}
+                  </Button>
+                </div>
+
+                <div className="pt-4 border-t border-border flex items-center justify-between gap-4">
+                  <div className="space-y-0.5">
+                    <p className="text-xs font-medium text-foreground">Session</p>
+                    <p className="text-xs text-muted-foreground">
+                      Sign out of this browser session.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    color="default"
+                    onClick={handleSignOut}
+                    disabled={signingOut}
+                    className="h-10 px-4 rounded-[8px] text-xs font-medium border-destructive/40 dark:border-red-400/40 text-destructive dark:text-red-400 hover:bg-destructive/10 dark:hover:bg-red-500/10 shrink-0"
+                  >
+                    {signingOut ? "Signing out..." : "Log out"}
+                  </Button>
+                </div>
+              </div>
+              </div>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </WorkspaceShell>
     </MotionConfig>
   );
 }

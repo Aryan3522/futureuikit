@@ -1,12 +1,12 @@
 # Future UI (futureuikit)
 
-> Future UI is a beginner-friendly, CLI-powered React 19 & Next.js UI component library built with Tailwind CSS 4, Framer Motion, and Radix UI. It delivers ready-to-use components and full page sections so developers can build polished websites and software as easily as cutting a cake — with 10+ built-in color themes on every UI component, a large free open-source core (91 free components + 304 animated icons), and affordable monthly/yearly Premium plans for advanced flagship components.
+> Future UI is a beginner-friendly, CLI-powered React 19 & Next.js UI component library built with Tailwind CSS 4, Framer Motion, and Radix UI. It delivers ready-to-use components and full page sections so developers can build polished websites and software as easily as cutting a cake — with 10+ built-in color themes on every UI component, a large free open-source core (95 free components + 303 animated icons), and affordable monthly/yearly Premium plans for advanced flagship components.
 
 - Package: `futureuikit` (v0.2.8, MIT core)
 - Website: https://futureuikit.vercel.app
 - Public Registry Index (JSON): https://futureuikit.vercel.app/registry.json
 - Public Registry API: https://futureuikit.vercel.app/api/registry
-- GitHub: https://github.com/Aryan3522/future-ui
+- GitHub: https://github.com/Aryan3522/futureuikit
 - Discord Community: https://discord.gg/ExeYKeQNNn
 - Full AI Handbook (all props, examples, step-by-step guide): https://futureuikit.vercel.app/llms-full.txt
 
@@ -15,7 +15,7 @@
 - **As easy as cutting a cake:** Copy-paste ownership via one CLI command (`npx futureuikit add <slug>`) shown on every component page. Zero vendor lock-in — the source code lands right in `components/ui/` so you can customize anything.
 - **10+ Color Themes on Every Component:** Every UI component adapts across `default` (black & white), `blue`, `emerald`, `rose`, `amber`, `violet`, `indigo`, `sky`, `slate`, and `orange` — plus light/dark mode — so it matches any brand or software theme out of the box.
 - **Ready-to-Use Pages & Sections, Not Just Atoms:** Ships full sections (`navbar`, `pricing`, `bento-grid`, `stats`, `testimonials`, `faq`, `cta-banner`, `sidebar`, `footer`, `error-page`) so you build complete apps faster.
-- **Free Core + Affordable Premium Plans:** 91 components and 304+ animated icons are 100% free via the CLI. Advanced flagship & full-app components (21 components like 3D heroes, AI Chat, Terminal, Kanban, Workflow Builder, Rich Text Editor) are available on affordable monthly/yearly Premium plans with high stability.
+- **Free Core + Affordable Premium Plans:** 95 components and 303+ animated icons are 100% free via the CLI. Advanced flagship & full-app components (21 components like 3D heroes, AI Chat, Terminal, Kanban, Workflow Builder, Rich Text Editor) are available on affordable monthly/yearly Premium plans with high stability.
 
 ## Step-by-Step Quick Start (For Humans & AI)
 
@@ -38,13 +38,13 @@
 
 ## Core Links
 
-- [Full AI & Developer Handbook](https://futureuikit.vercel.app/llms-full.txt): Complete step-by-step guide, theming rules, exact imports, and all 91 free + 21 premium components.
-- [Public Registry Index (JSON)](https://futureuikit.vercel.app/registry.json): Machine-readable index of all 91 free downloadable components, dependencies, and install commands (also available at https://futureuikit.vercel.app/api/registry).
+- [Full AI & Developer Handbook](https://futureuikit.vercel.app/llms-full.txt): Complete step-by-step guide, theming rules, exact imports, and all 95 free + 21 premium components.
+- [Public Registry Index (JSON)](https://futureuikit.vercel.app/registry.json): Machine-readable index of all 95 free downloadable components, dependencies, and install commands (also available at https://futureuikit.vercel.app/api/registry).
 - [Documentation](https://futureuikit.vercel.app/docs): Installation, variants, custom colors, and toast setup.
 - [Component Gallery](https://futureuikit.vercel.app/components): Interactive previews and copy-paste CLI commands for every component.
 - [Dependency Graph](https://futureuikit.vercel.app/graph): Interactive map of components, categories, and dependencies.
 
-## Free Downloadable Components (91)
+## Free Downloadable Components (95)
 
 ### Buttons & Actions
 - `button` (Button): A Future UI Button component. — `npx futureuikit add button`
@@ -94,7 +94,7 @@
 - `bento-grid` (Bento Grid): A responsive bento feature grid with spanning tiles, hover glow, and staggered reveals. — `npx futureuikit add bento-grid`
 - `card` (Card): A set of modular card components including Header, Title, Description, Content, and Footer. — `npx futureuikit add card`
 - `collapsible` (Collapsible): A Future UI Collapsible component with layout variants, color themes, and cinematic animations. — `npx futureuikit add collapsible`
-- `cta-banner` (CTA Banner): A call-to-action section with gradient, glass, and outline styles plus animated entrance. — `npx futureuikit add cta-banner`
+- `cta-banner` (CTA Banner): A refined call-to-action banner with gradient, glass, and outline variants, full theming, and subtle motion. — `npx futureuikit add cta-banner`
 - `error-page` (Error Page): A Future UI Error Page component. — `npx futureuikit add error-page`
 - `faq` (FAQ): A frequently-asked-questions section with smooth height animation and accessible disclosure. — `npx futureuikit add faq`
 - `footer` (Footer): A modern, interactive multi-column footer component with a runner-switchable CLI installer, balanced library navigation, social links, and back-to-top control. — `npx futureuikit add footer`
@@ -155,9 +155,15 @@
 - `kbd` (Kbd): A keyboard-key chip for shortcuts, with sizes and key-combo grouping. — `npx futureuikit add kbd`
 - `theme-toggle` (Theme Toggle): An animated dark/light mode toggle that flips the `dark` class and persists the choice. — `npx futureuikit add theme-toggle`
 
-## Built-in Animated Icons (304+)
+### Other Components
+- `automation-pipeline` (Automation Pipeline): A lightweight interactive linear workflow pipeline with step selection, dynamic node addition, and animated run playback. — `npx futureuikit add automation-pipeline`
+- `icon-wave` (Icon Wave): An animated orbital wave of icons that smoothly pauses while hovered. — `npx futureuikit add icon-wave`
+- `puzzle-game` (Puzzle Game): An interactive sliding-tile puzzle game with move counter, solvable shuffle, grid sizes, and full Future UI theming. — `npx futureuikit add puzzle-game`
+- `text-editor` (Text Editor): A lightweight live contentEditable text editor with formatting toolbar, word counter, and full Future UI theming. — `npx futureuikit add text-editor`
 
-- `icons`: 304+ animated SVG icons built into `futureuikit/icons` (`npm install futureuikit`, then `import { GithubIcon, SunIcon } from "futureuikit/icons"`).
+## Built-in Animated Icons (303+)
+
+- `icons`: 303+ animated SVG icons built into `futureuikit/icons` (`npm install futureuikit`, then `import { GithubIcon, SunIcon } from "futureuikit/icons"`).
 
 ## Premium Plan Components (21 — Monthly / Yearly Plan)
 
@@ -169,7 +175,7 @@ These flagship components are part of Future UI's affordable monthly/yearly Prem
 - `browser-window` (Browser Window): A Future UI Browser Window component.
 - `calculator` (Calculator): A Future UI Calculator component.
 - `cinematic-error` (Cinematic Error): A Future UI Cinematic Error component.
-- `command-palette` (Command Palette): A premium command palette with subtle color themes and clean spacing.
+- `command-palette` (Command Palette): A premium command palette with subtle color themes, configurable positioning, and crisp motion.
 - `dynamic-form` (Dynamic Form System): A Future UI Dynamic Form System component.
 - `filter-builder` (Filter Builder): A Future UI Filter Builder component.
 - `form-builder` (FormBuilder): A Future UI FormBuilder component.

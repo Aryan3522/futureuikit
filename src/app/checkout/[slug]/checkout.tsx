@@ -17,9 +17,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { checkoutLogin } from "@/lib/premium/return-path";
 import { cn } from "@/lib/utils";
-import { formatINR } from "@/components/checkout/format";
+import { formatINR, formatUSD } from "@/components/checkout/format";
 import {
   PlanSelector,
+  type DisplayCurrency,
   type PurchaseKind,
 } from "@/components/checkout/plan-selector";
 import {
@@ -54,7 +55,9 @@ export interface CheckoutClientProps {
   description: string;
   details: string[];
   single: number;
+  singleUsd?: number;
   yearly: number;
+  yearlyUsd?: number;
   yearlySelected: boolean;
   owned: boolean;
   premiumCount: number;
@@ -73,7 +76,9 @@ export function Checkout({
   description,
   details,
   single,
+  singleUsd = 0,
   yearly,
+  yearlyUsd = 0,
   yearlySelected,
   owned,
   premiumCount,
@@ -86,6 +91,7 @@ export function Checkout({
   const [kind, setKind] = useState<PurchaseKind>(
     single > 0 && !(yearlySelected && yearly > 0) ? "single" : "yearly"
   );
+  const [displayCurrency, setDisplayCurrency] = useState<DisplayCurrency>("INR");
   const [state, setState] = useState<CheckoutFlowState>(
     pendingOrderId ? "pending" : hasPurchasableOption ? "loading" : "already_purchased"
   );
@@ -94,9 +100,13 @@ export function Checkout({
   const submittingRef = useRef(false);
 
   const amount = kind === "single" ? single : yearly;
+  const usdAmount = kind === "single" ? singleUsd : yearlyUsd;
+  const hasUsd = usdAmount > 0;
+  const showUsdPrimary = displayCurrency === "USD";
+  const totalLabel = showUsdPrimary ? (hasUsd ? formatUSD(usdAmount) : "Unavailable") : formatINR(amount);
   const busy =
     ["loading", "opening", "processing", "verifying", "success", "pending"].includes(state);
-  const isPayable = hasPurchasableOption && amount > 0 && !busy;
+  const isPayable = !showUsdPrimary && hasPurchasableOption && amount > 0 && !busy;
 
   async function handleCheckStatus() {
     if (!activeOrderId || checkingStatus) return;
@@ -172,6 +182,7 @@ export function Checkout({
         account,
         slug,
         kind,
+        currency: displayCurrency,
         amount,
       });
 
@@ -292,6 +303,7 @@ export function Checkout({
   }
 
   function buttonLabel() {
+    if (showUsdPrimary) return "USD payments unavailable";
     switch (state) {
       case "loading":
         return "Preparing checkout…";
@@ -433,7 +445,10 @@ export function Checkout({
                 selected={kind}
                 onSelect={setKind}
                 single={single}
+                singleUsd={singleUsd}
                 yearly={yearly}
+                yearlyUsd={yearlyUsd}
+                displayCurrency={displayCurrency}
                 componentTitle={title}
                 premiumCount={premiumCount}
                 disabled={busy}
@@ -451,13 +466,42 @@ export function Checkout({
           >
             <div className="rounded-2xl border border-border bg-card overflow-hidden">
               {/* Summary Header */}
-              <div className="px-6 py-5 border-b border-border/70 bg-muted/20">
-                <h2 className="font-display text-base font-semibold tracking-tight text-foreground">
-                  Order summary
-                </h2>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Verified server-side pricing · No automatic renewal
-                </p>
+              <div className="px-6 py-5 border-b border-border/70 bg-muted/20 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-base font-semibold tracking-tight text-foreground">
+                    Order summary
+                  </h2>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Verified server-side pricing · No automatic renewal
+                  </p>
+                </div>
+                {(singleUsd > 0 || yearlyUsd > 0) && (
+                  <div
+                    role="group"
+                    aria-label="Display currency"
+                    className="inline-flex items-center rounded-[6px] border border-border bg-background p-0.5 text-[11px] font-mono shrink-0"
+                  >
+                    {(["INR", "USD"] as const).map((code) => {
+                      const active = displayCurrency === code;
+                      return (
+                        <button
+                          key={code}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => setDisplayCurrency(code)}
+                          aria-pressed={active}
+                          className={`px-2 py-0.5 rounded-[4px] transition-colors cursor-pointer ${
+                            active
+                              ? "bg-foreground text-background font-semibold"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {code === "INR" ? "INR ₹" : "USD $"}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               <div className="p-6 space-y-5">
@@ -476,7 +520,7 @@ export function Checkout({
                         </p>
                       </div>
                       <span className="font-mono text-sm tabular-nums text-foreground shrink-0">
-                        {formatINR(amount)}
+                        {totalLabel}
                       </span>
                     </div>
 
@@ -493,8 +537,10 @@ export function Checkout({
                         <dd className="text-foreground">One-time payment</dd>
                       </div>
                       <div className="flex items-center justify-between gap-4">
-                        <dt className="text-muted-foreground">Currency</dt>
-                        <dd className="font-mono text-foreground">INR (₹)</dd>
+                        <dt className="text-muted-foreground">Settlement currency</dt>
+                        <dd className="font-mono text-foreground">
+                          {displayCurrency}
+                        </dd>
                       </div>
                     </dl>
 
@@ -503,19 +549,22 @@ export function Checkout({
                       <span className="text-sm font-medium text-foreground">
                         Total due today
                       </span>
-                      <div className="relative h-8 flex items-center justify-end min-w-[110px]">
+                      <div className="relative text-right min-w-[110px]">
                         <AnimatePresence mode="wait" initial={false}>
                           <motion.span
-                            key={`${kind}-${amount}`}
+                            key={`${kind}-${amount}-${displayCurrency}`}
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6 }}
                             transition={{ duration: 0.16, ease: "easeOut" }}
-                            className="font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight tabular-nums text-foreground"
+                            className="block font-display text-2xl sm:text-[1.75rem] font-semibold tracking-tight tabular-nums text-foreground"
                           >
-                            {formatINR(amount)}
+                            {totalLabel}
                           </motion.span>
                         </AnimatePresence>
+                        {showUsdPrimary && (
+                          <span className="block text-xs text-muted-foreground">Choose INR to pay with this checkout.</span>
+                        )}
                       </div>
                     </div>
 
@@ -642,10 +691,11 @@ export function Checkout({
           <div className="flex items-center justify-between gap-4 max-w-[600px] mx-auto">
             <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground truncate">
-                {kind === "single" ? "Individual" : "Yearly pass"} · INR
+                {kind === "single" ? "Individual" : "Yearly pass"} ·{" "}
+                {displayCurrency}
               </p>
               <p className="font-display text-lg font-semibold tabular-nums text-foreground leading-tight">
-                {formatINR(amount)}
+                {totalLabel}
               </p>
             </div>
             <Button
@@ -662,7 +712,7 @@ export function Checkout({
               ) : (
                 <Lock className="h-4 w-4" />
               )}
-              <span>{state === "ready" || state === "cancelled" || state === "failed" ? `Pay ${formatINR(amount)}` : buttonLabel()}</span>
+              <span>{buttonLabel()}</span>
             </Button>
           </div>
         </div>

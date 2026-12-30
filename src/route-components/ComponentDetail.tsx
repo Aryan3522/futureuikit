@@ -26,6 +26,7 @@ import { CopyPageMenu } from "@/components/internal/copy-page-menu";
 import { ComponentExamples } from "@/components/internal/component-examples";
 import { PreviewModeProvider } from "@/route-components/preview-engine/preview-context";
 import { getSourceErrorMessage } from "@/components/checkout/source-actions";
+import { formatINR, formatUSD } from "@/components/checkout/format";
 import { InlinePremiumCode, type PremiumSourceFile } from "@/components/internal/inline-premium-code";
 import type { ComponentPropsSpec } from "@/lib/component-props";
 import { isPremiumSlug } from "@/lib/site-config";
@@ -65,6 +66,13 @@ const HighlightText: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
+export interface PremiumPricingSummary {
+  singleInr: number;
+  singleUsd: number;
+  yearlyInr: number;
+  yearlyUsd: number;
+}
+
 interface ComponentDetailProps {
   slug: string;
   type?: string;
@@ -76,6 +84,7 @@ interface ComponentDetailProps {
   isPremium?: boolean;
   hasOwnedAccess?: boolean;
   purchasesPaused?: boolean;
+  premiumPricing?: PremiumPricingSummary;
 }
 
 export default function ComponentDetail({
@@ -89,6 +98,7 @@ export default function ComponentDetail({
   isPremium,
   hasOwnedAccess = false,
   purchasesPaused = false,
+  premiumPricing,
 }: ComponentDetailProps) {
   const premium = isPremium ?? isPremiumSlug(slug);
   const hasPublicCode = !premium && slug !== "icons";
@@ -198,7 +208,7 @@ export default function ComponentDetail({
           description: "Save the JSON now before leaving or refreshing this page.",
         });
       } else {
-        toast.success("Source code loaded", { description: "Yearly access active." });
+        toast.success("Source code loaded", { description: "Account access active." });
       }
       if (!bearer) {
         void fetch(url, {
@@ -339,8 +349,8 @@ export default function ComponentDetail({
           description: "Includes your private token — keep it out of shared history.",
         });
       } else if (data.token.scope === "yearly") {
-        setTokenNotice("Yearly account token copied (valid for all active premium components). Keep it private.");
-        toast.success("Yearly token copied", {
+        setTokenNotice("Account token copied (valid for all active premium components). Keep it private.");
+        toast.success("Account token copied", {
           description: "Valid for all active premium components. Keep it private.",
         });
       } else {
@@ -470,12 +480,137 @@ export default function ComponentDetail({
                 ))}
               </div>
             )}
+
+            {/* ── Top Availability & Pricing Bar (Premium components only) ── */}
+            {premium && (
+              <div
+                className={cn(
+                  "rounded-xl border p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4",
+                  hasOwnedAccess
+                    ? "border-emerald-500/35 bg-emerald-500/[0.06]"
+                    : purchasesPaused
+                    ? "border-amber-500/35 bg-amber-500/[0.06]"
+                    : "border-border bg-card"
+                )}
+              >
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 min-w-0">
+                  {/* Availability Status */}
+                  <div className="space-y-1">
+                    <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                      Availability
+                    </span>
+                    <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "h-2 w-2 rounded-full shrink-0",
+                          hasOwnedAccess
+                            ? "bg-emerald-500"
+                            : purchasesPaused
+                            ? "bg-amber-500"
+                            : "bg-primary"
+                        )}
+                      />
+                      <span>
+                        {hasOwnedAccess
+                          ? "Owned · Active access"
+                          : purchasesPaused
+                          ? "Temporarily paused"
+                          : "Available now"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Single Component Price */}
+                  {!hasOwnedAccess && premiumPricing && premiumPricing.singleInr > 0 && (
+                    <div className="space-y-1 sm:border-l sm:border-border/60 sm:pl-6">
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                        Single · One-time
+                      </span>
+                      <div className="flex items-baseline gap-2 tabular-nums">
+                        <span className="font-display text-lg font-semibold text-foreground leading-none">
+                          {formatINR(premiumPricing.singleInr)}
+                        </span>
+                        {premiumPricing.singleUsd > 0 && (
+                          <span className="font-mono text-xs text-muted-foreground">
+                            / {formatUSD(premiumPricing.singleUsd)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Yearly All-Access Pass Price */}
+                  {!hasOwnedAccess && premiumPricing && premiumPricing.yearlyInr > 0 && (
+                    <div className="space-y-1 sm:border-l sm:border-border/60 sm:pl-6">
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                        Yearly Pass · All Pro
+                      </span>
+                      <div className="flex items-baseline gap-2 tabular-nums">
+                        <span className="font-display text-lg font-semibold text-foreground leading-none">
+                          {formatINR(premiumPricing.yearlyInr)}
+                        </span>
+                        {premiumPricing.yearlyUsd > 0 && (
+                          <span className="font-mono text-xs text-muted-foreground">
+                            / {formatUSD(premiumPricing.yearlyUsd)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Primary Action */}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {hasOwnedAccess ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        handleOpenCodeTab();
+                        document.getElementById("preview")?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 cursor-pointer whitespace-nowrap"
+                    >
+                      <Check className="h-3.5 w-3.5" />
+                      <span>Open Source Code</span>
+                    </button>
+                  ) : (
+                    <Link
+                      href={`/checkout/${slug}`}
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-xs font-medium text-background transition-opacity hover:opacity-90 whitespace-nowrap"
+                    >
+                      <Crown className="h-3.5 w-3.5" />
+                      <span>{purchasesPaused ? "Check access" : "Get access"}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
           </header>
 
           {/* ── 2. HERO PREVIEW & CODE WINDOW (Full-width standard stage) ── */}
           <section id="preview" className="scroll-mt-24 space-y-3 min-w-0">
             <div className="flex items-center justify-between gap-4 border-b border-border/60">
-              <div className="flex items-center gap-6" role="tablist" aria-label="Component view">
+              <div
+                className="flex items-center gap-6"
+                role="tablist"
+                aria-label="Component view"
+                onKeyDown={(e) => {
+                  if (!showCodeTab) return;
+                  if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                    e.preventDefault();
+                    if (previewTab === "preview") {
+                      handleOpenCodeTab();
+                    } else {
+                      setPreviewTab("preview");
+                    }
+                    const next = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                    const targetBtn = previewTab === "preview" ? next[1] : next[0];
+                    targetBtn?.focus();
+                  }
+                }}
+              >
                 <button
                   type="button"
                   role="tab"
@@ -578,10 +713,98 @@ export default function ComponentDetail({
             )}
           </section>
 
-          {/* ── 3. INSTALLATION (CLI | Manual tabs with npm/pnpm/bun) ── */}
+          {/* ── 4B. LIVE EXAMPLES (1-2 distinct previews per component) ── */}
+          <ComponentExamples slug={slug} />
+
+          {/* ── 7. CUSTOM INTERACTIVE PLAYGROUND (End of page, user-controlled) ── */}
+          <section id="playground" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground flex items-center gap-2.5">
+                  <SlidersHorizontal className="h-5 w-5 text-primary" />
+                  <span>Custom Preview Playground</span>
+                </h2>
+                <p className="text-sm text-foreground/70 leading-relaxed">
+                  Customize {component.title} freely below—changes only affect this sandbox and leave the default preview and examples above untouched.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlaygroundKey((k) => k + 1)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/40 cursor-pointer shrink-0"
+              >
+                <RotateCcw className="h-3 w-3" />
+                <span>Reset styles</span>
+              </button>
+            </div>
+
+            <div className="w-full rounded-2xl border border-border bg-card overflow-hidden">
+              <div className="flex items-center justify-between gap-4 border-b border-border/70 bg-muted/30 px-5 py-3">
+                <div className="flex items-center gap-2 font-mono text-xs text-foreground">
+                  <span className="h-2 w-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                  <span>{component.title} — Custom Preview</span>
+                </div>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  Interactive controls
+                </span>
+              </div>
+
+              <PreviewModeProvider mode="playground">
+                <ComponentRenderer key={`play-${playgroundKey}`} slug={slug} />
+              </PreviewModeProvider>
+            </div>
+          </section>
+
+          {/* ── 6. FEATURES & IMPLEMENTATION NOTES ── */}
+          {hasNotes && (
+            <section id="notes" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
+                Notes &amp; Details
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {component.details?.length > 0 && (
+                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
+                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                      <span>Key features</span>
+                    </h3>
+                    <ul className="space-y-3">
+                      {component.details.map((detail, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
+                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
+                          <span><HighlightText text={detail} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {component.usage?.length > 0 && (
+                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
+                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
+                      <Box className="h-3.5 w-3.5 text-primary" />
+                      <span>Implementation notes</span>
+                    </h3>
+                    <ul className="space-y-3">
+                      {component.usage.map((note, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
+                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
+                          <span><HighlightText text={note} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* ── 3. INSTALLATION (Free components, or CLI installer for owned Pro) ── */}
+          {(!premium || hasOwnedAccess) && (
           <section id="installation" className="scroll-mt-24 space-y-4 pt-6 border-t border-border/60">
             <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground">
-              {premium ? "Availability" : "Installation"}
+              Installation
             </h2>
 
             {premium ? (
@@ -605,7 +828,7 @@ export default function ComponentDetail({
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>
-                  <p className="text-xs">Viewing uses your single delivery. Save the JSON before leaving. Yearly access is reusable.</p>
+                  <p className="text-xs">For individual purchases, viewing uses your one delivery. Save the JSON before leaving. Account tokens are reusable.</p>
                   <button type="button" disabled={!!proBusy} className="underline underline-offset-4" onClick={() => {
                     handleOpenCodeTab();
                     document.getElementById("preview")?.scrollIntoView();
@@ -680,31 +903,24 @@ export default function ComponentDetail({
                     </p>
                   </div>
                 </div>
-              ) : (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                      <Crown size={14} />
-                      <span>Premium component</span>
-                    </div>
-                    <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">
-                      {purchasesPaused
-                        ? "New purchases are temporarily paused. Existing owners can sign in to view and download the source package."
-                        : "Available via individual permanent purchase or the one-time Yearly Premium Pass. No automatic renewal."}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/checkout/${slug}`}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-foreground px-5 text-sm font-medium text-background transition-opacity hover:opacity-90 shrink-0 whitespace-nowrap"
-                  >
-                    <span>{purchasesPaused ? "Check access" : "Go to checkout"}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              )
+              ) : null
             ) : (
               <div className="space-y-4">
-                <div className="flex items-center gap-6 border-b border-border/60" role="tablist">
+                <div
+                  className="flex items-center gap-6 border-b border-border/60"
+                  role="tablist"
+                  aria-label="Installation method"
+                  onKeyDown={(e) => {
+                    if (!hasPublicCode) return;
+                    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      const nextTab = installTab === "cli" ? "manual" : "cli";
+                      setInstallTab(nextTab);
+                      const btns = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+                      (nextTab === "manual" ? btns[1] : btns[0])?.focus();
+                    }
+                  }}
+                >
                   <button
                     type="button"
                     role="tab"
@@ -826,6 +1042,7 @@ export default function ComponentDetail({
               </div>
             )}
           </section>
+          )}
 
           {/* ── 4. USAGE (Import + Example) ── */}
           {canViewDetails && <section id="usage" className="scroll-mt-24 space-y-4 pt-6 border-t border-border/60">
@@ -857,9 +1074,6 @@ export default function ComponentDetail({
               />
             </div>
           </section>}
-
-          {/* ── 4B. LIVE EXAMPLES (1-2 distinct previews per component) ── */}
-          {canViewDetails && <ComponentExamples slug={slug} />}
 
           {/* ── 5. PROPS & NAMED KEYS TABLE ── */}
           {propsSpec && (
@@ -955,90 +1169,6 @@ export default function ComponentDetail({
               )}
             </section>
           )}
-
-          {/* ── 6. FEATURES & IMPLEMENTATION NOTES ── */}
-          {hasNotes && (
-            <section id="notes" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
-                Notes &amp; Details
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {component.details?.length > 0 && (
-                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
-                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
-                      <Sparkles className="h-3.5 w-3.5 text-primary" />
-                      <span>Key features</span>
-                    </h3>
-                    <ul className="space-y-3">
-                      {component.details.map((detail, i) => (
-                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
-                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
-                          <span><HighlightText text={detail} /></span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {component.usage?.length > 0 && (
-                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
-                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
-                      <Box className="h-3.5 w-3.5 text-primary" />
-                      <span>Implementation notes</span>
-                    </h3>
-                    <ul className="space-y-3">
-                      {component.usage.map((note, i) => (
-                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
-                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
-                          <span><HighlightText text={note} /></span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* ── 7. CUSTOM INTERACTIVE PLAYGROUND (End of page, user-controlled) ── */}
-          <section id="playground" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground flex items-center gap-2.5">
-                  <SlidersHorizontal className="h-5 w-5 text-primary" />
-                  <span>Custom Preview Playground</span>
-                </h2>
-                <p className="text-sm text-foreground/70 leading-relaxed">
-                  Customize {component.title} freely below—changes only affect this sandbox and leave the default preview and examples above untouched.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPlaygroundKey((k) => k + 1)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/40 cursor-pointer shrink-0"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>Reset styles</span>
-              </button>
-            </div>
-
-            <div className="w-full rounded-2xl border border-border bg-card overflow-hidden">
-              <div className="flex items-center justify-between gap-4 border-b border-border/70 bg-muted/30 px-5 py-3">
-                <div className="flex items-center gap-2 font-mono text-xs text-foreground">
-                  <span className="h-2 w-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
-                  <span>{component.title} — Custom Preview</span>
-                </div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Interactive controls
-                </span>
-              </div>
-
-              <PreviewModeProvider mode="playground">
-                <ComponentRenderer key={`play-${playgroundKey}`} slug={slug} />
-              </PreviewModeProvider>
-            </div>
-          </section>
 
           {/* ── 8. BOTTOM LABELED PREV / NEXT NAVIGATION ── */}
           <nav
