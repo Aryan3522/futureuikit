@@ -81,7 +81,7 @@ const dropdownVariants = cva(
       variant: {
         default: "bg-background border border-border rounded-2xl mt-2",
         minimal: "bg-background border border-border rounded-none mt-1",
-        glass: "bg-background/40 backdrop-blur-2xl border border-border/50 rounded-2xl mt-2",
+        glass: "bg-background border border-border rounded-2xl mt-2",
         pill: "bg-background border border-border rounded-[2rem] mt-2 p-1",
       },
     },
@@ -162,6 +162,7 @@ export const SearchInput: React.FC<SearchInputProps> = React.memo(({
         }) => {
           const [query, setQuery] = useState("");
           const [isOpen, setIsOpen] = useState(false);
+          const [activeIndex, setActiveIndex] = useState(-1);
           const [isMobileViewport, setIsMobileViewport] = useState(false);
           const inputRef = useRef<HTMLInputElement>(null);
           const router = useRouter();
@@ -233,6 +234,42 @@ export const SearchInput: React.FC<SearchInputProps> = React.memo(({
           }, [query, data]);
 
           const activeMobile = mobile || isMobileViewport;
+          const hasQuery = query.trim().length > 0;
+          const listboxId = `search-results-${React.useId()}`;
+
+          const selectItem = (item: SearchItem) => {
+            if (onItemSelect) {
+              onItemSelect(item);
+            } else {
+              router.push(`/components/${item.slug}`);
+            }
+            setIsOpen(false);
+            setQuery("");
+            setActiveIndex(-1);
+            onClose();
+          };
+
+          const handleInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              if (!isOpen) setIsOpen(true);
+              if (results.length > 0) {
+                setActiveIndex((prev) => (prev + 1) % results.length);
+              }
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              if (results.length > 0) {
+                setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+              }
+            } else if (e.key === "Enter" && isOpen && results.length > 0) {
+              e.preventDefault();
+              const target = activeIndex >= 0 && activeIndex < results.length ? results[activeIndex] : results[0];
+              selectItem(target);
+            } else if (e.key === "Escape") {
+              setIsOpen(false);
+              setActiveIndex(-1);
+            }
+          };
 
           return (
             <div className={cn("relative w-full", !activeMobile && "min-w-40 lg:min-w-60", className)}>
@@ -241,12 +278,19 @@ export const SearchInput: React.FC<SearchInputProps> = React.memo(({
                 <input
                   ref={inputRef}
                   type="text"
+                  role="combobox"
+                  aria-label={placeholder || "Search components"}
+                  aria-controls={listboxId}
+                  aria-expanded={isOpen && hasQuery}
+                  aria-autocomplete="list"
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
+                    setActiveIndex(-1);
                     setIsOpen(true);
                   }}
                   onFocus={() => setIsOpen(true)}
+                  onKeyDown={handleInputKeyDown}
                   placeholder={placeholder || (activeMobile ? "Search..." : "Search... (Ctrl+K)")}
                   className={cn(
                     searchInputVariants({ variant, color: activeColor, shape, spacing, size, layout }),
@@ -264,62 +308,77 @@ export const SearchInput: React.FC<SearchInputProps> = React.memo(({
               </div>
 
               <AnimatePresence>
-                {isOpen && results.length > 0 && (
+                {isOpen && hasQuery && (
                   <>
                     <div
                       className="fixed inset-0 z-40"
-                      onClick={() => setIsOpen(false)}
+                      onClick={() => {
+                        setIsOpen(false);
+                        setActiveIndex(-1);
+                      }}
                     />
                     <motion.div
+                      id={listboxId}
                       initial={{ opacity: 0, y: 10, scale: 0.98 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.98 }}
+                      role="listbox"
+                      aria-label="Search results"
                       className={cn(
                         dropdownVariants({ variant }),
                         "w-full"
                       )}
                     >
                       <div className="p-2 flex flex-col">
-                        <div className="px-3 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                          Recommendations
-                        </div>
-                        {results.map((item) => (
-                          <motion.button
-                            whileTap={{ scale: 0.98 }}
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              if (onItemSelect) {
-                                onItemSelect(item);
-                              } else {
-                                router.push(
-                                  `/components/${item.slug}`,
-                                );
-                              }
-                              setIsOpen(false);
-                              setQuery("");
-                              onClose();
-                            }}
-                            className="w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-muted transition-colors text-left group"
-                          >
-                            <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center transition-all", iconColorMap[activeColor])}>
-                              {getComponentIcon(item.type, item.slug)}
+                        {results.length === 0 ? (
+                          <div className="px-3 py-5 text-center space-y-2">
+                            <p className="text-xs font-medium text-foreground">
+                              No components found
+                            </p>
+                            <p className="text-[11px] text-muted-foreground truncate">
+                              No matches for &ldquo;{query.trim()}&rdquo;
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="px-3 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+                              Results
                             </div>
-                            <div className="flex flex-col min-w-0">
-                              <span className="text-sm font-bold italic truncate text-foreground">
-                                {item.title}
-                              </span>
-                              <span className="text-[10px] text-zinc-500 uppercase tracking-tight">
-                                {item.type}
-                              </span>
-                            </div>
-                            <ChevronRight className="ml-auto w-4 h-4 text-zinc-400 opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
-                          </motion.button>
-                        ))}
+                            {results.map((item, idx) => (
+                              <motion.button
+                                whileTap={{ scale: 0.98 }}
+                                key={item.id}
+                                type="button"
+                                role="option"
+                                aria-selected={idx === activeIndex}
+                                onMouseEnter={() => setActiveIndex(idx)}
+                                onClick={() => selectItem(item)}
+                                className={cn(
+                                  "w-full flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-muted transition-colors text-left group",
+                                  idx === activeIndex && "bg-muted"
+                                )}
+                              >
+                                <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center transition-all", iconColorMap[activeColor])}>
+                                  {getComponentIcon(item.type, item.slug)}
+                                </div>
+                                <div className="flex flex-col min-w-0">
+                                  <span className="text-sm font-bold italic truncate text-foreground">
+                                    {item.title}
+                                  </span>
+                                  <span className="text-[10px] text-muted-foreground uppercase tracking-tight">
+                                    {item.type}
+                                  </span>
+                                </div>
+                                <ChevronRight className={cn("ml-auto w-4 h-4 text-muted-foreground transition-all", idx === activeIndex ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0")} />
+                              </motion.button>
+                            ))}
+                          </>
+                        )}
                         <Link
                           href="/components"
                           onClick={() => {
                             setIsOpen(false);
+                            setActiveIndex(-1);
                             onClose();
                           }}
                           className={cn("mt-1 px-3 py-2 text-center text-xs font-bold hover:underline italic", iconColorMap[activeColor].split(" ")[0])}

@@ -36,11 +36,12 @@ interface AuthShellProps {
   editorialHeadline: React.ReactNode;
   editorialDescription: string;
   footerPrompt: React.ReactNode;
+  hideOAuth?: boolean;
   children: React.ReactNode;
 }
 
 /**
- * Shared asymmetric two-column layout for login and signup pages.
+ * Shared asymmetric two-column layout for login, signup, and password recovery pages.
  */
 export function AuthShell({
   title,
@@ -48,6 +49,7 @@ export function AuthShell({
   editorialHeadline,
   editorialDescription,
   footerPrompt,
+  hideOAuth = false,
   children,
 }: AuthShellProps) {
   const [googleLoading, setGoogleLoading] = React.useState(false);
@@ -143,33 +145,37 @@ export function AuthShell({
               <p className="text-sm text-muted-foreground">{subtitle}</p>
             </div>
 
-                        {/* Google One-Click Button */}
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              disabled={googleLoading}
-              className="w-full h-11 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 hover:border-foreground/30 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-3 text-sm font-medium text-foreground cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              <GoogleGlyph />
-              <span>{googleLoading ? "Redirecting..." : "Continue with Google"}</span>
-            </button>
-            {googleError && (
-              <div
-                role="alert"
-                className="p-3 rounded-[8px] border border-destructive/40 bg-destructive/10 text-xs text-destructive"
-              >
-                {googleError}
-              </div>
-            )}
+            {!hideOAuth && (
+              <>
+                {/* Google One-Click Button */}
+                <button
+                  type="button"
+                  onClick={signInWithGoogle}
+                  disabled={googleLoading}
+                  className="w-full h-11 px-4 rounded-[8px] border border-border bg-background hover:bg-muted/50 hover:border-foreground/30 active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-3 text-sm font-medium text-foreground cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <GoogleGlyph />
+                  <span>{googleLoading ? "Redirecting..." : "Continue with Google"}</span>
+                </button>
+                {googleError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-[8px] border border-destructive/40 dark:border-red-400/40 bg-destructive/10 dark:bg-red-500/10 text-xs text-destructive dark:text-red-400"
+                  >
+                    {googleError}
+                  </div>
+                )}
 
-            {/* Minimal Hairline Separator */}
-            <div className="flex items-center gap-4">
-              <span className="h-px flex-1 bg-border/70" />
-              <span className="font-mono-label text-[11px] uppercase tracking-widest text-muted-foreground">
-                or
-              </span>
-              <span className="h-px flex-1 bg-border/70" />
-            </div>
+                {/* Minimal Hairline Separator */}
+                <div className="flex items-center gap-4">
+                  <span className="h-px flex-1 bg-border/70" />
+                  <span className="font-mono-label text-[11px] uppercase tracking-widest text-muted-foreground">
+                    or
+                  </span>
+                  <span className="h-px flex-1 bg-border/70" />
+                </div>
+              </>
+            )}
 
             {children}
 

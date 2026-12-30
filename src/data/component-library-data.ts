@@ -568,7 +568,7 @@ export default function Example() {
  },
 "usage": [
 "Install: Run'npx futureuikit add toast'to add the provider, hook, and component files.",
-"Root Setup: Place the <Toaster /> component in your root'layout.tsx'within the <body>.",
+"Root Setup: Place the <Toaster /> component in your root 'layout.tsx' within the <body>.",
 "Triggering: Import the'useToast'hook and call'toast({...})'with'title'and'description'.",
 "Variants: Set'variant: \"destructive\"'in the toast options for error messages.",
 "Placement: Control the toast position via the <Toaster /> component props (e.g., top-right).",
@@ -859,7 +859,7 @@ export default function Example() {
  title:"Filter Builder",
  type:"UI",
  slug:"filter-builder",
- category:"Complex",
+ category:"complex",
  description:"An enterprise-grade, highly customizable dynamic filter builder. It empowers users to create complex query rules with nested AND/OR logic, making it the perfect companion for advanced data tables, search interfaces, and CRM dashboards.",
  details: [
 "Nested Groups: Supports unlimited levels of nested AND/OR logic groups to handle complex query requirements.",
@@ -1537,7 +1537,7 @@ export default function AdvancedSearch() {
  }, {
  id: 55,
  title:"Search",
- type:"Forms",
+ type:"Form",
  slug:"search",
  category:"ui",
  isNew: true,
@@ -1560,7 +1560,7 @@ export default function AdvancedSearch() {
  {
  id: 56,
  title:"OTP Verification",
- type:"Forms",
+ type:"Form",
  slug:"otp-verification",
  category:"ui",
  isNew: true,
@@ -1584,7 +1584,7 @@ export default function AdvancedSearch() {
  {
  id: 59,
  title:"Premium OTP Input",
- type:"Forms",
+ type:"Form",
  slug:"otp-input",
  category:"ui",
  isNew: true,
@@ -1958,6 +1958,28 @@ export default function Example() {
     ]
   },
   {
+    id: 10026,
+    title: "Icon Wave",
+    type: "UI",
+    slug: "icon-wave",
+    category: "ui",
+    isNew: true,
+    description: "An animated orbital wave of icons that smoothly pauses when hovering over any icon and resumes on leave.",
+    details: [
+      "Smooth sinusoidal orbital wave motion powered by requestAnimationFrame.",
+      "Automatically pauses the wave flow while hovering or focusing any icon.",
+      "Supports all 4 variants, 10 colors, 6 themes, 4 shapes, and 5 spacing steps."
+    ],
+    codes: {
+      next: 'import { IconWave } from "@/components/ui/icon-wave";\n\nexport default function Example() {\n  return <IconWave pauseOnHover showControls />;\n}'
+    },
+    usage: [
+      "Install: Run 'npx futureuikit add icon-wave'.",
+      "Import: 'import { IconWave } from \"@/components/ui/icon-wave\";'",
+      "Usage: Hover any icon to pause the wave flow; move away to resume."
+    ]
+  },
+  {
     id: 76,
     title: "Input OTP",
     type: "Form",
@@ -2295,6 +2317,72 @@ export default function Example() {
       "Plan: Included in Future UI Monthly & Yearly Premium Plans.",
       "Import: 'import ProjectDeck from \"@/components/ui/project-deck\";'",
       "Usage: Provide an array of Project objects to render the interactive deck."
+    ]
+  },
+  {
+    id: 91,
+    title: "Puzzle Game",
+    type: "Components",
+    slug: "puzzle-game",
+    category: "ui",
+    description: "An interactive sliding-tile puzzle game with move counter, solvable shuffle, difficulty grids, and full Future UI theming.",
+    details: [
+      "Supports 3x3 and 4x4 sliding-tile grids with guaranteed-solvable shuffling.",
+      "Click adjacent tiles or use arrow keys to slide pieces into place.",
+      "Tracks move count with instant solved detection and reset/shuffle controls.",
+      "Full support for variant, theme, 10 colors, shape, spacing, and compact mode."
+    ],
+    codes: {
+      next: "import { PuzzleGame } from '@/components/ui/puzzle-game';\n\nexport default function Example() {\n  return <PuzzleGame gridSize={3} />;\n}"
+    },
+    usage: [
+      "Install: Run 'npx futureuikit add puzzle-game'.",
+      "Import: 'import { PuzzleGame } from \"@/components/ui/puzzle-game\";'",
+      "Customize with gridSize (3 | 4), compact, variant, theme, color, shape, and spacing."
+    ]
+  },
+  {
+    id: 92,
+    title: "Text Editor",
+    type: "Form",
+    slug: "text-editor",
+    category: "ui",
+    description: "A lightweight live contentEditable text editor with formatting toolbar, word counter, and full Future UI theming.",
+    details: [
+      "Zero heavy dependencies — runs cleanly with native contentEditable.",
+      "Formatting toolbar for Bold, Italic, Underline, Bullet List, Quote, and Code.",
+      "Live word counter and optional compact layout mode.",
+      "Full support for variant, theme, 10 colors, shape, and spacing."
+    ],
+    codes: {
+      next: "import { TextEditor } from '@/components/ui/text-editor';\n\nexport default function Example() {\n  return <TextEditor />;\n}"
+    },
+    usage: [
+      "Install: Run 'npx futureuikit add text-editor'.",
+      "Import: 'import { TextEditor } from \"@/components/ui/text-editor\";'",
+      "Use defaultContent, onContentChange, compact, variant, theme, color, shape, and spacing to customize."
+    ]
+  },
+  {
+    id: 93,
+    title: "Automation Pipeline",
+    type: "Board",
+    slug: "automation-pipeline",
+    category: "ui",
+    description: "A lightweight interactive linear workflow pipeline with step selection, dynamic node addition, and animated run playback.",
+    details: [
+      "Add and remove pipeline steps dynamically with keyboard-accessible selection.",
+      "Animated step-by-step Run playback highlighting each active stage.",
+      "Supports compact vertical layout and full Future UI theming.",
+      "Zero heavy dependencies — built cleanly with React and Lucide icons."
+    ],
+    codes: {
+      next: "import { AutomationPipeline } from '@/components/ui/automation-pipeline';\n\nexport default function Example() {\n  return <AutomationPipeline />;\n}"
+    },
+    usage: [
+      "Install: Run 'npx futureuikit add automation-pipeline'.",
+      "Import: 'import { AutomationPipeline } from \"@/components/ui/automation-pipeline\";'",
+      "Customize with initialSteps, title, maxSteps, compact, variant, theme, color, shape, and spacing."
     ]
   }
 ];

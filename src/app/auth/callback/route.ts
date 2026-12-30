@@ -9,13 +9,20 @@ export async function GET(request: Request) {
   const jar = await cookies();
   const [checkout,plan] = (jar.get("checkout_intent")?.value ?? "").split(":");
   jar.set("checkout_intent", "", { path: "/auth/callback", maxAge: 0 });
-  const safeNext = searchParams.has("next") ? "/dashboard" :
-    checkoutReturn(new URLSearchParams({checkout,plan}));
+  const nextParam = searchParams.get("next");
+  const isRecovery = nextParam === "/reset-password";
+  const safeNext = isRecovery
+    ? "/reset-password"
+    : searchParams.has("next")
+      ? "/dashboard"
+      : checkoutReturn(new URLSearchParams({checkout,plan}));
 
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(`${origin}${safeNext}`);
   }
-  return NextResponse.redirect(`${origin}/login`);
+  return NextResponse.redirect(
+    `${origin}${isRecovery ? "/reset-password?error=expired" : "/login"}`
+  );
 }

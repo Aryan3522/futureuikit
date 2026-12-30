@@ -117,7 +117,7 @@ const renderOutputLineHTML = (text: string) => {
  return (
  <div
  ref={containerRef}
-    className="w-full h-full bg-background border border-border rounded-xl overflow-y-auto overflow-x-hidden flex flex-col font-mono text-xs md:text-sm p-6 gap-3 text-left items-start shadow-inner"
+    className="w-full h-full bg-background border border-border rounded-xl overflow-y-auto overflow-x-hidden flex flex-col font-mono text-xs md:text-sm p-6 gap-3 text-left items-start"
   >
     <div ref={contentRef} className="w-full flex flex-col gap-3"></div>
     <span ref={cursorRef} className="w-2 h-4 bg-primary animate-pulse ml-1 align-middle hidden"/>

@@ -174,7 +174,7 @@ const ComponentPageSidebar: React.FC<ComponentPageSidebarProps> = ({
     const pathname = usePathname();
     
     const containerClasses = cn(
-      "fixed left-0 top-0 z-[9999] h-screen bg-white/60 dark:bg-black/10 backdrop-blur-xl border-r shadow-lg transition-all duration-300",
+      "fixed left-0 top-0 z-[9999] h-screen bg-white/60 dark:bg-black/10 backdrop-blur-xl border-r transition-all duration-300",
       open ? "w-64" : "w-16",
       variant === "outline" ? "border-r-2" : "border-border",
       variant === "ghost" ? "border-r-0 shadow-none bg-transparent" : "",

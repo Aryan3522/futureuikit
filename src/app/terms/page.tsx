@@ -17,7 +17,7 @@ export default function TermsPage() {
 
       <div className="max-w-[800px] mx-auto px-6 pt-32 relative z-10">
         <div className="text-center mb-16">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl glass-mantle text-primary mb-6 ring-1 ring-border shadow-2xl">
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl glass-mantle text-primary mb-6 ring-1 ring-border">
             <Scale size={32} />
           </div>
           <h1 className="font-display text-4xl md:text-5xl lg:text-6xl tracking-tight mb-6 text-foreground">
@@ -41,8 +41,8 @@ export default function TermsPage() {
                 The free Future UI components are available under their published license. Check the license included with each component for usage and attribution requirements.
               </p>
               <p>
-                When paid services launch, a single-component purchase will provide permanent access to that component.
-                A yearly pass will cover the active premium catalog for one year. Each is a one-time payment with no automatic renewal.
+                A single-component purchase includes a permanent license and one source delivery. Viewing or downloading uses that delivery. Save your copy before leaving the page.
+                A yearly pass covers the active premium catalog for one year. Each is a one-time payment with no automatic renewal.
                 MendSpire handles billing and refund requests. See the <a href="/refunds" className="underline underline-offset-4">cancellation and refund policy</a>.
               </p>
               <p>

@@ -205,7 +205,7 @@ function createRegistryEntry(filePath, metadata) {
     const extraContent = fs.readFileSync(resolvedPath, "utf8");
     files.push({
       name: path.basename(resolvedPath),
-      content: publishTransform(extraContent),
+      content: publishTransform(stripDocblock(extraContent)),
       targetPath: path.relative(SRC_DIR, resolvedPath).replace(/\\/g, "/"),
     });
   }

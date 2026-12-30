@@ -1,6 +1,6 @@
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import { CinematicErrorDemo } from "@/components/internal/pro-demos/pro-media-demos";
 
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
@@ -474,4 +474,4 @@ export const ErrorPagePreview: React.FC = () => {
   );
 };
 
-export const CinematicErrorPreview: React.FC = () => <PublicPremiumPreview slug="cinematic-error" />;
+export const CinematicErrorPreview: React.FC = () => <CinematicErrorDemo />;

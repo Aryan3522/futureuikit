@@ -69,3 +69,6 @@ next-env.d.ts
 /src/components/ui/scifi-helmet.tsx
 /src/components/ui/terminal.tsx
 /src/components/ui/workflow-builder.tsx
+
+# Local owner identity for the one-time Supabase bootstrap
+/supabase/owner-bootstrap.local.sql

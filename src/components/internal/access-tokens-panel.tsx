@@ -6,43 +6,24 @@ import { toast } from "sonner";
 import { Check, Copy, Eye, EyeOff, KeyRound, Layers, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { WorkspaceBadge } from "./workspace-shell";
 import type { AccessTokenSummary } from "@/lib/premium/tokens";
 import { formatReceiptDate } from "@/components/checkout/format";
 
 function StatusBadge({ status, scope }: { status: AccessTokenSummary["status"]; scope: AccessTokenSummary["scope"] }) {
   if (status === "active" && scope === "yearly") {
-    return (
-      <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-        Active · Unlimited
-      </span>
-    );
+    return <WorkspaceBadge tone="success">Active · Unlimited</WorkspaceBadge>;
   }
   if (status === "active") {
-    return (
-      <span className="inline-flex items-center rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-primary">
-        1 download left
-      </span>
-    );
+    return <WorkspaceBadge tone="primary">1 download left</WorkspaceBadge>;
   }
   if (status === "used") {
-    return (
-      <span className="inline-flex items-center rounded-full border border-border bg-muted px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-        Used (0 left)
-      </span>
-    );
+    return <WorkspaceBadge tone="neutral">Used (0 left)</WorkspaceBadge>;
   }
   if (status === "expired") {
-    return (
-      <span className="inline-flex items-center rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-amber-700 dark:text-amber-300">
-        Expired
-      </span>
-    );
+    return <WorkspaceBadge tone="warning">Expired</WorkspaceBadge>;
   }
-  return (
-    <span className="inline-flex items-center rounded-full border border-rose-500/30 bg-rose-500/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-rose-700 dark:text-rose-300">
-      Revoked
-    </span>
-  );
+  return <WorkspaceBadge tone="danger">Revoked</WorkspaceBadge>;
 }
 
 function TokenRow({
@@ -60,7 +41,7 @@ function TokenRow({
 
   const label =
     item.scope === "yearly"
-      ? "Yearly Premium Account Token"
+      ? "Premium Account Token"
       : (item.slug && titleMap?.[item.slug]) || item.slug || "Single Component";
 
   const cliCmd =
@@ -106,7 +87,7 @@ function TokenRow({
   return (
     <div
       className={cn(
-        "rounded-xl border border-border bg-background space-y-3",
+        "rounded-[8px] border border-border bg-background space-y-3",
         compact ? "p-4" : "p-4 sm:p-5"
       )}
     >
@@ -131,9 +112,9 @@ function TokenRow({
             ) : item.status === "used" && item.consumedAt ? (
               <>Single-use token for <code className="font-mono text-foreground/80">{item.slug}</code> · Used on {formatReceiptDate(item.consumedAt)}</>
             ) : item.sourceType === "legacy_purchase" ? (
-              <>Issued for your earlier purchase of <code className="font-mono text-foreground/80">{item.slug}</code> · Valid for 1 download</>
+              <>Single-use access to <code className="font-mono text-foreground/80">{item.slug}</code> · One source delivery</>
             ) : (
-              <>Single-use token for <code className="font-mono text-foreground/80">{item.slug}</code> · Valid for 1 download</>
+              <>Single-use token for <code className="font-mono text-foreground/80">{item.slug}</code> · One source delivery</>
             )}
           </p>
         </div>
@@ -147,7 +128,9 @@ function TokenRow({
         )}
       </div>
 
-      {/* Token Display + Actions */}
+      {item.status !== "active" ? (
+        <code className="text-xs text-muted-foreground">{item.tokenPreview}</code>
+      ) : <>
       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="flex-1 min-w-0 rounded-lg border border-border/80 bg-muted/40 px-3 py-2 font-mono text-xs text-foreground overflow-x-auto select-text">
           <code className="whitespace-nowrap">{revealed || item.tokenPreview}</code>
@@ -161,7 +144,7 @@ function TokenRow({
             disabled={item.status !== "active"}
             onClick={() => void handleTokenAction("reveal")}
             aria-label={revealed ? "Hide token" : "Reveal token"}
-            className="h-9 px-3 rounded-lg text-xs cursor-pointer"
+            className="h-10 px-3.5 rounded-[8px] text-xs cursor-pointer"
           >
             {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             <span>{revealed ? "Hide" : "Reveal"}</span>
@@ -174,7 +157,7 @@ function TokenRow({
             disabled={item.status !== "active"}
             onClick={() => void handleTokenAction("token")}
             aria-label="Copy token"
-            className="h-9 px-3 rounded-lg text-xs cursor-pointer"
+            className="h-10 px-3.5 rounded-[8px] text-xs cursor-pointer"
           >
             {copiedKey === "token" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copiedKey === "token" ? "Copied" : "Copy token"}</span>
@@ -182,6 +165,7 @@ function TokenRow({
         </div>
       </div>
 
+      </>}
       {message && <p role="status" className="text-xs">{message}</p>}
       {/* CLI Command */}
       {item.status === "active" && (
@@ -250,41 +234,24 @@ export function AccessTokensPanel({
   tokens: AccessTokenSummary[];
   titleMap: Record<string, string>;
 }) {
-  const yearlyTokens = tokens.filter((t) => t.scope === "yearly");
-  const singleTokens = tokens.filter((t) => t.scope === "single");
+  const active = tokens.filter(t => t.status === "active");
+  const archived = tokens.filter(t => t.status !== "active");
+  const yearlyTokens = active.filter((t) => t.scope === "yearly");
+  const singleTokens = active.filter((t) => t.scope === "single");
 
   return (
     <section
       aria-label="Access & download tokens"
-      className="rounded-[12px] border border-border bg-card/40 p-5 sm:p-7 space-y-6"
+      className="rounded-[12px] border border-border bg-card/40 p-4 sm:p-6 space-y-6"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-border">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-primary" />
-            <h2 className="font-display text-xl font-semibold text-foreground">
-              Access Tokens
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-            Every single-component purchase includes a unique token valid for{" "}
-            <strong className="font-medium text-foreground">1 download</strong> of that component.
-            Yearly pass holders receive a single reusable account token for viewing and using all active premium components.
-          </p>
-        </div>
-        <span className="inline-flex items-center rounded-full border border-border bg-background px-2.5 py-1 font-mono text-[11px] text-muted-foreground shrink-0">
-          {tokens.length} {tokens.length === 1 ? "token" : "tokens"}
-        </span>
-      </div>
-
       {tokens.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-background p-6 text-center space-y-2">
+        <div className="rounded-[8px] border border-dashed border-border bg-background p-8 text-center space-y-2.5">
           <p className="text-sm font-medium text-foreground">No access tokens yet</p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
             Purchase any premium component to receive a unique single-use download token, or unlock the yearly pass for an all-access account token.
           </p>
           <div className="pt-2">
-            <Button asChild variant="outline" color="default" size="sm" className="rounded-lg">
+            <Button asChild variant="outline" color="default" size="sm" className="h-10 px-4 rounded-[8px] text-xs font-medium">
               <Link href="/components">Browse Premium Components</Link>
             </Button>
           </div>
@@ -294,7 +261,7 @@ export function AccessTokensPanel({
           {yearlyTokens.length > 0 && (
             <div className="space-y-3">
               <h3 className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground">
-                Yearly Plan Account Token
+                All-access passes
               </h3>
               <div className="space-y-3">
                 {yearlyTokens.map((item) => (
@@ -307,7 +274,7 @@ export function AccessTokensPanel({
           {singleTokens.length > 0 && (
             <div className="space-y-3">
               <h3 className="font-mono-label text-[11px] uppercase tracking-wider text-muted-foreground">
-                Single-Component Download Tokens
+                Single-use tokens
               </h3>
               <div className="space-y-3">
                 {singleTokens.map((item) => (
@@ -315,6 +282,15 @@ export function AccessTokensPanel({
                 ))}
               </div>
             </div>
+          )}
+          {!active.length && <p className="text-sm text-muted-foreground">You have no active tokens.</p>}
+          {archived.length > 0 && (
+            <details className="border-t border-border pt-4">
+              <summary className="cursor-pointer text-sm font-medium">Inactive tokens ({archived.length})</summary>
+              <div className="mt-4 space-y-3">
+                {archived.map(item => <TokenRow key={item.id} item={item} titleMap={titleMap} />)}
+              </div>
+            </details>
           )}
         </div>
       )}

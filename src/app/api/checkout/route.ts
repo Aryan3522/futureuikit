@@ -1,4 +1,4 @@
-import { checkoutEnabled, orderMode } from "@/lib/premium/mode";
+import { checkoutEnabled, orderMode, paymentMode } from "@/lib/premium/mode";
 import { authUnavailable } from "@/lib/supabase-ssr/config";
 import { createClient } from "@/lib/supabase-ssr/server";
 import { premiumAdmin } from "@/lib/premium/has-access";
@@ -30,7 +30,9 @@ export async function POST(req: Request) {
         body.razorpay_signature, process.env.RAZORPAY_KEY_SECRET!)) return fail(400);
       return Response.json({ status: await reconcile(body.razorpay_payment_id, data.provider_order) });
     }
+    if (paymentMode() !== "razorpay") return fail(403);
     // The submitted account only detects stale tabs. Ownership always comes from getUser().
+    if (body.currency !== "INR") return fail(409);
     if (body.account !== user.id) return fail(409);
     const { slug, kind } = body;
     if (kind !== "single" && kind !== "yearly") return fail(400);

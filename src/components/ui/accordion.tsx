@@ -174,6 +174,9 @@ export const AccordionItem: React.FC<AccordionItemProps> = React.memo(({
 }) => {
   const activeTheme = colorThemeMap[color || "default"];
   const isGhostOrLink = variant === "ghost" || variant === "link";
+  const itemId = React.useId();
+  const triggerId = `accordion-trigger-${itemId}`;
+  const panelId = `accordion-panel-${itemId}`;
 
   const getItemContainerStyles = () => {
     if (isGhostOrLink) {
@@ -182,9 +185,9 @@ export const AccordionItem: React.FC<AccordionItemProps> = React.memo(({
     const baseClass = cn("mb-2 last:mb-0 overflow-hidden", getItemShapeClass(shape));
     switch (theme) {
       case "modern": return cn(baseClass, "bg-background/40 backdrop-blur-2xl border border-white/10 dark:border-white/5");
-      case "brutal": return cn(baseClass, `border-4 transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px]${color !== "default" ? activeTheme.border : "border-foreground"} ${color !== "default" ? activeTheme.brutalShadow : ""}`);
+      case "brutal": return cn(baseClass, `border-4 transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px] ${color !== "default" ? activeTheme.border : "border-foreground"} ${color !== "default" ? activeTheme.brutalShadow : ""}`);
       case "futuristic": return cn(baseClass, `border ${color !== "default" ? activeTheme.border : "border-border"} ${color !== "default" ? activeTheme.glow : ""} relative before:absolute before:inset-0 before:bg-gradient-to-b before:from-transparent before:to-foreground/[0.04]`);
-      case "halftone": return cn(baseClass, `border-2 border-dashed bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#374151_1px,transparent_1px)] [background-size:16px_16px] transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px]${color !== "default" ? activeTheme.brutalShadow : ""}`);
+      case "halftone": return cn(baseClass, `border-2 border-dashed bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] dark:bg-[radial-gradient(#374151_1px,transparent_1px)] [background-size:16px_16px] transition-all duration-200 hover:translate-x-[4px] hover:translate-y-[4px] ${color !== "default" ? activeTheme.brutalShadow : ""}`);
       case "clean": return cn(baseClass, "border-[0.5px] border-border/30 bg-transparent");
       case "default":
       default: return cn(baseClass, variant === "outline" ? "" : "");
@@ -194,6 +197,10 @@ export const AccordionItem: React.FC<AccordionItemProps> = React.memo(({
   return (
     <div className={cn(getItemContainerStyles(), className)}>
       <motion.button
+        id={triggerId}
+        type="button"
+        aria-expanded={Boolean(isOpen)}
+        aria-controls={panelId}
         whileTap={{ scale: 0.99 }}
         onClick={onClick}
         className={cn(accordionItemVariants({ variant, color, shape, spacing }))}
@@ -209,6 +216,9 @@ export const AccordionItem: React.FC<AccordionItemProps> = React.memo(({
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
+            id={panelId}
+            role="region"
+            aria-labelledby={triggerId}
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}

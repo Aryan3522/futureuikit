@@ -13,10 +13,10 @@ export const PACKAGE_VERSION = pkg.version;
 export const PUBLISHED_DATE = "2026-05-03";
 export const UPDATED_DATE = "2026-12-17";
 
-export const GITHUB_URL = "https://github.com/Aryan3522/future-ui";
+export const GITHUB_URL = "https://github.com/Aryan3522/futureuikit";
 export const NPM_URL = "https://www.npmjs.com/package/futureuikit";
 export const LICENSE_URL =
-  "https://github.com/Aryan3522/future-ui/blob/main/LICENSE";
+  "https://github.com/Aryan3522/futureuikit/blob/main/LICENSE";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/aryan-hooda-code/";
 export const DISCORD_URL = "https://discord.gg/ExeYKeQNNn";
 

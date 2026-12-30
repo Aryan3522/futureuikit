@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { PublicPremiumPreview } from "@/components/internal/public-premium-preview";
+import { CommandPaletteDemo } from "@/components/internal/pro-demos/pro-productivity-demos";
 
 import React, { useState } from "react";
 import { Header } from "@/components/internal/header";
@@ -465,7 +465,7 @@ export const DockPreview: React.FC = () => {
   );
 };
 
-export const CommandPalettePreview: React.FC = () => <PublicPremiumPreview slug="command-palette" />;
+export const CommandPalettePreview: React.FC = () => <CommandPaletteDemo />;
 
 export const GlobalBreadcrumbPreview: React.FC = () => {
     const [previewColor, setPreviewColor] = React.useState<any>("default");

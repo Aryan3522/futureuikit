@@ -26,7 +26,17 @@ export function DocsFaqAccordion({
         },
         {
           title: "What is free vs. what is in the Premium plan?",
-          content: `All ${registryCount} public registry components and ${iconsCount}+ animated icons are 100% free under the MIT license for personal and commercial projects. The ${premiumCount} flagship Premium modules (AI Chat, Kanban, Workflow Builder, Rich Text Editor, and 3D WebGL scenes) are offered under Future UI Premium plans.`,
+          content: `All ${registryCount} public registry components and ${iconsCount}+ animated icons are 100% free under the MIT license for personal and commercial projects. The ${premiumCount} flagship Premium modules (AI Chat, Kanban, Workflow Builder, Rich Text Editor, and 3D WebGL scenes) are available as one-time individual licenses or a one-time yearly all-access pass (no auto-renewal).`,
+        },
+        {
+          title: "How do Premium purchases, email receipts, and access tokens work?",
+          content:
+            "Choose a component or yearly pass at /checkout, submit a request, and complete payment via the provided UPI ID or Razorpay link. After staff verifies your payment, you receive an email receipt and your Library unlocks automatically with a single-use token (fui_s_...) for individual purchases or a reusable yearly token (fui_y_...) for all-access passes.",
+        },
+        {
+          title: "How do I reset my password?",
+          content:
+            "Click 'Forgot password?' on the /login screen, enter your email, and open the secure reset link sent to your inbox to set a new password at /reset-password.",
         },
         {
           title: "Can I mix multiple Future UI components on the same page?",

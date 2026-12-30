@@ -1,7 +1,7 @@
 {
   "name": "futureuikit",
   "homepage": "https://futureuikit.vercel.app",
-  "total": 91,
+  "total": 95,
   "installCommand": "npx futureuikit add <name>",
   "itemEndpoint": "https://futureuikit.vercel.app/api/registry/{name}",
   "items": [
@@ -108,6 +108,25 @@
       "files": [
         {
           "path": "components/ui/aspect-ratio.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "automation-pipeline",
+      "title": "Automation Pipeline",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A lightweight interactive linear workflow pipeline with step selection, dynamic node addition, and animated run playback.",
+      "install": "npx futureuikit add automation-pipeline",
+      "docsUrl": "https://futureuikit.vercel.app/components/automation-pipeline",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/automation-pipeline",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/automation-pipeline.tsx",
           "type": "registry:ui"
         }
       ]
@@ -437,7 +456,7 @@
       "title": "CTA Banner",
       "type": "registry:ui",
       "category": "layout",
-      "description": "A call-to-action section with gradient, glass, and outline styles plus animated entrance.",
+      "description": "A refined call-to-action banner with gradient, glass, and outline variants, full theming, and subtle motion.",
       "isNew": true,
       "install": "npx futureuikit add cta-banner",
       "docsUrl": "https://futureuikit.vercel.app/components/cta-banner",
@@ -800,6 +819,25 @@
       "files": [
         {
           "path": "components/ui/hover-glare-card.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "icon-wave",
+      "title": "Icon Wave",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "An animated orbital wave of icons that smoothly pauses while hovered.",
+      "install": "npx futureuikit add icon-wave",
+      "docsUrl": "https://futureuikit.vercel.app/components/icon-wave",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/icon-wave",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/icon-wave.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1209,6 +1247,26 @@
       "files": [
         {
           "path": "components/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "puzzle-game",
+      "title": "Puzzle Game",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "An interactive sliding-tile puzzle game with move counter, solvable shuffle, grid sizes, and full Future UI theming.",
+      "install": "npx futureuikit add puzzle-game",
+      "docsUrl": "https://futureuikit.vercel.app/components/puzzle-game",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/puzzle-game",
+      "dependencies": [
+        "framer-motion",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/puzzle-game.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1681,6 +1739,25 @@
       "files": [
         {
           "path": "components/ui/text-3d-flip.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "text-editor",
+      "title": "Text Editor",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "A lightweight live contentEditable text editor with formatting toolbar, word counter, and full Future UI theming.",
+      "install": "npx futureuikit add text-editor",
+      "docsUrl": "https://futureuikit.vercel.app/components/text-editor",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/text-editor",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/text-editor.tsx",
           "type": "registry:ui"
         }
       ]

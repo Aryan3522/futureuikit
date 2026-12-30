@@ -104,6 +104,21 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       }
     ]
   },
+  "automation-pipeline": {
+    "name": "Automation Pipeline",
+    "type": "components:ui",
+    "description": "A lightweight interactive linear workflow pipeline with step selection, dynamic node addition, and animated run playback.",
+    "category": "ui",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "files": [
+      {
+        "name": "automation-pipeline.tsx",
+        "targetPath": "components/ui/automation-pipeline.tsx"
+      }
+    ]
+  },
   "avatar": {
     "name": "Avatar",
     "type": "components:ui",
@@ -363,7 +378,7 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
   "cta-banner": {
     "name": "CTA Banner",
     "type": "components:ui",
-    "description": "A call-to-action section with gradient, glass, and outline styles plus animated entrance.",
+    "description": "A refined call-to-action banner with gradient, glass, and outline variants, full theming, and subtle motion.",
     "category": "layout",
     "isNew": true,
     "dependencies": [
@@ -657,6 +672,21 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       {
         "name": "hover-glare-card.tsx",
         "targetPath": "components/ui/hover-glare-card.tsx"
+      }
+    ]
+  },
+  "icon-wave": {
+    "name": "Icon Wave",
+    "type": "components:ui",
+    "description": "An animated orbital wave of icons that smoothly pauses while hovered.",
+    "category": "ui",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "files": [
+      {
+        "name": "icon-wave.tsx",
+        "targetPath": "components/ui/icon-wave.tsx"
       }
     ]
   },
@@ -986,6 +1016,22 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       {
         "name": "progress.tsx",
         "targetPath": "components/ui/progress.tsx"
+      }
+    ]
+  },
+  "puzzle-game": {
+    "name": "Puzzle Game",
+    "type": "components:ui",
+    "description": "An interactive sliding-tile puzzle game with move counter, solvable shuffle, grid sizes, and full Future UI theming.",
+    "category": "ui",
+    "dependencies": [
+      "framer-motion",
+      "lucide-react"
+    ],
+    "files": [
+      {
+        "name": "puzzle-game.tsx",
+        "targetPath": "components/ui/puzzle-game.tsx"
       }
     ]
   },
@@ -1366,6 +1412,21 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       {
         "name": "text-3d-flip.tsx",
         "targetPath": "components/ui/text-3d-flip.tsx"
+      }
+    ]
+  },
+  "text-editor": {
+    "name": "Text Editor",
+    "type": "components:ui",
+    "description": "A lightweight live contentEditable text editor with formatting toolbar, word counter, and full Future UI theming.",
+    "category": "ui",
+    "dependencies": [
+      "lucide-react"
+    ],
+    "files": [
+      {
+        "name": "text-editor.tsx",
+        "targetPath": "components/ui/text-editor.tsx"
       }
     ]
   },

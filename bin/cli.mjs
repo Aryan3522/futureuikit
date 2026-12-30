@@ -103,7 +103,7 @@ Environment:
 `);
 }
 
-if (command === "--version" || command === "-v") {
+if (flags.has("--version") || flags.has("-v") || command === "--version" || command === "-v") {
   console.log(cliPackageJson.version);
   process.exit(0);
 }
@@ -476,10 +476,16 @@ async function addComponents(rawSlugs) {
     const registrySlugs = uniqueSlugs.filter((s) => s !== "icons");
 
     if (hasIcons) {
-      // Icons are compiled into the npm package itself; there is nothing to copy.
-      console.log("\nIcons are built into Future UI — no extra installation needed.");
+      // Icons are compiled into the npm package itself; ensure peer deps exist.
+      console.log("\nIcons are built into Future UI — no component files need to be copied.");
       console.log("Import directly from the package:");
       console.log('  import { GithubIcon, SunIcon } from "futureuikit/icons";');
+      const hasPkg = await fs
+        .access(path.join(process.cwd(), "package.json"))
+        .then(() => true, () => false);
+      if (hasPkg && registrySlugs.length === 0) {
+        await ensureDependencies(process.cwd(), ["framer-motion", "lucide-react"]);
+      }
       if (registrySlugs.length === 0) {
         return;
       }
@@ -493,6 +499,32 @@ async function addComponents(rawSlugs) {
 
     const baseDir = isSrc ? path.join(cwd, "src") : cwd;
 
+    // Warn (do not block) if `init` CSS tokens have not been injected yet.
+    const cssCandidates = [
+      path.join(baseDir, "app", "globals.css"),
+      path.join(baseDir, "globals.css"),
+      path.join(baseDir, "styles", "globals.css"),
+    ];
+    let hasInitTokens = false;
+    for (const candidate of cssCandidates) {
+      try {
+        const css = await fs.readFile(candidate, "utf-8");
+        if (css.includes("/* future-ui:start */")) {
+          hasInitTokens = true;
+          break;
+        }
+      } catch {}
+    }
+    if (!hasInitTokens) {
+      console.warn(
+        "Tip: Future UI theme tokens were not found in globals.css. " +
+        "Run 'npx futureuikit init' if components appear unstyled."
+      );
+    }
+
+    const normalizedRegistryBase = registryUrl.replace(/\/+$/, "");
+    const normalizedDefaultBase = DEFAULT_REGISTRY_URL.replace(/\/+$/, "");
+    const isOfficialRegistry = normalizedRegistryBase === normalizedDefaultBase;
     const fetched = [];
     const errors = [];
 
@@ -508,6 +540,12 @@ async function addComponents(rawSlugs) {
           );
         } catch (publicErr) {
           if (publicErr.status !== 404) throw publicErr;
+          if (!isOfficialRegistry) {
+            throw new Error(
+              `Component '${componentSlug}' was not found at custom registry '${url}'. ` +
+              `Verify --registry points to a registry API base URL (e.g. https://your-host/api/registry).`
+            );
+          }
           if (!cliToken) {
             throw new Error(
               `Component '${componentSlug}' was not found in the public registry. ` +
@@ -555,7 +593,10 @@ async function addComponents(rawSlugs) {
     await ensureConfig(cwd, isSrc, isTs);
 
     const combinedDeps = [
-      ...new Set(fetched.flatMap((item) => item.data.dependencies || [])),
+      ...new Set([
+        ...fetched.flatMap((item) => item.data.dependencies || []),
+        ...(hasIcons ? ["framer-motion", "lucide-react"] : []),
+      ]),
     ];
 
 

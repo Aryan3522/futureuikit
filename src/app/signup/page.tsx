@@ -182,7 +182,7 @@ export default function SignupPage() {
         {error && (
           <div
             role="alert"
-            className="p-3 rounded-[8px] border border-destructive/40 bg-destructive/10 text-xs text-destructive"
+            className="p-3 rounded-[8px] border border-destructive/40 dark:border-red-400/40 bg-destructive/10 dark:bg-red-500/10 text-xs text-destructive dark:text-red-400"
           >
             {error}
           </div>

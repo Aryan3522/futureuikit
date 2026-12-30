@@ -14,18 +14,26 @@ export async function offers(userId: string, slug: string, existingAccess?: Awai
   const admin = premiumAdmin();
   const [catalog, component, year] = await Promise.all([
     admin.from("premium_components").select("slug").eq("slug", slug).eq("active", true).maybeSingle(),
-    admin.from("component_prices").select("amount,premium_components!inner(active)")
-      .eq("slug", slug).eq("currency", "INR").eq("premium_components.active", true).maybeSingle(),
-    admin.from("plan_prices").select("amount,plans!inner(active,kind)")
-      .eq("plan_id", "yearly").eq("currency", "INR").eq("plans.active", true).eq("plans.kind", "yearly").maybeSingle()
+    admin.from("component_prices").select("currency,amount,premium_components!inner(active)")
+      .eq("slug", slug).in("currency", ["INR", "USD"]).eq("premium_components.active", true),
+    admin.from("plan_prices").select("currency,amount,plans!inner(active,kind)")
+      .eq("plan_id", "yearly").in("currency", ["INR", "USD"]).eq("plans.active", true).eq("plans.kind", "yearly")
   ]);
   if (catalog.error || component.error || year.error) throw Error("Catalog unavailable");
-  const paise = (amount: number) => Math.round(Number(amount) * 100);
+  const minor = (amount: number) => Math.round(Number(amount) * 100);
+  const compInr = component.data?.find(row => row.currency === "INR");
+  const compUsd = component.data?.find(row => row.currency === "USD");
+  const yearInr = year.data?.find(row => row.currency === "INR");
+  const yearUsd = year.data?.find(row => row.currency === "USD");
+  const canBuySingle = !simulated.single && !simulated.yearly && !owned && Boolean(compInr);
+  const canBuyYearly = !simulated.yearly && Boolean(catalog.data) && !access.some(item => item.plan_kind) && Boolean(yearInr);
   return {
     owned,
     simulated: Boolean(catalog.data && (simulated.single || simulated.yearly)),
-    single: !simulated.single && !simulated.yearly && !owned && component.data ? paise(component.data.amount) : 0,
-    yearly: !simulated.yearly && catalog.data && !access.some(item => item.plan_kind) && year.data ? paise(year.data.amount) : 0
+    single: canBuySingle ? minor(compInr!.amount) : 0,
+    singleUsd: canBuySingle && compUsd ? minor(compUsd.amount) : 0,
+    yearly: canBuyYearly ? minor(yearInr!.amount) : 0,
+    yearlyUsd: canBuyYearly && yearUsd ? minor(yearUsd.amount) : 0,
   };
 }
 

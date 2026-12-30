@@ -38,6 +38,11 @@ const CLI_REFERENCE = [
       "Prints direct import instructions for the built-in futureuikit/icons package.",
   },
   {
+    command: "--token <token>",
+    description:
+      "Installs a purchased Premium component using your single-use (fui_s_...) or yearly all-access (fui_y_...) token from the dashboard.",
+  },
+  {
     command: "--force",
     description:
       "Overwrites existing local component files when updating with add.",
@@ -147,9 +152,13 @@ export function DocsCliAndStructureTabs({ registryCount }: { registryCount: numb
           className="shadow-none border-border/60"
           code={`GET /api/registry            # Catalog index, stats & category counts
 GET /api/registry/[slug]     # Clean source files & npm dependencies
+GET /api/premium/[slug]      # Protected Premium delivery (auth / token required)
 
 # Point CLI to your own mirror:
-npx futureuikit add button --registry https://your-domain.com/api/registry`}
+npx futureuikit add button --registry https://your-domain.com/api/registry
+
+# Install a purchased Premium component:
+npx futureuikit add ai-chat --token <your-access-token>`}
         />
       </TabsContent>
     </Tabs>
@@ -179,8 +188,13 @@ export function DocsIconsAndToastsTabs({ iconsCount }: { iconsCount: number }) {
           language="bash"
           showHeader={false}
           className="shadow-none border-border/60"
-          code="npm install futureuikit"
+          code="npm install futureuikit framer-motion lucide-react"
         />
+        <p className="text-xs text-foreground/65">
+          Note: <Code className={inlineCodeClass}>npx futureuikit add icons</Code> also installs{" "}
+          <Code className={inlineCodeClass}>framer-motion</Code> and{" "}
+          <Code className={inlineCodeClass}>lucide-react</Code> if missing.
+        </p>
         <CodeBlock
           language="tsx"
           filename="components/SocialBar.tsx"

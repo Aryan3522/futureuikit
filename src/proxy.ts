@@ -6,10 +6,15 @@ import { checkoutLogin, checkoutReturn } from "@/lib/premium/return-path";
 export async function proxy(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
   const checkout = pathname === "/checkout" || pathname.startsWith("/checkout/");
-  const dashboard = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+  const dashboard = pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/dashboard" || pathname.startsWith("/dashboard/") || pathname === "/account" || pathname.startsWith("/account/");
   const checkoutApi = pathname === "/api/checkout";
   // Webhooks authenticate the raw body, never a browser session.
   if (pathname === "/api/checkout/webhook") return NextResponse.next();
+  const privateRoute = checkout || dashboard || checkoutApi || pathname === "/login" || pathname === "/reset-password";
+  // Public requests without cookies have no session to refresh.
+  if (!privateRoute && !request.headers.has("cookie")) {
+    return NextResponse.next();
+  }
   if (!supabaseUrl || !supabaseKey) {
     if (checkoutApi) return NextResponse.json({error:"Authentication unavailable"},{status:503});
     return NextResponse.next();
@@ -48,7 +53,7 @@ export async function proxy(request: NextRequest) {
     const value = changes.headers.get(name);
     if (value) response.headers.set(name,value);
   }
-  if (checkout || dashboard || checkoutApi || pathname === "/login") {
+  if (privateRoute) {
     response.headers.set("Cache-Control","private, no-store");
   }
   return response;

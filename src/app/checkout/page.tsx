@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { checkoutUser } from "@/lib/premium/checkout-user";
 import { premiumAdmin } from "@/lib/premium/has-access";
-import { checkoutEnabled } from "@/lib/premium/mode";
+import { purchasesEnabled } from "@/lib/premium/mode";
 import { isPremiumSlug } from "@/lib/site-config";
 import { componentsList } from "@/data/component-library-data";
 import { SessionSync } from "./session-sync";
@@ -14,14 +14,42 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Checkout", robots: { index: false } };
 
 async function availableProducts() {
-  const { data, error } = await premiumAdmin()
-    .from("premium_components")
-    .select("slug,title,component_prices!inner(amount,currency)")
-    .eq("active", true)
-    .eq("component_prices.currency", "INR")
-    .order("title");
-  if (error) throw error;
-  return data.filter((item) => isPremiumSlug(item.slug));
+  const db = premiumAdmin();
+  const [compRes, yearlyRes] = await Promise.all([
+    db
+      .from("premium_components")
+      .select("slug,title,component_prices!inner(amount,currency)")
+      .eq("active", true)
+      .in("component_prices.currency", ["INR", "USD"])
+      .order("title"),
+    db
+      .from("plan_prices")
+      .select("amount,currency,plans!inner(active,kind)")
+      .eq("plan_id", "yearly")
+      .in("currency", ["INR", "USD"])
+      .eq("plans.active", true)
+      .eq("plans.kind", "yearly"),
+  ]);
+  if (compRes.error) throw compRes.error;
+  const yearlyInr = yearlyRes.data?.find((row) => row.currency === "INR");
+  const yearlyUsd = yearlyRes.data?.find((row) => row.currency === "USD");
+  return {
+    items: compRes.data
+      .filter((item) => isPremiumSlug(item.slug))
+      .map((item) => {
+        const inrRow = item.component_prices.find((p) => p.currency === "INR");
+        const usdRow = item.component_prices.find((p) => p.currency === "USD");
+        return {
+          slug: item.slug,
+          title: item.title,
+          inr: inrRow ? Number(inrRow.amount) : 0,
+          usd: usdRow ? Number(usdRow.amount) : 0,
+        };
+      })
+      .filter((item) => item.inr > 0),
+    yearlyAmount: yearlyInr ? Number(yearlyInr.amount) : null,
+    yearlyUsdAmount: yearlyUsd ? Number(yearlyUsd.amount) : null,
+  };
 }
 
 export default async function CheckoutIndex({
@@ -54,15 +82,29 @@ export default async function CheckoutIndex({
     );
   }
 
-  const enabled = checkoutEnabled(user.id);
-  const items = enabled ? await availableProducts().catch(() => null) : null;
+  const enabled = purchasesEnabled(user.id);
+  const catalog = enabled ? await availableProducts().catch(() => null) : null;
+  const items = catalog?.items ?? null;
+  const yearlyAmount = catalog?.yearlyAmount ?? null;
+  const yearlyUsdAmount = catalog?.yearlyUsdAmount ?? null;
 
   return (
-    <main className="min-h-[calc(100dvh-var(--chrome-height))] w-full flex flex-col justify-center px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <main className="relative min-h-[calc(100dvh-var(--chrome-height))] w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14 overflow-x-clip">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[320px] opacity-40"
+        style={{
+          backgroundImage:
+            "linear-gradient(hsl(var(--foreground) / 0.04) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground) / 0.04) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+          maskImage: "linear-gradient(to bottom, black 25%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to bottom, black 25%, transparent 100%)",
+        }}
+      />
       <SessionSync account={user.id} />
 
-      <div className="mx-auto w-full max-w-[1040px] space-y-10">
-        <header className="space-y-3 max-w-2xl">
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] space-y-8">
+        <header className="space-y-2.5 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 font-mono-label text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
             <span>Future UI · Premium Checkout</span>
@@ -72,7 +114,7 @@ export default async function CheckoutIndex({
           </h1>
           {enabled ? (
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Select any flagship component to compare permanent individual access with a one-time yearly premium pass.
+              Select any flagship component to compare permanent individual access with a one-time yearly all-access pass. Every verified payment includes an email receipt.
             </p>
           ) : (
             <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
@@ -80,6 +122,48 @@ export default async function CheckoutIndex({
             </p>
           )}
         </header>
+
+        {enabled && yearlyAmount && items && items.length > 0 && (
+          <Link
+            href={`/checkout/${items[0].slug}?plan=yearly`}
+            className="group rounded-[12px] border border-primary/35 bg-primary/[0.04] hover:bg-primary/[0.07] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
+          >
+            <div className="space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono-label text-[10px] uppercase tracking-wider text-primary font-semibold">
+                  Best value · Yearly all-access
+                </span>
+                <span className="rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                  {items.length} active components
+                </span>
+              </div>
+              <p className="font-display text-lg sm:text-xl font-semibold tracking-tight text-foreground">
+                Unlock the entire premium catalog for 12 months
+              </p>
+              <p className="text-xs text-muted-foreground">
+                One-time prepaid payment · No auto-renewal · Includes verified email receipt
+              </p>
+            </div>
+            <div className="flex items-center gap-4 shrink-0">
+              <div className="sm:text-right">
+                <p className="font-display text-2xl font-semibold tabular-nums text-foreground">
+                  ₹{yearlyAmount.toLocaleString("en-IN")}
+                  {yearlyUsdAmount ? (
+                    <span className="ml-2 text-base font-normal text-muted-foreground">
+                      / ${yearlyUsdAmount.toLocaleString("en-US")}
+                    </span>
+                  ) : null}
+                </p>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {yearlyUsdAmount ? "per year · USD preview only" : "per year · INR"}
+                </p>
+              </div>
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-[8px] border border-border bg-background text-foreground group-hover:border-foreground/40 transition-colors">
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </div>
+          </Link>
+        )}
 
         {!enabled ? (
           <div className="rounded-2xl border border-border bg-card p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
@@ -112,12 +196,11 @@ export default async function CheckoutIndex({
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 list-none p-0 m-0">
             {items.map((item) => {
               const meta = componentsList.find((c) => c.slug === item.slug);
-              const price = Number(item.component_prices[0].amount);
               return (
                 <li key={item.slug} className="min-w-0">
                   <Link
                     href={`/checkout/${item.slug}`}
-                    className="group flex h-full flex-col justify-between gap-6 rounded-2xl border border-border/80 bg-card p-5 transition-colors duration-200 hover:border-foreground/40 hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="group flex h-full flex-col justify-between gap-6 rounded-[12px] border border-border bg-card/40 p-5 transition-colors duration-200 hover:border-foreground/40 hover:bg-muted/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <div className="space-y-2.5 min-w-0">
                       <div className="flex items-center justify-between gap-2">
@@ -143,9 +226,16 @@ export default async function CheckoutIndex({
                       <span className="font-mono text-[11px] text-muted-foreground">
                         Permanent access
                       </span>
-                      <span className="font-display text-lg font-semibold tabular-nums text-foreground">
-                        ₹{price.toLocaleString("en-IN")}
-                      </span>
+                      <div className="text-right shrink-0">
+                        <span className="font-display text-lg font-semibold tabular-nums text-foreground">
+                          ₹{item.inr.toLocaleString("en-IN")}
+                        </span>
+                        {item.usd > 0 && (
+                          <span className="ml-1.5 font-mono text-xs tabular-nums text-muted-foreground">
+                            / ${item.usd.toLocaleString("en-US")} preview
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </Link>
                 </li>

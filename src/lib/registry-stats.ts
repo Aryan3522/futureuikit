@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { registry } from "@/data/registryData";
+import { registryMeta as registry } from "@/data/registryMeta";
 import { componentsList } from "@/data/component-library-data";
 import { PREMIUM_SLUGS } from "@/lib/site-config";
 import type {
@@ -17,10 +17,10 @@ function countIconFiles(): number {
     const iconsDir = path.resolve(process.cwd(), "src/icons");
     return fs
       .readdirSync(iconsDir)
-      .filter((f) => (f.endsWith(".tsx") || f.endsWith(".ts")) && f !== "utils.ts")
+      .filter((f) => (f.endsWith(".tsx") || f.endsWith(".ts")) && f !== "utils.ts" && f !== "index.ts")
       .length;
   } catch {
-    return 304;
+    return 303;
   }
 }
 
@@ -37,7 +37,7 @@ function getCategoryCounts(): RegistryCategoryCount[] {
 
 /**
  * Computes server-side component counts directly from the published registry
- * (`registryData.ts`), full library catalog (`component-library-data.ts`), and icons.
+ * metadata, full library catalog (`component-library-data.ts`), and icons.
  */
 export function getRegistryStats(): RegistryStats {
   const registrySlugs = Object.keys(registry);

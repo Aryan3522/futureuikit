@@ -30,10 +30,16 @@ export function CodeBlock({
  const { theme, mounted } = useTheme();
  const isDark = mounted ? theme === "dark" : true;
 
- const activeSyntaxStyle =
- isDark
- ? vscDarkPlus
- : vs;
+ const baseSyntaxStyle = isDark ? vscDarkPlus : vs;
+ const activeSyntaxStyle = React.useMemo(() => {
+ const preKey = 'pre[class*="language-"]';
+ const preStyle = baseSyntaxStyle[preKey];
+ if (!preStyle) return baseSyntaxStyle;
+ const cleanedPre = { ...preStyle };
+ delete cleanedPre.background;
+ delete cleanedPre.backgroundColor;
+ return { ...baseSyntaxStyle, [preKey]: cleanedPre };
+ }, [baseSyntaxStyle]);
 
  const handleCopy = async () => {
  try {
@@ -56,7 +62,7 @@ export function CodeBlock({
 
  <button
  onClick={handleCopy}
- aria-label="Copy code"
+ aria-label={copied ? "Code copied" : "Copy code"}
  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
  >
  {copied ? (
@@ -81,7 +87,7 @@ export function CodeBlock({
  padding:"1.25rem 1.5rem",
  fontSize:"0.8125rem",
  lineHeight:"1.65",
- backgroundColor: "transparent",
+ background: "transparent",
  }}
  codeTagProps={{
  style: {

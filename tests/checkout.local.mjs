@@ -8,7 +8,7 @@ test("premium preview links to checkout", async () => {
   const res = await fetch(origin + "/components/kanban");
   assert.equal(res.status,200);
   const html = await res.text();
-  assert.match(html,/href="\/checkout\/kanban"[^>]*>Checkout/);
+  assert.match(html,/href="\/checkout\/kanban"[^>]*>(?:<span>)?(?:Checkout|Check access|Get premium access)/);
   assert.ok(!html.includes("Join Discord for Access"));
 });
 
