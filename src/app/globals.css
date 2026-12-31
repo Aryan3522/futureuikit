@@ -78,6 +78,8 @@
 
 /* Future UI Signature Palette: Obsidian & Alabaster + Electric Indigo / Violet */
 :root {
+  --font-jetbrains-mono: "JetBrains Mono Variable";
+  --font-syne: "Syne Variable";
   --background: 240 20% 99%;
   --foreground: 240 10% 4%;
   --card: 240 20% 99%;

@@ -1,4 +1,5 @@
-import { JetBrains_Mono, Syne } from "next/font/google";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/syne";
 import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import AppProviders from "@/next/AppProviders";
@@ -22,19 +23,6 @@ import {
   SITE_URL,
   UPDATED_DATE,
 } from "@/lib/site-config";
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
-  display: "swap",
-});
-
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  variable: "--font-syne",
-  display: "swap",
-});
 
 const registryStats = getRegistryStats();
 const BASE_URL = `${SITE_URL}/`;
@@ -211,7 +199,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${jetbrainsMono.variable} ${syne.variable}`}
+      className={GeistSans.variable}
     >
       <head>
         <script
