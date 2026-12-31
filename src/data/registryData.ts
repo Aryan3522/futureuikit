@@ -434,7 +434,7 @@ export const registry: Registry = {
     "codeNext": "\"use client\"; import { DataTable } from \"@/components/ui/data-table\"; const rows = [{ id: \"1\", name: \"Ada\" }, { id: \"2\", name: \"Maya\" }]; const columns = [{ accessorKey: \"name\", header: \"Name\" }]; export default function Example() { return <DataTable data={rows} columns={columns} getRowId={row => row.id} />; }",
     "isNew": true,
     "dependencies": [
-      "@tanstack/react-table",
+      "@tanstack/react-table@^8.21.3",
       "lucide-react"
     ],
     "files": [
