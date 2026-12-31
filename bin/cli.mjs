@@ -4,7 +4,8 @@ import fs from "fs/promises";
 import { accessSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
+import { planDependencies } from "./dependency-plan.mjs";
 
 /**
  * CLI for Future UI
@@ -323,15 +324,6 @@ async function injectCSS(baseDir, cssContent) {
   }
 }
 
-// Valid npm package name, optionally with a version spec (e.g. "@scope/pkg@^1.2.3").
-// Registry responses are untrusted input; anything not matching this is refused
-// rather than passed to a shell.
-const PACKAGE_SPEC_RE =
-  /^(@[a-z0-9][a-z0-9-._]*\/)?[a-z0-9][a-z0-9-._]*(@[a-zA-Z0-9.^~<>=*+-]+)?$/;
-
-/**
- * Installs missing dependencies.
- */
 async function ensureDependencies(cwd, required = []) {
   const packageJsonPath = path.join(cwd, "package.json");
   let pkg;
@@ -348,31 +340,19 @@ async function ensureDependencies(cwd, required = []) {
   const baseRequired = ["clsx", "tailwind-merge"];
   const allRequired = [...new Set([...baseRequired, ...required])];
 
-  const invalid = allRequired.filter((d) => typeof d !== "string" || !PACKAGE_SPEC_RE.test(d));
-  if (invalid.length > 0) {
-    throw new Error(
-      `Registry returned invalid dependency name(s): ${invalid.join(", ")}. Refusing to install.`
-    );
-  }
-
-  const missing = allRequired.filter((d) => !deps[d.startsWith("@") ? "@" + d.slice(1).split("@")[0] : d.split("@")[0]]);
-
-  if (missing.length > 0) {
-    const pm = detectPackageManager(cwd);
-    const installCmd =
-      pm === "npm" ? "npm install" :
-      pm === "yarn" ? "yarn add" :
-      pm === "pnpm" ? "pnpm add" :
-      "bun add";
-    console.log(`Installing missing dependencies with ${pm}: ${missing.join(", ")}...`);
-    try {
-      // Every entry in `missing` has been validated against PACKAGE_SPEC_RE
-      // above, so the joined string cannot contain shell metacharacters.
-      execSync(`${installCmd} ${missing.join(" ")}`, { stdio: "inherit", cwd });
-    } catch (err) {
-      console.warn(`Warning: Failed to install dependencies: ${err.message}`);
-      console.log(`Please run: ${installCmd} ${missing.join(" ")}`);
-    }
+  const missing = await planDependencies(cwd, deps, allRequired);
+  if (!missing.length) return;
+  const pm = detectPackageManager(cwd);
+  const action = pm === "npm" ? "install" : "add";
+  console.log("Installing dependencies with " + pm + ": " + missing.join(", "));
+  // Windows shims use cmd.exe. Quote validated specs to preserve carets.
+  const windows = process.platform === "win32";
+  const args = missing.map(spec => windows ? '"' + spec + '"' : spec);
+  try {
+    execFileSync(pm, [action, ...args], { cwd, stdio: "inherit", shell: windows });
+  } catch {
+    throw new Error("Dependency installation failed. Run " + pm + " " + action + " " +
+      missing.map(spec => '"' + spec + '"').join(" ") + " and retry.");
   }
 }
 
@@ -484,7 +464,7 @@ async function addComponents(rawSlugs) {
         .access(path.join(process.cwd(), "package.json"))
         .then(() => true, () => false);
       if (hasPkg && registrySlugs.length === 0) {
-        await ensureDependencies(process.cwd(), ["framer-motion", "lucide-react"]);
+        await ensureDependencies(process.cwd(), ["futureuikit", "framer-motion", "lucide-react"]);
       }
       if (registrySlugs.length === 0) {
         return;
@@ -526,6 +506,7 @@ async function addComponents(rawSlugs) {
     const normalizedDefaultBase = DEFAULT_REGISTRY_URL.replace(/\/+$/, "");
     const isOfficialRegistry = normalizedRegistryBase === normalizedDefaultBase;
     const fetched = [];
+    let deliveredPremium = false;
     const errors = [];
 
     for (const componentSlug of registrySlugs) {
@@ -571,6 +552,7 @@ async function addComponents(rawSlugs) {
             `Component '${componentSlug}' not found in public or Pro registry.`,
             { Authorization: `Bearer ${cliToken}` }
           );
+          deliveredPremium = true;
         }
         if (!Array.isArray(componentData.files) || componentData.files.length === 0) {
           throw new Error(`No files found for component '${componentSlug}'.`);
@@ -589,16 +571,16 @@ async function addComponents(rawSlugs) {
     }
 
     // Prepare project once and install combined dependencies
-    await ensureUtils(baseDir, isTs);
-    await ensureConfig(cwd, isSrc, isTs);
-
     const combinedDeps = [
       ...new Set([
         ...fetched.flatMap((item) => item.data.dependencies || []),
-        ...(hasIcons ? ["framer-motion", "lucide-react"] : []),
+        ...(hasIcons ? ["futureuikit", "framer-motion", "lucide-react"] : []),
       ]),
     ];
 
+    if (!deliveredPremium) await ensureDependencies(cwd, combinedDeps);
+    await ensureUtils(baseDir, isTs);
+    await ensureConfig(cwd, isSrc, isTs);
 
     const installedSlugs = [];
 
@@ -672,7 +654,7 @@ async function addComponents(rawSlugs) {
 
     // Preserve a delivered single-use package even if dependency installation fails.
     if (installedSlugs.length > 0) {
-      await ensureDependencies(cwd, combinedDeps);
+      if (deliveredPremium) await ensureDependencies(cwd, combinedDeps);
       const label =
         installedSlugs.length === 1
           ? `Component '${installedSlugs[0]}'`

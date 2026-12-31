@@ -66,12 +66,20 @@ export async function getPremiumSource(slug: string) {
     })
   );
 
+  // Complete the pinned release manifests without modifying the private source.
+  const dependencies = new Set(manifest.dependencies ?? []);
+  if (dependencies.has("three")) dependencies.add("@types/three");
+  if (slug === "bmw-m4") dependencies.add("three-stdlib");
+  if (dependencies.has("react-syntax-highlighter")) {
+    dependencies.add("@types/react-syntax-highlighter");
+  }
+
   return {
     name: manifest.name,
     type: manifest.type ?? "components:ui",
     description: manifest.description,
     category: manifest.category,
-    dependencies: manifest.dependencies ?? [],
+    dependencies: Array.from(dependencies),
     version: manifest.version,
     assets: manifest.assets ?? [],
     files,

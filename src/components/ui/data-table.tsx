@@ -5,7 +5,7 @@
  * @registry-category ui
  * @registry-type components:ui
  * @registry-type-label Data Display
- * @registry-dependency @tanstack/react-table lucide-react
+ * @registry-dependency @tanstack/react-table@^8.21.3 lucide-react
  * @registry-detail Select rows across pages. Bulk actions and CSV export respect the current filters and visible columns.
  * @registry-usage Pass stable data and column definitions, with a unique string ID for each row.
  * @registry-usage Set filter to a column ID, label and list of options. Use the equalsString filter function for exact matches.

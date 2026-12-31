@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 
 import http from "http";
+import assert from "node:assert/strict";
+import semver from "semver";
+import { requirements } from "./dependency-plan.mjs";
 import fs from "fs";
 import fsp from "fs/promises";
 import os from "os";
@@ -10,6 +13,7 @@ import { promisify } from "util";
 
 const execFileAsync = promisify(execFile);
 const repoRoot = path.resolve(".");
+const fresh = process.argv.includes("--fresh");
 const reportOnly = process.argv.includes("--report-only");
 
 function readJsonFromTs(filePath, marker) {
@@ -24,6 +28,8 @@ function readJsonFromTs(filePath, marker) {
 async function runCli(args, cwd) {
   return execFileAsync("node", [path.join(repoRoot, "bin/cli.mjs"), ...args], {
     cwd,
+    env: fresh ? { ...process.env, NODE_PATH: "", npm_config_ignore_scripts: "true", npm_config_audit: "false", npm_config_fund: "false" }
+      : { ...process.env, NODE_PATH: path.join(repoRoot, "node_modules") },
     maxBuffer: 20 * 1024 * 1024,
   });
 }
@@ -57,18 +63,16 @@ async function main() {
   // Check zero source drift
   const drifted = [];
   for (const [slug, entry] of Object.entries(registryData)) {
-    entry.files.forEach((f, idx) => {
+    entry.files.forEach((f) => {
       const srcPath = path.join(repoRoot, "src", f.targetPath);
       if (!fs.existsSync(srcPath)) {
         drifted.push(`${slug}: missing src/${f.targetPath}`);
         return;
       }
       let live = fs.readFileSync(srcPath, "utf8");
-      if (idx === 0) {
-        live = live.replace(/\/\*\*[\s\S]*?@registry-slug[\s\S]*?\*\//, "").trimStart();
-      }
+      live = live.replace(/\/\*\*[\s\S]*?@registry-slug[\s\S]*?\*\//, "").trimStart();
       live = live.replace(/from\s*(['"])@\/icons\1/g, 'from $1futureuikit/icons$1');
-      if (live !== f.content) {
+      if (live.replaceAll("\r\n", "\n") !== f.content.replaceAll("\r\n", "\n")) {
         drifted.push(`${slug}: ${f.targetPath}`);
       }
     });
@@ -121,7 +125,7 @@ async function main() {
     await fsp.mkdir(path.join(tempDir, "src/app"), { recursive: true });
     await fsp.writeFile(path.join(tempDir, "src/app/globals.css"), '@import "tailwindcss";\n');
 
-    // Mirror root package.json deps so CLI validates deps without running external npm install
+    // Offline checks use the repo's modules. --fresh must resolve its own dependencies.
     const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
     await fsp.writeFile(
       path.join(tempDir, "package.json"),
@@ -129,7 +133,15 @@ async function main() {
         {
           name: "futureuikit-e2e-consumer",
           private: true,
-          dependencies: {
+          dependencies: fresh ? {
+            next: rootPkg.devDependencies.next,
+            react: rootPkg.devDependencies.react,
+            "react-dom": rootPkg.devDependencies["react-dom"],
+            "@types/react": "19",
+            "@types/react-dom": "19",
+            "@types/node": rootPkg.devDependencies["@types/node"],
+            typescript: rootPkg.devDependencies.typescript,
+          } : {
             ...(rootPkg.dependencies || {}),
             ...(rootPkg.devDependencies || {}),
             futureuikit: rootPkg.version,
@@ -161,8 +173,8 @@ async function main() {
             jsx: "react-jsx",
             ignoreDeprecations: "6.0",
             baseUrl: ".",
-            typeRoots: [path.join(rootNodeModules, "@types")],
-            paths: {
+            typeRoots: fresh ? undefined : [path.join(rootNodeModules, "@types")],
+            paths: fresh ? { "@/*": ["./src/*"] } : {
               "@/*": ["./src/*"],
               "futureuikit/icons": [path.join(repoRoot, "dist/icons/index.d.ts")],
               "react": [path.join(rootNodeModules, "@types/react/index.d.ts")],
@@ -192,16 +204,54 @@ async function main() {
     await fsp.access(path.join(tempDir, "src/lib/utils.ts"));
     console.log("   PASS: `futureuikit init` created src/lib/utils.ts and updated globals.css.");
 
+    const tableSpec = "@tanstack/react-table@^8.21.3";
+    for (const entry of [registryData["data-table"], registryMeta["data-table"],
+      publicRegistry.items.find(item => item.name === "data-table")]) {
+      assert.ok(entry.dependencies.includes(tableSpec), "Missing Data Table version constraint");
+    }
+    const tableName = "@tanstack/react-table";
+    assert.equal(requirements([tableName, tableSpec, tableName]).get(tableName), "^8.21.3");
+    assert.throws(() => requirements([tableSpec, tableName + "@^9"]), /Conflicting/);
+    assert.throws(() => requirements(["bad;command"]), /Invalid registry dependency/);
+
+    // Simulate a project with v9 installed, including a stale lockfile case.
+    const conflictDir = path.join(tempDir, "conflict");
+    const tableDir = path.join(conflictDir, "node_modules", tableName);
+    await fsp.mkdir(tableDir, { recursive: true });
+    await fsp.writeFile(path.join(tableDir, "package.json"), JSON.stringify({ version: "9.3.8" }));
+    for (const declared of ["^9.0.0", "^8.21.3"]) {
+      const manifest = JSON.stringify({ dependencies: { [tableName]: declared } });
+      await fsp.writeFile(path.join(conflictDir, "package.json"), manifest);
+      await assert.rejects(runCli(["add", "data-table", "--registry", registryUrl], conflictDir),
+        err => err.stderr.includes("Incompatible " + tableName) && err.stderr.includes(tableSpec));
+      assert.equal(await fsp.readFile(path.join(conflictDir, "package.json"), "utf8"), manifest);
+      assert.ok(!fs.existsSync(path.join(conflictDir, "components")));
+    }
+    console.log("   PASS: Incompatible versions rejected before writing files.");
+
+    if (fresh) {
+      await runCli(["add", "data-table", "--registry", registryUrl], tempDir);
+      const installed = JSON.parse(await fsp.readFile(path.join(tempDir, "node_modules/@tanstack/react-table/package.json"), "utf8"));
+      assert.ok(semver.satisfies(installed.version, "^8.21.3"));
+      console.log("   Installed @tanstack/react-table@" + installed.version);
+      await execFileAsync(process.execPath, ["node_modules/typescript/bin/tsc", "--noEmit", "--pretty", "false"], { cwd: tempDir });
+      console.log("   PASS: Advanced Data Table compiles by itself.");
+    }
+
     // Test `add` across ALL public registry slugs + icons
     console.log(`\n4. Installing all ${dataSlugs.length} public registry components (+ icons)...`);
     await runCli(["add", ...dataSlugs, "icons", "--force", "--registry", registryUrl], tempDir);
+    if (fresh) {
+      await fsp.writeFile(path.join(tempDir, "src/icons-check.ts"),
+        'export { GithubIcon, SunIcon } from "futureuikit/icons";\n');
+    }
 
     // Verify every expected file exists
     let fileCount = 0;
     for (const slug of dataSlugs) {
       for (const f of registryData[slug].files) {
         const expected = path.join(tempDir, "src", f.targetPath);
-        await fsp.access(expected);
+        assert.equal(await fsp.readFile(expected, "utf8"), f.content, "Download mismatch for " + slug);
         fileCount++;
       }
     }
@@ -209,7 +259,7 @@ async function main() {
 
     // Run TypeScript check on the installed consumer project
     console.log("\n5. Typechecking installed components with tsc...");
-    const tscBin = path.join(repoRoot, "node_modules/typescript/bin/tsc");
+    const tscBin = path.join(fresh ? tempDir : repoRoot, "node_modules/typescript/bin/tsc");
     let tscExit = 0;
     let tscOutput = "";
     try {
@@ -248,6 +298,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error("\nERROR:", err.message);
+  console.error("\nERROR:", err.message, err.stdout || "");
   process.exit(1);
 });
