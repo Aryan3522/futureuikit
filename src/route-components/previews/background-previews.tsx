@@ -1,5 +1,9 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
+
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import { ParticlesDemo } from "@/components/internal/pro-demos/pro-3d-demos";
 
 import React from "react";
@@ -13,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewContainer";
 
 export const DotBackgroundPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [previewSize, setPreviewSize] = React.useState<any>("default");
   const [previewTheme, setPreviewTheme] = React.useState<any>("default");
@@ -35,31 +40,13 @@ export const DotBackgroundPreview: React.FC = () => {
       onColorChange={setPreviewColor}
       extraControls={
         <div className="flex flex-col gap-5 w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Theme</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "modern", "clean"] as const).map((t) => (
-                <button key={t} type="button" onClick={() => setPreviewTheme(t)} className={pillClass(previewTheme === t)}>
-                  {t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "sm", "md", "lg", "xl"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setPreviewSize(s)} className={pillClass(previewSize === s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
+          <PreviewChoice label="Theme" values={["default", "modern", "clean"] as const} active={previewTheme} onChange={setPreviewTheme} />
+          <PreviewChoice label="Size" values={["default", "sm", "md", "lg", "xl"] as const} active={previewSize} onChange={setPreviewSize} />
         </div>
       }
     >
       <div className="w-full h-[360px] sm:h-[420px] flex flex-col relative overflow-hidden">
-        <DotBackground color={previewColor} size={previewSize} theme={previewTheme} className="w-full h-full flex-1">
+        <DotBackground color={previewColor} size={previewSize} theme={previewTheme} className="w-full h-full flex-1" {...previewStyles("color", "theme", "size")}>
           <div className="flex flex-col items-center justify-center gap-2.5 w-full h-full p-8 text-center">
             <span className="inline-flex items-center rounded-full border border-border bg-background/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
               {previewTheme} · {previewSize}
@@ -77,6 +64,7 @@ export const DotBackgroundPreview: React.FC = () => {
 export const ParticlesPreview: React.FC = () => <ParticlesDemo />;
 
 export const PerspectiveGridPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
   const [previewSize, setPreviewSize] = React.useState<any>("sm");
@@ -105,26 +93,8 @@ export const PerspectiveGridPreview: React.FC = () => {
       onVariantChange={setPreviewVariant}
       extraControls={
         <div className="flex flex-col gap-5 w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["sm", "md", "lg"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setPreviewSize(s)} className={pillClass(previewSize === s, true)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setPreviewSpacing(s)} className={pillClass(previewSpacing === s, true)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
+          <PreviewChoice label="Size" values={["sm", "md", "lg"] as const} active={previewSize} onChange={setPreviewSize} />
+          <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
         </div>
       }
     >
@@ -134,7 +104,7 @@ export const PerspectiveGridPreview: React.FC = () => {
           variant={previewVariant}
           size={previewSize}
           spacing={previewSpacing}
-          className="w-full h-full"
+          className="w-full h-full" {...previewStyles("color", "size", "spacing")}
         />
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5 p-6 text-center pointer-events-none">
           <span className="inline-flex items-center rounded-full border border-border bg-background/85 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
@@ -150,11 +120,12 @@ export const PerspectiveGridPreview: React.FC = () => {
 };
 
 export const PointCursorPreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewVariant, setPreviewVariant] = React.useState<any>("default");
   return (
     <PreviewContainer title="Point Cursor" description="A custom interactive cursor." colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor} variants={["default", "stretch", "snappy", "fluid"]} activeVariant={previewVariant} onVariantChange={setPreviewVariant}>
-      <PointCursor color={previewColor} variant={previewVariant} className="rounded-xl overflow-hidden border border-border bg-muted/10 w-full h-full">
+      <PointCursor color={previewColor} variant={previewVariant} className="rounded-xl overflow-hidden border border-border bg-muted/10 w-full h-full" {...previewStyles("color", "spacing")}>
         <div className="flex flex-col items-center justify-center w-full h-full min-h-75 sm:min-h-100 p-8 text-center space-y-8 relative overflow-hidden">
           {/* Decorative background to make it feel like a "playground" */}
           <div className="absolute inset-0 opacity-5 pointer-events-none">

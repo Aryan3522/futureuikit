@@ -1,5 +1,6 @@
 "use client";
 
+import { useIconExample } from "../preview-engine/preview-styles";
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { 
@@ -239,7 +240,8 @@ export const IconsPreview: React.FC = () => {
   const [selected, setSelected] = useState<typeof ICONS[number] | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [filterType, setFilterType] = useState<"all" | "animated" | "static">("all");
+  const animation = useIconExample();
+  const [filterType, setFilterType] = useState<"all" | "animated" | "static">(animation ?? "all");
 
   const filtered = ICONS.filter((icon) => {
     if (filterType === "animated" && !icon.hasAnimation) return false;
@@ -269,7 +271,7 @@ export const IconsPreview: React.FC = () => {
       isVirtualScreen={true}
       align="start"
     >
-      <div className="flex flex-col w-full p-4 md:p-10">
+      <div className="flex flex-col w-full md:p-10">
         {/* Search Header */}
         <div className="flex flex-col gap-6 w-full max-w-2xl mx-auto text-center mb-10 mt-4">
           <div className="space-y-3">

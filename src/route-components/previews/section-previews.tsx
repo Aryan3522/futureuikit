@@ -1,5 +1,9 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
+
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import React from "react";
 import {
   Home,
@@ -50,6 +54,7 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export const NavbarPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("glass");
   const [color, setColor] = React.useState<any>("default");
 
@@ -65,7 +70,7 @@ export const NavbarPreview: React.FC = () => {
       align="start"
     >
       <div className="w-full min-h-72 relative">
-        <Navbar variant={variant} color={color} elevateOnScroll={false} className="relative">
+        <Navbar variant={variant} color={color} elevateOnScroll={false} className="relative" {...previewStyles("color", "size")}>
           <NavbarBrand>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground text-background text-xs font-black">F</span>
             FUTURE_UI
@@ -123,6 +128,7 @@ const PRICING_TIERS = [
 ];
 
 export const PricingPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
 
   return (
@@ -132,14 +138,15 @@ export const PricingPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-4xl p-8">
-        <Pricing tiers={PRICING_TIERS} color={color} />
+      <div className="w-full max-w-4xl">
+        <Pricing tiers={PRICING_TIERS} color={color} {...previewStyles("color")} />
       </div>
     </PreviewContainer>
   );
 };
 
 export const BentoGridPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
 
   return (
@@ -149,33 +156,33 @@ export const BentoGridPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-3xl p-8">
+      <div className="w-full max-w-3xl">
         <BentoGrid columns={3}>
           <BentoItem
             color={color}
             colSpan={2}
             icon={<Zap />}
             title="Blazing fast"
-            description="Static generation and tiny client bundles keep every page instant."
+            description="Static generation and tiny client bundles keep every page instant." {...previewStyles("color")}
           />
           <BentoItem
             color={color}
             icon={<Shield />}
             title="Type-safe"
-            description="Strict TypeScript across every component."
+            description="Strict TypeScript across every component." {...previewStyles("color")}
           />
           <BentoItem
             color={color}
             icon={<Sparkles />}
             title="Premium motion"
-            description="Framer Motion springs tuned by hand."
+            description="Framer Motion springs tuned by hand." {...previewStyles("color")}
           />
           <BentoItem
             color={color}
             colSpan={2}
             icon={<Layers />}
             title="Composable by design"
-            description="Small primitives that stack into complete pages — copy the source and own every line."
+            description="Small primitives that stack into complete pages — copy the source and own every line." {...previewStyles("color")}
           />
         </BentoGrid>
       </div>
@@ -184,6 +191,7 @@ export const BentoGridPreview: React.FC = () => {
 };
 
 export const StatsPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("plain");
   const [color, setColor] = React.useState<any>("default");
 
@@ -197,7 +205,7 @@ export const StatsPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-3xl p-8">
+      <div className="w-full max-w-3xl">
         <Stats
           variant={variant}
           color={color}
@@ -206,7 +214,7 @@ export const StatsPreview: React.FC = () => {
             { label: "Downloads", value: 48, suffix: "k" },
             { label: "GitHub stars", value: 2.4, decimals: 1, suffix: "k" },
             { label: "Uptime", value: 99.9, decimals: 1, suffix: "%" },
-          ]}
+          ]} {...previewStyles("color")}
         />
       </div>
     </PreviewContainer>
@@ -221,6 +229,7 @@ const TESTIMONIAL_ITEMS = [
 ];
 
 export const TestimonialsPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("marquee");
   const [color, setColor] = React.useState<any>("default");
 
@@ -234,8 +243,8 @@ export const TestimonialsPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-3xl p-8">
-        <Testimonials items={TESTIMONIAL_ITEMS} variant={variant} color={color} duration={30} />
+      <div className="w-full max-w-3xl">
+        <Testimonials items={TESTIMONIAL_ITEMS} variant={variant} color={color} duration={30} {...previewStyles("color")} />
       </div>
     </PreviewContainer>
   );
@@ -249,6 +258,7 @@ const FAQ_ITEMS = [
 ];
 
 export const FAQPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("list");
   const [color, setColor] = React.useState<any>("default");
 
@@ -262,14 +272,15 @@ export const FAQPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-2xl p-8">
-        <FAQ items={FAQ_ITEMS} variant={variant} color={color} />
+      <div className="w-full max-w-2xl">
+        <FAQ items={FAQ_ITEMS} variant={variant} color={color} {...previewStyles("color")} />
       </div>
     </PreviewContainer>
   );
 };
 
 export const CTABannerPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<"gradient" | "solid" | "glass" | "outline">("gradient");
   const [color, setColor] = React.useState<any>("default");
   const [theme, setTheme] = React.useState<"default" | "modern" | "clean" | "futuristic" | "brutal" | "halftone">("default");
@@ -300,46 +311,10 @@ export const CTABannerPreview: React.FC = () => {
       onColorChange={setColor}
       extraControls={
         <div className="flex flex-col gap-5 w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Theme</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
-                <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
-                  {t}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
-                <button key={s} type="button" onClick={() => setSpacing(s)} className={pillClass(spacing === s, true)}>
-                  {s}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Alignment</span>
-            <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-              {(["center", "start"] as const).map((a) => (
-                <button key={a} type="button" onClick={() => setAlign(a)} className={pillClass(align === a)}>
-                  {a}
-                </button>
-              ))}
-            </div>
-          </div>
+          <PreviewChoice label="Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={theme} onChange={setTheme} />
+          <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
+          <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={spacing} onChange={setSpacing} />
+          <PreviewChoice label="Alignment" values={["center", "start"] as const} active={align} onChange={setAlign} />
         </div>
       }
     >
@@ -380,7 +355,7 @@ export const CTABannerPreview: React.FC = () => {
                 Browse components
               </Button>
             </>
-          }
+          } {...previewStyles("color", "theme", "spacing")}
         />
       </div>
     </PreviewContainer>
@@ -388,6 +363,7 @@ export const CTABannerPreview: React.FC = () => {
 };
 
 export const SidebarPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
   const [active, setActive] = React.useState("Dashboard");
 
@@ -406,7 +382,7 @@ export const SidebarPreview: React.FC = () => {
       onColorChange={setColor}
     >
       <div className="flex h-96 w-full max-w-2xl overflow-hidden rounded-2xl border border-border/60 my-8">
-        <Sidebar color={color} className="border-r">
+        <Sidebar color={color} className="border-r" {...previewStyles("color")}>
           <SidebarHeader>
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-foreground text-background text-xs font-black">F</span>
             <span>FUTURE_UI</span>
@@ -444,6 +420,7 @@ export const SidebarPreview: React.FC = () => {
 };
 
 export const StepperPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
   const [variant, setVariant] = React.useState<any>("horizontal");
   const [current, setCurrent] = React.useState(1);
@@ -465,8 +442,8 @@ export const StepperPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col items-center gap-10 w-full max-w-2xl p-8">
-        <Stepper steps={steps} current={current} color={color} orientation={variant} onStepClick={setCurrent} />
+      <div className="flex flex-col items-center gap-10 w-full max-w-2xl">
+        <Stepper steps={steps} current={current} color={color} orientation={variant} onStepClick={setCurrent} {...previewStyles("color")} />
         <div className="flex gap-3">
           <Button variant="outline" size="sm" disabled={current === 0} onClick={() => setCurrent((c) => Math.max(0, c - 1))}>
             Back
@@ -481,6 +458,7 @@ export const StepperPreview: React.FC = () => {
 };
 
 export const EmptyStatePreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("dashed");
   const [color, setColor] = React.useState<any>("default");
 
@@ -494,7 +472,7 @@ export const EmptyStatePreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-lg p-8">
+      <div className="w-full max-w-lg">
         <EmptyState
           variant={variant}
           color={color}
@@ -506,7 +484,7 @@ export const EmptyStatePreview: React.FC = () => {
               <Button size="sm"><Plus className="size-4" />New project</Button>
               <Button size="sm" variant="ghost">Browse templates</Button>
             </>
-          }
+          } {...previewStyles("color", "size")}
         />
       </div>
     </PreviewContainer>
@@ -514,6 +492,7 @@ export const EmptyStatePreview: React.FC = () => {
 };
 
 export const PopoverPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [side, setSide] = React.useState<any>("bottom");
 
   return (
@@ -524,11 +503,11 @@ export const PopoverPreview: React.FC = () => {
       onVariantChange={setSide}
     >
       <div className="flex items-center justify-center p-24">
-        <Popover>
+        <Popover {...previewStyles("color")}>
           <PopoverTrigger asChild>
             <Button variant="outline">Open popover</Button>
           </PopoverTrigger>
-          <PopoverContent side={side} className="w-64">
+          <PopoverContent side={side} className="w-64" {...previewStyles("color")}>
             <div className="flex flex-col gap-2">
               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <Globe className="size-4" /> Share project
@@ -546,6 +525,7 @@ export const PopoverPreview: React.FC = () => {
 };
 
 export const DatePickerPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
   const [date, setDate] = React.useState<Date | undefined>();
 
@@ -557,7 +537,7 @@ export const DatePickerPreview: React.FC = () => {
       onColorChange={setColor}
     >
       <div className="flex flex-col items-center gap-4 p-16 min-h-[26rem]">
-        <DatePicker color={color} value={date} onChange={setDate} />
+        <DatePicker color={color} value={date} onChange={setDate} {...previewStyles("color")} />
         <p className="text-xs text-muted-foreground">
           {date ? `Selected: ${date.toDateString()}` : "No date selected"}
         </p>
@@ -567,6 +547,7 @@ export const DatePickerPreview: React.FC = () => {
 };
 
 export const KbdPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [size, setSize] = React.useState<any>("md");
 
   return (
@@ -576,15 +557,15 @@ export const KbdPreview: React.FC = () => {
       activeVariant={size}
       onVariantChange={setSize}
     >
-      <div className="flex flex-col items-center gap-6 p-12">
+      <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          Open command palette <KbdGroup keys={["⌘", "K"]} size={size} />
+          Open command palette <KbdGroup keys={["⌘", "K"]} size={size} {...previewStyles("color", "size")} />
         </div>
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          Save file <KbdGroup keys={["Ctrl", "S"]} size={size} />
+          Save file <KbdGroup keys={["Ctrl", "S"]} size={size} {...previewStyles("color", "size")} />
         </div>
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-          Single keys <Kbd size={size}>Esc</Kbd> <Kbd size={size}>Tab</Kbd> <Kbd size={size}>↵</Kbd>
+          Single keys <Kbd size={size} {...previewStyles("color", "size")}>Esc</Kbd> <Kbd size={size} {...previewStyles("color", "size")}>Tab</Kbd> <Kbd size={size} {...previewStyles("color", "size")}>↵</Kbd>
         </div>
       </div>
     </PreviewContainer>
@@ -592,6 +573,7 @@ export const KbdPreview: React.FC = () => {
 };
 
 export const ThemeTogglePreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [shape, setShape] = React.useState<any>("default");
 
   return (
@@ -601,11 +583,11 @@ export const ThemeTogglePreview: React.FC = () => {
       activeVariant={shape}
       onVariantChange={setShape}
     >
-      <div className="flex flex-col items-center gap-6 p-12">
+      <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-4">
-          <ThemeToggle shape={shape} size="sm" />
-          <ThemeToggle shape={shape} size="md" />
-          <ThemeToggle shape={shape} size="lg" />
+          <ThemeToggle shape={shape} size="sm" {...previewStyles("color", "size")} />
+          <ThemeToggle shape={shape} size="md" {...previewStyles("color", "size")} />
+          <ThemeToggle shape={shape} size="lg" {...previewStyles("color", "size")} />
         </div>
         <p className="text-xs text-muted-foreground max-w-[36ch] text-center">
           Toggles the <code className="font-mono">dark</code> class on the page and persists your choice.

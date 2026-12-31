@@ -231,10 +231,11 @@ export const IconWave = React.forwardRef<HTMLDivElement, IconWaveProps>(
           {items.map((item, i) => {
             const theta = angle + (i / Math.max(1, items.length)) * Math.PI * 2;
             const phi = Math.sin(theta * 0.7 + i) * 0.85;
-            const x = Math.sin(theta) * layout.rx;
-            const y = Math.sin(phi) * layout.ry;
+            // Keep initial CSS transforms stable across server and browser math engines.
+            const x = Number((Math.sin(theta) * layout.rx).toFixed(3));
+            const y = Number((Math.sin(phi) * layout.ry).toFixed(3));
             const z = Math.cos(theta);
-            const scale = 0.74 + (z + 1) * 0.22;
+            const scale = Number((0.74 + (z + 1) * 0.22).toFixed(4));
             const isHovered = hoveredLabel === item.label;
 
             return (
@@ -261,7 +262,7 @@ export const IconWave = React.forwardRef<HTMLDivElement, IconWaveProps>(
                 }}
                 style={{
                   transform: `translate(${x}px, ${y}px) scale(${isHovered ? 1.18 : scale})`,
-                  opacity: isHovered ? 1 : 0.48 + (z + 1) * 0.26,
+                  opacity: isHovered ? 1 : Number((0.48 + (z + 1) * 0.26).toFixed(4)),
                   zIndex: isHovered ? 50 : Math.round((z + 1) * 10),
                   ...halftoneStyle,
                 }}

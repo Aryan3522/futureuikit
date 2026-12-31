@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext } from "react";
 
-export type PreviewMode = "showcase" | "playground";
+export type PreviewMode = "showcase" | "playground" | "example";
 
 const PreviewModeContext = createContext<PreviewMode>("playground");
 

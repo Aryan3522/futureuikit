@@ -408,6 +408,32 @@ export const registryMeta: Record<string, RegistryMetaItem> = {
       }
     ]
   },
+  "data-table": {
+    "name": "Advanced Data Table",
+    "type": "components:ui",
+    "description": "Search, filter and sort records, resize columns, select across pages and export CSV.",
+    "category": "ui",
+    "typeLabel": "Data Display",
+    "details": [
+      "Select rows across pages. Bulk actions and CSV export respect the current filters and visible columns."
+    ],
+    "usage": [
+      "Pass stable data and column definitions, with a unique string ID for each row.",
+      "Set filter to a column ID, label and list of options. Use the equalsString filter function for exact matches."
+    ],
+    "codeNext": "\"use client\"; import { DataTable } from \"@/components/ui/data-table\"; const rows = [{ id: \"1\", name: \"Ada\" }, { id: \"2\", name: \"Maya\" }]; const columns = [{ accessorKey: \"name\", header: \"Name\" }]; export default function Example() { return <DataTable data={rows} columns={columns} getRowId={row => row.id} />; }",
+    "isNew": true,
+    "dependencies": [
+      "@tanstack/react-table",
+      "lucide-react"
+    ],
+    "files": [
+      {
+        "name": "data-table.tsx",
+        "targetPath": "components/ui/data-table.tsx"
+      }
+    ]
+  },
   "date-picker": {
     "name": "Date Picker",
     "type": "components:ui",

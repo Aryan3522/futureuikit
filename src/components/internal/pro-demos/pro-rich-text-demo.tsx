@@ -475,6 +475,8 @@ function RichTextEditorInstance({
     immediatelyRender: false,
     extensions: [
       StarterKit.configure({
+        link: false,
+        underline: false,
         heading: { levels: [1, 2, 3, 4, 5, 6] },
         codeBlock: { HTMLAttributes: { class: "bg-muted text-muted-foreground rounded-md p-4 font-mono text-sm my-4 overflow-x-auto" } },
         blockquote: { HTMLAttributes: { class: "border-l-4 border-border pl-4 py-1 italic text-muted-foreground my-4" } },

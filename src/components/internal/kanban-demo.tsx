@@ -1,5 +1,6 @@
 "use client";
 
+import { useDemoPreset } from "./pro-demos/demo-shell";
 import { useState } from "react";
 import { GripVertical, Plus, RotateCcw } from "lucide-react";
 import { PreviewContainer, DEFAULT_COLORS } from "@/route-components/preview-engine/PreviewContainer";
@@ -232,14 +233,15 @@ function ControlRow<T extends string>({
 }
 
 export function KanbanDemo() {
+  const preset = useDemoPreset();
   const [tasks, setTasks] = useState<DemoTask[]>(INITIAL_TASKS);
   const [dragged, setDragged] = useState<number | null>(null);
   const [layout, setLayout] = useState<DemoLayout>("default");
   const [variant, setVariant] = useState<DemoVariant>("solid");
-  const [theme, setTheme] = useState<DemoTheme>("default");
-  const [color, setColor] = useState<DemoColor>("default");
+  const [theme, setTheme] = useState<DemoTheme>(preset?.theme ?? "default");
+  const [color, setColor] = useState<DemoColor>(preset?.color ?? "default");
   const [shape, setShape] = useState<DemoShape>("default");
-  const [spacing, setSpacing] = useState<DemoSpacing>("default");
+  const [spacing, setSpacing] = useState<DemoSpacing>(preset?.spacing ?? "default");
 
   const c = COLOR_STYLES[color];
   const s = SHAPE_CLASSES[shape];

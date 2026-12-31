@@ -890,7 +890,8 @@ const pvSpacingStyle = (spacing: DemoSpacing): React.CSSProperties => {
 const pvClamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const pvPseudoRandom = (seed: number) => {
   const x = Math.sin(seed) * 10000;
-  return x - Math.floor(x);
+  // Avoid engine-specific Math.sin precision in the first rendered transforms.
+  return Math.round((x - Math.floor(x)) * 1e7) / 1e7;
 };
 
 interface PvPieceShape {

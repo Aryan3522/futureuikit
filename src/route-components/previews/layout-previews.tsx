@@ -1,5 +1,9 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
+
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import { NoirHero3DDemo } from "@/components/internal/pro-demos/pro-3d-demos";
 
 import React from "react";
@@ -17,6 +21,7 @@ import { Check, Send, Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export const FooterPreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewVariant, setPreviewVariant] = React.useState<any>("default");
     const [previewTheme, setPreviewTheme] = React.useState<any>("default");
@@ -37,65 +42,11 @@ export const FooterPreview: React.FC = () => {
         onVariantChange={setPreviewVariant}
         extraControls={
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full mt-2">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Theme</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
-                  <button
-                    key={t}
-                    onClick={() => setPreviewTheme(t)}
-                    className={cn(
-                      "px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300",
-                      previewTheme === t
-                        ? "bg-background text-foreground ring-1 ring-border"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                    )}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={previewTheme} onChange={setPreviewTheme} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full mt-2">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setPreviewShape(s)}
-                    className={cn(
-                      "px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300",
-                      previewShape === s
-                        ? "bg-background text-foreground ring-1 ring-border"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                    )}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full mt-2">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
-                  <button
-                    key={s}
-                    onClick={() => setPreviewSpacing(s)}
-                    className={cn(
-                      "px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300",
-                      previewSpacing === s
-                        ? "bg-background text-foreground ring-1 ring-border"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-                    )}
-                  >
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
           </>
         }
       >
@@ -105,7 +56,7 @@ export const FooterPreview: React.FC = () => {
             variant={previewVariant}
             theme={previewTheme}
             shape={previewShape}
-            spacing={previewSpacing}
+            spacing={previewSpacing} {...previewStyles("color", "theme", "spacing")}
           />
         </div>
       </PreviewContainer>
@@ -113,6 +64,7 @@ export const FooterPreview: React.FC = () => {
   };
 
 export const PremiumUploadButtonPreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [variant, setVariant] = React.useState<"clean" | "modern" | "minimal" | "enterprise" | "windows" | "futuristic" | "apple" | "ai">("modern");
   const [shape, setShape] = React.useState<any>("default");
@@ -120,40 +72,8 @@ export const PremiumUploadButtonPreview: React.FC = () => {
 
   const extraControls = (
     <div className="flex flex-col gap-4 w-full">
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-            <button 
-              key={s} 
-              onClick={() => setShape(s)} 
-              className={cn(
-                "px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", 
-                shape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              )}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
-            <button 
-              key={s} 
-              onClick={() => setSpacing(s)} 
-              className={cn(
-                "px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", 
-                spacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              )}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
+      <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={spacing} onChange={setSpacing} />
     </div>
   );
 
@@ -170,14 +90,15 @@ export const PremiumUploadButtonPreview: React.FC = () => {
       onColorChange={setPreviewColor}
       extraControls={extraControls}
     >
-      <div className="w-full flex items-center justify-center p-4 min-h-100">
-        <PremiumUploadButton variant={variant} color={previewColor} shape={shape} spacing={spacing} />
+      <div className="w-full flex items-center justify-center min-h-100">
+        <PremiumUploadButton variant={variant} color={previewColor} shape={shape} spacing={spacing} {...previewStyles("color", "spacing")} />
       </div>
     </PreviewContainer>
   );
 };
 
 export const InfiniteSliderPreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
     const [previewTheme, setPreviewTheme] = React.useState<any>("modern");
@@ -187,41 +108,13 @@ export const InfiniteSliderPreview: React.FC = () => {
 
     const extraControls = (
       <div className="flex flex-col gap-4 w-full mt-4 border-t border-border/50 pt-6">
-        <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-          <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Theme</span>
-          <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-            {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map(t => (
-              <button key={t} onClick={() => setPreviewTheme(t)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewTheme === t ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{t}</button>
-            ))}
-          </div>
-        </div>
+        <PreviewChoice label="Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={previewTheme} onChange={setPreviewTheme} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-          <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Animation</span>
-          <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-            {(["translation", "jumping", "superposition", "fading", "carousel", "flip", "vertical", "slide", "scale"] as const).map(a => (
-              <button key={a} onClick={() => setPreviewAnimation(a)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewAnimation === a ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{a}</button>
-            ))}
-          </div>
-        </div>
+        <PreviewChoice label="Animation" values={["translation", "jumping", "superposition", "fading", "carousel", "flip", "vertical", "slide", "scale"] as const} active={previewAnimation} onChange={setPreviewAnimation} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-          <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-          <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-            {(["default", "square", "rounded", "sharp"] as const).map(s => (
-              <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-            ))}
-          </div>
-        </div>
+        <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-          <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-          <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-            {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-              <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-            ))}
-          </div>
-        </div>
+        <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
       </div>
     );
 
@@ -259,7 +152,7 @@ export const InfiniteSliderPreview: React.FC = () => {
         theme={previewTheme}
         shape={previewShape}
         spacing={previewSpacing}
-        animation={previewAnimation}
+        animation={previewAnimation} {...previewStyles("color", "theme", "spacing")}
       />
     </PreviewContainer>
   );
@@ -268,6 +161,7 @@ export const InfiniteSliderPreview: React.FC = () => {
 export const NoirHero3DPreview: React.FC = () => <NoirHero3DDemo />;
 
 export const PrimaryButtonPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("primary");
   const [shape, setShape] = React.useState<any>("default");
   const [spacing, setSpacing] = React.useState<any>("default");
@@ -283,22 +177,8 @@ export const PrimaryButtonPreview: React.FC = () => {
       onVariantChange={setVariant}
       extraControls={
         <div className="flex flex-col gap-4 w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", shape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-              ))}
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "2x", "4x", "6x", "8x"] as const).map(sp => (
-                <button key={sp} onClick={() => setSpacing(sp)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", spacing === sp ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{sp}</button>
-              ))}
-            </div>
-          </div>
+          <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
+          <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={spacing} onChange={setSpacing} />
           <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
             <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Icons</span>
             <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
@@ -309,13 +189,13 @@ export const PrimaryButtonPreview: React.FC = () => {
         </div>
       }
     >
-      <div className="w-full flex items-center justify-center p-4 md:p-12 min-h-75">
+      <div className="w-full flex items-center justify-center">
         <PrimaryButton 
           variant={variant} 
           shape={shape} 
           spacing={spacing} 
           startIcon={showStartIcon ? <Send size={16} /> : undefined} 
-          endIcon={showEndIcon ? <Check size={16} /> : undefined}
+          endIcon={showEndIcon ? <Check size={16} /> : undefined} {...previewStyles("color", "spacing")}
         >
           {variant.charAt(0).toUpperCase() + variant.slice(1)} Button
         </PrimaryButton>
@@ -325,6 +205,7 @@ export const PrimaryButtonPreview: React.FC = () => {
 };
 
 export const GlowyButtonPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [shape, setShape] = React.useState<"default" | "square" | "rounded" | "sharp">("default");
   const [spacing, setSpacing] = React.useState<"default" | "2x" | "4x" | "6x" | "8x">("default");
@@ -338,14 +219,7 @@ export const GlowyButtonPreview: React.FC = () => {
       onColorChange={setPreviewColor}
       extraControls={
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", shape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-              ))}
-            </div>
-          </div>
+          <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
           <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
             <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing / Size</span>
             <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
@@ -357,14 +231,15 @@ export const GlowyButtonPreview: React.FC = () => {
         </>
       }
     >
-      <div className="w-full flex items-center justify-center p-4 md:p-12 min-h-75">
-        <GlowyButton color={previewColor} shape={shape} spacing={spacing}>Glowy Button</GlowyButton>
+      <div className="w-full flex items-center justify-center">
+        <GlowyButton color={previewColor} shape={shape} spacing={spacing} {...previewStyles("color", "spacing")}>Glowy Button</GlowyButton>
       </div>
     </PreviewContainer>
   );
 };
 
 export const SkeuomorphicButtonPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [activeVariant, setActiveVariant] = React.useState<string>("solid");
   const [previewShape, setPreviewShape] = React.useState<any>("default");
@@ -373,32 +248,11 @@ export const SkeuomorphicButtonPreview: React.FC = () => {
 
   const extraControls = (
     <div className="flex flex-col gap-4 w-full mt-4 border-t border-border/50 pt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "square", "rounded", "sharp"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "sm", "md", "lg", "xl"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSize(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSize === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Size" values={["default", "sm", "md", "lg", "xl"] as const} active={previewSize} onChange={setPreviewSize} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
     </div>
   );
 
@@ -412,17 +266,17 @@ export const SkeuomorphicButtonPreview: React.FC = () => {
       isVirtualScreen={true} colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor}
       extraControls={extraControls}
     >
-      <div className="w-full flex items-center justify-center p-4 md:p-12 min-h-100">
+      <div className="w-full flex items-center justify-center min-h-100">
         <div className="flex flex-col items-center justify-center gap-10 w-full max-w-4xl border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 md:p-12 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
           <div className="flex flex-wrap items-center justify-center gap-8 w-full">
-            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing}>Skeuomorphic</SkeuomorphicButton>
-            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} icon={<Star />}>Left Icon</SkeuomorphicButton>
-            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} icon={<Star />} iconPosition="right">Tail Icon</SkeuomorphicButton>
-            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} icon={<Star />} />
+            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} {...previewStyles("color", "size", "spacing")}>Skeuomorphic</SkeuomorphicButton>
+            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} icon={<Star />} {...previewStyles("color", "size", "spacing")}>Left Icon</SkeuomorphicButton>
+            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} icon={<Star />} iconPosition="right" {...previewStyles("color", "size", "spacing")}>Tail Icon</SkeuomorphicButton>
+            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} icon={<Star />} {...previewStyles("color", "size", "spacing")} />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-8 w-full">
-            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} loading>Processing</SkeuomorphicButton>
-            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} disabled>Disabled</SkeuomorphicButton>
+            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} loading {...previewStyles("color", "size", "spacing")}>Processing</SkeuomorphicButton>
+            <SkeuomorphicButton variant={activeVariant as any} color={previewColor} shape={previewShape} size={previewSize} spacing={previewSpacing} disabled {...previewStyles("color", "size", "spacing")}>Disabled</SkeuomorphicButton>
           </div>
         </div>
       </div>
@@ -431,6 +285,7 @@ export const SkeuomorphicButtonPreview: React.FC = () => {
 };
 
 export const ClayMorphButtonPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [previewVariant, setPreviewVariant] = React.useState<any>("primary");
   const [previewShape, setPreviewShape] = React.useState<any>("default");
@@ -438,23 +293,9 @@ export const ClayMorphButtonPreview: React.FC = () => {
 
   const extraControls = (
     <div className="flex flex-col gap-4 w-full mt-4 border-t border-border/50 pt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "square", "rounded", "sharp", "cut-two", "cut-all"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp", "cut-two", "cut-all"] as const} active={previewShape} onChange={setPreviewShape} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing / Size</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Spacing / Size" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
     </div>
   );
 
@@ -471,14 +312,14 @@ export const ClayMorphButtonPreview: React.FC = () => {
       <div className="w-full h-full flex items-center justify-center min-h-100">
         <div className="flex flex-col items-center justify-center gap-10 w-full h-full border-0 border-y border-zinc-200 dark:border-zinc-800 rounded-none p-6 md:p-12 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
           <div className="flex flex-wrap items-center justify-center gap-8 w-full">
-            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing}>Clay Morphism</ClayMorphButton>
-            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} icon={<Star />}>Left Icon</ClayMorphButton>
-            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} icon={<Star />} iconPosition="right">Tail Icon</ClayMorphButton>
-            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} icon={<Star />} iconOnly />
+            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} {...previewStyles("color", "spacing")}>Clay Morphism</ClayMorphButton>
+            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} icon={<Star />} {...previewStyles("color", "spacing")}>Left Icon</ClayMorphButton>
+            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} icon={<Star />} iconPosition="right" {...previewStyles("color", "spacing")}>Tail Icon</ClayMorphButton>
+            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} icon={<Star />} iconOnly {...previewStyles("color", "spacing")} />
           </div>
           <div className="flex flex-wrap items-center justify-center gap-8 w-full">
-            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} loading>Processing</ClayMorphButton>
-            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} disabled>Disabled</ClayMorphButton>
+            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} loading {...previewStyles("color", "spacing")}>Processing</ClayMorphButton>
+            <ClayMorphButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} disabled {...previewStyles("color", "spacing")}>Disabled</ClayMorphButton>
           </div>
         </div>
       </div>
@@ -486,6 +327,7 @@ export const ClayMorphButtonPreview: React.FC = () => {
   );
 }
 export const MinimalButtonPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
   const [previewTheme, setPreviewTheme] = React.useState<any>("default");
@@ -494,32 +336,11 @@ export const MinimalButtonPreview: React.FC = () => {
 
   const extraControls = (
     <div className="flex flex-col gap-4 w-full mt-4 border-t border-border/50 pt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Theme</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map(t => (
-            <button key={t} onClick={() => setPreviewTheme(t)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewTheme === t ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{t}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={previewTheme} onChange={setPreviewTheme} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "square", "rounded", "sharp", "cut-tl-br", "cut-tr-bl", "cut-all"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp", "cut-tl-br", "cut-tr-bl", "cut-all"] as const} active={previewShape} onChange={setPreviewShape} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing / Size</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Spacing / Size" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
     </div>
   );
 
@@ -533,19 +354,19 @@ export const MinimalButtonPreview: React.FC = () => {
       isVirtualScreen={true} colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor}
       extraControls={extraControls}
     >
-      <div className="w-full flex items-center justify-center p-4 md:p-12 min-h-100">
+      <div className="w-full flex items-center justify-center min-h-100">
         <div className="flex flex-col items-center gap-10 w-full max-w-4xl border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 md:p-12 bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm">
           <div className="flex flex-wrap items-center justify-center gap-8 w-full">
-            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme}>Minimal Button</MinimalButton>
-            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} icon={<Star />}>Left Icon</MinimalButton>
-            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} icon={<Star />} iconPosition="right">Tail Icon</MinimalButton>
+            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} {...previewStyles("color", "theme", "spacing")}>Minimal Button</MinimalButton>
+            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} icon={<Star />} {...previewStyles("color", "theme", "spacing")}>Left Icon</MinimalButton>
+            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} icon={<Star />} iconPosition="right" {...previewStyles("color", "theme", "spacing")}>Tail Icon</MinimalButton>
           </div>
           
           <div className="w-full max-w-2xl h-px bg-zinc-200 dark:bg-zinc-800 my-2" />
 
           <div className="flex flex-wrap items-center justify-center gap-8 w-full">
-            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} loading>Processing</MinimalButton>
-            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} disabled>Disabled State</MinimalButton>
+            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} loading {...previewStyles("color", "theme", "spacing")}>Processing</MinimalButton>
+            <MinimalButton variant={previewVariant as any} color={previewColor} shape={previewShape} spacing={previewSpacing} theme={previewTheme} disabled {...previewStyles("color", "theme", "spacing")}>Disabled State</MinimalButton>
           </div>
         </div>
       </div>
