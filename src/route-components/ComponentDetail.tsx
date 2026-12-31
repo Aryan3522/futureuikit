@@ -682,7 +682,7 @@ export default function ComponentDetail({
             </div>
 
             {previewTab === "preview" ? (
-              <div className="w-full min-h-[380px] rounded-xl border border-border bg-card overflow-hidden">
+              <div className="w-full min-h-[380px] rounded-2xl border border-border bg-card overflow-hidden">
                 <PreviewModeProvider mode="showcase">
                   <ComponentRenderer key={`top-${previewKey}`} slug={slug} />
                 </PreviewModeProvider>
@@ -712,93 +712,6 @@ export default function ComponentDetail({
               </div>
             )}
           </section>
-
-          {/* ── 4B. LIVE EXAMPLES (1-2 distinct previews per component) ── */}
-          <ComponentExamples slug={slug} />
-
-          {/* ── 7. CUSTOM INTERACTIVE PLAYGROUND (End of page, user-controlled) ── */}
-          <section id="playground" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="space-y-1">
-                <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground flex items-center gap-2.5">
-                  <SlidersHorizontal className="h-5 w-5 text-primary" />
-                  <span>Custom Preview Playground</span>
-                </h2>
-                <p className="text-sm text-foreground/70 leading-relaxed">
-                  Customize {component.title} freely below—changes only affect this sandbox and leave the default preview and examples above untouched.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPlaygroundKey((k) => k + 1)}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/40 cursor-pointer shrink-0"
-              >
-                <RotateCcw className="h-3 w-3" />
-                <span>Reset styles</span>
-              </button>
-            </div>
-
-            <div className="w-full rounded-2xl border border-border bg-card overflow-hidden">
-              <div className="flex items-center justify-between gap-4 border-b border-border/70 bg-muted/30 px-5 py-3">
-                <div className="flex items-center gap-2 font-mono text-xs text-foreground">
-                  <span className="h-2 w-2 rounded-full bg-primary shrink-0" aria-hidden="true" />
-                  <span>{component.title} — Custom Preview</span>
-                </div>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                  Interactive controls
-                </span>
-              </div>
-
-              <PreviewModeProvider mode="playground">
-                <ComponentRenderer key={`play-${playgroundKey}`} slug={slug} />
-              </PreviewModeProvider>
-            </div>
-          </section>
-
-          {/* ── 6. FEATURES & IMPLEMENTATION NOTES ── */}
-          {hasNotes && (
-            <section id="notes" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
-                Notes &amp; Details
-              </h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {component.details?.length > 0 && (
-                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
-                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
-                      <Sparkles className="h-3.5 w-3.5 text-primary" />
-                      <span>Key features</span>
-                    </h3>
-                    <ul className="space-y-3">
-                      {component.details.map((detail, i) => (
-                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
-                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
-                          <span><HighlightText text={detail} /></span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {component.usage?.length > 0 && (
-                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
-                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
-                      <Box className="h-3.5 w-3.5 text-primary" />
-                      <span>Implementation notes</span>
-                    </h3>
-                    <ul className="space-y-3">
-                      {component.usage.map((note, i) => (
-                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
-                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
-                          <span><HighlightText text={note} /></span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
 
           {/* ── 3. INSTALLATION (Free components, or CLI installer for owned Pro) ── */}
           {(!premium || hasOwnedAccess) && (
@@ -1075,7 +988,86 @@ export default function ComponentDetail({
             </div>
           </section>}
 
-          {/* ── 5. PROPS & NAMED KEYS TABLE ── */}
+          {/* 5. Examples and interactive playground */}
+          <section id="examples" className="scroll-mt-24 space-y-4 border-t border-border/60 pt-8">
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">Examples</h2>
+            <ComponentExamples slug={slug} />
+
+            <section id="playground" className="scroll-mt-24 space-y-5 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <h3 className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground flex items-center gap-2.5">
+                    <SlidersHorizontal className="h-5 w-5 text-primary" />
+                    <span>Playground</span>
+                  </h3>
+                  <p className="text-sm text-foreground/70 leading-relaxed">
+                    Adjust {component.title} here without changing the examples above.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPlaygroundKey((k) => k + 1)}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground hover:border-foreground/40 cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Reset styles</span>
+                </button>
+              </div>
+
+              <div className="w-full rounded-2xl border border-border bg-card overflow-hidden">
+                <PreviewModeProvider mode="playground">
+                  <ComponentRenderer key={`play-${playgroundKey}`} slug={slug} />
+                </PreviewModeProvider>
+              </div>
+            </section>
+          </section>
+
+          {/* ── 6. FEATURES & IMPLEMENTATION NOTES ── */}
+          {hasNotes && (
+            <section id="notes" className="scroll-mt-24 space-y-5 pt-8 border-t border-border/60">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground">
+                Notes &amp; Details
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {component.details?.length > 0 && (
+                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
+                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                      <span>Key features</span>
+                    </h3>
+                    <ul className="space-y-3">
+                      {component.details.map((detail, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
+                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
+                          <span><HighlightText text={detail} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {component.usage?.length > 0 && (
+                  <div className="rounded-xl border border-border/80 bg-card/70 p-6 space-y-4">
+                    <h3 className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] font-medium text-foreground">
+                      <Box className="h-3.5 w-3.5 text-primary" />
+                      <span>Implementation notes</span>
+                    </h3>
+                    <ul className="space-y-3">
+                      {component.usage.map((note, i) => (
+                        <li key={i} className="flex items-start gap-2.5 text-sm text-foreground/75 leading-[1.6]">
+                          <span aria-hidden="true" className="mt-2.5 h-1 w-1 rounded-full bg-primary shrink-0" />
+                          <span><HighlightText text={note} /></span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+
+          {/* ── 7. PROPS & NAMED KEYS TABLE ── */}
           {propsSpec && (
             <section id="props" className="scroll-mt-24 space-y-4 pt-6 border-t border-border/60">
               <div className="space-y-1">

@@ -1,5 +1,7 @@
 "use client";
 
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import React from "react";
 import { Mail, Search, User, CreditCard, Bell } from "lucide-react";
 import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewContainer";
@@ -30,6 +32,7 @@ import { Alert } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
 
 export const InputPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("outline");
   const [color, setColor] = React.useState<any>("default");
 
@@ -43,18 +46,19 @@ export const InputPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-5 w-full max-w-sm p-8">
-        <Input variant={variant} color={color} placeholder="Your name" />
-        <Input variant={variant} color={color} type="email" placeholder="you@example.com" leftIcon={<Mail />} />
-        <Input variant={variant} color={color} placeholder="Search components..." leftIcon={<Search />} />
-        <Input variant={variant} color={color} placeholder="Disabled field" disabled />
-        <Input variant={variant} placeholder="Invalid value" error defaultValue="not-an-email" />
+      <div className="flex flex-col gap-5 w-full max-w-sm">
+        <Input variant={variant} color={color} placeholder="Your name" {...previewStyles("color", "size")} />
+        <Input variant={variant} color={color} type="email" placeholder="you@example.com" leftIcon={<Mail />} {...previewStyles("color", "size")} />
+        <Input variant={variant} color={color} placeholder="Search components..." leftIcon={<Search />} {...previewStyles("color", "size")} />
+        <Input variant={variant} color={color} placeholder="Disabled field" disabled {...previewStyles("color", "size")} />
+        <Input variant={variant} placeholder="Invalid value" error defaultValue="not-an-email" {...previewStyles("color", "size")} />
       </div>
     </PreviewContainer>
   );
 };
 
 export const TextareaPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("outline");
   const [color, setColor] = React.useState<any>("default");
 
@@ -68,15 +72,16 @@ export const TextareaPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-5 w-full max-w-md p-8">
-        <Textarea variant={variant} color={color} placeholder="Write your message..." rows={4} />
-        <Textarea variant={variant} color={color} placeholder="This one grows as you type…" autoResize rows={2} />
+      <div className="flex flex-col gap-5 w-full max-w-md">
+        <Textarea variant={variant} color={color} placeholder="Write your message..." rows={4} {...previewStyles("color", "size")} />
+        <Textarea variant={variant} color={color} placeholder="This one grows as you type…" autoResize rows={2} {...previewStyles("color", "size")} />
       </div>
     </PreviewContainer>
   );
 };
 
 export const CheckboxPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
   const [shape, setShape] = React.useState<any>("default");
 
@@ -90,17 +95,18 @@ export const CheckboxPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-5 p-8">
-        <Checkbox color={color} shape={shape} label="Accept terms and conditions" defaultChecked />
-        <Checkbox color={color} shape={shape} label="Subscribe to the newsletter" />
-        <Checkbox color={color} shape={shape} size="lg" label="Enable two-factor authentication" defaultChecked />
-        <Checkbox color={color} shape={shape} label="Disabled option" disabled />
+      <div className="flex flex-col gap-5">
+        <Checkbox color={color} shape={shape} label="Accept terms and conditions" defaultChecked {...previewStyles("color", "size")} />
+        <Checkbox color={color} shape={shape} label="Subscribe to the newsletter" {...previewStyles("color", "size")} />
+        <Checkbox color={color} shape={shape} size="lg" label="Enable two-factor authentication" defaultChecked {...previewStyles("color", "size")} />
+        <Checkbox color={color} shape={shape} label="Disabled option" disabled {...previewStyles("color", "size")} />
       </div>
     </PreviewContainer>
   );
 };
 
 export const SwitchPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
 
   return (
@@ -110,18 +116,19 @@ export const SwitchPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-6 p-8">
-        <Switch color={color} label="Email notifications" defaultChecked />
-        <Switch color={color} label="Marketing messages" />
-        <Switch color={color} size="lg" label="Auto-save drafts" defaultChecked />
-        <Switch color={color} size="sm" label="Compact mode" />
-        <Switch color={color} label="Disabled toggle" disabled />
+      <div className="flex flex-col gap-6">
+        <Switch color={color} label="Email notifications" defaultChecked {...previewStyles("color", "size")} />
+        <Switch color={color} label="Marketing messages" {...previewStyles("color", "size")} />
+        <Switch color={color} size="lg" label="Auto-save drafts" defaultChecked {...previewStyles("color", "size")} />
+        <Switch color={color} size="sm" label="Compact mode" {...previewStyles("color", "size")} />
+        <Switch color={color} label="Disabled toggle" disabled {...previewStyles("color", "size")} />
       </div>
     </PreviewContainer>
   );
 };
 
 export const LabelPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
 
   return (
@@ -131,13 +138,13 @@ export const LabelPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-5 w-full max-w-sm p-8">
+      <div className="flex flex-col gap-5 w-full max-w-sm">
         <div className="flex flex-col gap-2">
-          <Label color={color} htmlFor="lp-email" required>Email address</Label>
+          <Label color={color} htmlFor="lp-email" required {...previewStyles("color", "size")}>Email address</Label>
           <Input id="lp-email" placeholder="you@example.com" />
         </div>
         <div className="flex flex-col gap-2">
-          <Label color={color} htmlFor="lp-bio" hint="(optional)">Short bio</Label>
+          <Label color={color} htmlFor="lp-bio" hint="(optional)" {...previewStyles("color", "size")}>Short bio</Label>
           <Textarea id="lp-bio" placeholder="A sentence about you" rows={3} />
         </div>
       </div>
@@ -146,6 +153,7 @@ export const LabelPreview: React.FC = () => {
 };
 
 export const TabsPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("solid");
   const [color, setColor] = React.useState<any>("default");
 
@@ -159,8 +167,8 @@ export const TabsPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-md p-8">
-        <Tabs defaultValue="account" variant={variant} color={color} shape={variant === "pill" ? "rounded" : "default"}>
+      <div className="w-full max-w-md">
+        <Tabs defaultValue="account" variant={variant} color={color} shape={variant === "pill" ? "rounded" : "default"} {...previewStyles("color", "size")}>
           <TabsList>
             <TabsTrigger value="account"><User className="size-3.5 mr-1.5 inline" />Account</TabsTrigger>
             <TabsTrigger value="billing"><CreditCard className="size-3.5 mr-1.5 inline" />Billing</TabsTrigger>
@@ -182,6 +190,7 @@ export const TabsPreview: React.FC = () => {
 };
 
 export const AvatarPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
   const [shape, setShape] = React.useState<any>("default");
 
@@ -195,21 +204,21 @@ export const AvatarPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col items-center gap-8 p-8">
+      <div className="flex flex-col items-center gap-8">
         <div className="flex items-end gap-4">
-          <Avatar color={color} shape={shape} size="xs" alt="Aryan Hooda" />
-          <Avatar color={color} shape={shape} size="sm" alt="Jane Doe" />
-          <Avatar color={color} shape={shape} size="md" alt="Sam Smith" status="online" />
-          <Avatar color={color} shape={shape} size="lg" alt="Kai Ito" status="busy" />
-          <Avatar color={color} shape={shape} size="xl" alt="Ada Lovelace" status="away" />
+          <Avatar color={color} shape={shape} size="xs" alt="Aryan Hooda" {...previewStyles("color", "size")} />
+          <Avatar color={color} shape={shape} size="sm" alt="Jane Doe" {...previewStyles("color", "size")} />
+          <Avatar color={color} shape={shape} size="md" alt="Sam Smith" status="online" {...previewStyles("color", "size")} />
+          <Avatar color={color} shape={shape} size="lg" alt="Kai Ito" status="busy" {...previewStyles("color", "size")} />
+          <Avatar color={color} shape={shape} size="xl" alt="Ada Lovelace" status="away" {...previewStyles("color", "size")} />
         </div>
-        <AvatarGroup max={4} shape={shape}>
-          <Avatar color={color} alt="Aryan Hooda" />
-          <Avatar color="blue" alt="Jane Doe" />
-          <Avatar color="emerald" alt="Sam Smith" />
-          <Avatar color="rose" alt="Kai Ito" />
-          <Avatar color="amber" alt="Ada Lovelace" />
-          <Avatar color="violet" alt="Alan Turing" />
+        <AvatarGroup max={4} shape={shape} {...previewStyles("size")}>
+          <Avatar color={color} alt="Aryan Hooda" {...previewStyles("color", "size")} />
+          <Avatar color="blue" alt="Jane Doe" {...previewStyles("color", "size")} />
+          <Avatar color="emerald" alt="Sam Smith" {...previewStyles("color", "size")} />
+          <Avatar color="rose" alt="Kai Ito" {...previewStyles("color", "size")} />
+          <Avatar color="amber" alt="Ada Lovelace" {...previewStyles("color", "size")} />
+          <Avatar color="violet" alt="Alan Turing" {...previewStyles("color", "size")} />
         </AvatarGroup>
       </div>
     </PreviewContainer>
@@ -217,6 +226,7 @@ export const AvatarPreview: React.FC = () => {
 };
 
 export const ProgressPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
   const [value, setValue] = React.useState(64);
 
@@ -232,15 +242,15 @@ export const ProgressPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-8 w-full max-w-sm p-8">
-        <Progress color={color} value={value} showValue />
-        <Progress color={color} value={40} size="sm" />
-        <Progress color={color} value={80} size="lg" />
-        <Progress color={color} indeterminate />
+      <div className="flex flex-col gap-8 w-full max-w-sm">
+        <Progress color={color} value={value} showValue {...previewStyles("color", "size")} />
+        <Progress color={color} value={40} size="sm" {...previewStyles("color", "size")} />
+        <Progress color={color} value={80} size="lg" {...previewStyles("color", "size")} />
+        <Progress color={color} indeterminate {...previewStyles("color", "size")} />
         <div className="flex items-center justify-center gap-6 pt-2">
-          <CircularProgress color={color} value={value} showValue />
-          <CircularProgress color={color} value={25} size={48} strokeWidth={5} />
-          <CircularProgress color={color} value={90} size={80} strokeWidth={8} showValue />
+          <CircularProgress color={color} value={value} showValue {...previewStyles("color")} />
+          <CircularProgress color={color} value={25} size={48} strokeWidth={5} {...previewStyles("color")} />
+          <CircularProgress color={color} value={90} size={80} strokeWidth={8} showValue {...previewStyles("color")} />
         </div>
       </div>
     </PreviewContainer>
@@ -255,6 +265,7 @@ const teamRows = [
 ];
 
 export const TablePreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("default");
   const [color, setColor] = React.useState<any>("default");
 
@@ -268,8 +279,8 @@ export const TablePreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="w-full max-w-2xl p-8">
-        <Table variant={variant} color={color} hoverable>
+      <div className="w-full max-w-2xl">
+        <Table variant={variant} color={color} hoverable {...previewStyles("color", "size")}>
           <TableHeader>
             <TableRow>
               <TableHead>Member</TableHead>
@@ -295,6 +306,7 @@ export const TablePreview: React.FC = () => {
 };
 
 export const BreadcrumbPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [color, setColor] = React.useState<any>("default");
 
   return (
@@ -304,8 +316,8 @@ export const BreadcrumbPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-8 p-8">
-        <Breadcrumb color={color}>
+      <div className="flex flex-col gap-8">
+        <Breadcrumb color={color} {...previewStyles("color", "size")}>
           <BreadcrumbItem>
             <BreadcrumbLink href="#">Home</BreadcrumbLink>
           </BreadcrumbItem>
@@ -318,7 +330,7 @@ export const BreadcrumbPreview: React.FC = () => {
             <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
           </BreadcrumbItem>
         </Breadcrumb>
-        <Breadcrumb color={color} size="lg">
+        <Breadcrumb color={color} size="lg" {...previewStyles("color", "size")}>
           <BreadcrumbItem>
             <BreadcrumbLink href="#">Dashboard</BreadcrumbLink>
           </BreadcrumbItem>
@@ -337,6 +349,7 @@ export const BreadcrumbPreview: React.FC = () => {
 };
 
 export const AlertPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("soft");
   const [color, setColor] = React.useState<any>("default");
 
@@ -350,17 +363,17 @@ export const AlertPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-4 w-full max-w-lg p-8">
-        <Alert variant={variant} color={color} status="info" title="Heads up">
+      <div className="flex flex-col gap-4 w-full max-w-lg">
+        <Alert variant={variant} color={color} status="info" title="Heads up" {...previewStyles("color", "size")}>
           A new version of the CLI is available. Run the update when convenient.
         </Alert>
-        <Alert variant={variant} color="emerald" status="success" title="Deployed" dismissible>
+        <Alert variant={variant} color="emerald" status="success" title="Deployed" dismissible {...previewStyles("color", "size")}>
           Your site is live. All 12 pages built without warnings.
         </Alert>
-        <Alert variant={variant} color="amber" status="warning" title="Storage almost full">
+        <Alert variant={variant} color="amber" status="warning" title="Storage almost full" {...previewStyles("color", "size")}>
           You have used 90% of your plan. Upgrade to keep uploading.
         </Alert>
-        <Alert variant={variant} color="rose" status="error" title="Payment failed" dismissible>
+        <Alert variant={variant} color="rose" status="error" title="Payment failed" dismissible {...previewStyles("color", "size")}>
           Your card was declined. Update your billing details to continue.
         </Alert>
       </div>
@@ -369,6 +382,7 @@ export const AlertPreview: React.FC = () => {
 };
 
 export const SeparatorPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [variant, setVariant] = React.useState<any>("solid");
   const [color, setColor] = React.useState<any>("default");
 
@@ -382,14 +396,14 @@ export const SeparatorPreview: React.FC = () => {
       activeColor={color}
       onColorChange={setColor}
     >
-      <div className="flex flex-col gap-8 w-full max-w-md p-8">
+      <div className="flex flex-col gap-8 w-full max-w-md">
         <div className="text-sm text-muted-foreground text-center">Section one</div>
-        <Separator variant={variant} color={color} />
+        <Separator variant={variant} color={color} {...previewStyles("color")} />
         <div className="text-sm text-muted-foreground text-center">Section two</div>
-        <Separator variant={variant} color={color} label="or continue with" />
+        <Separator variant={variant} color={color} label="or continue with" {...previewStyles("color")} />
         <div className="flex items-center justify-center gap-4 h-10">
           <span className="text-sm text-muted-foreground">Left</span>
-          <Separator orientation="vertical" variant={variant} color={color} />
+          <Separator orientation="vertical" variant={variant} color={color} {...previewStyles("color")} />
           <span className="text-sm text-muted-foreground">Right</span>
         </div>
       </div>

@@ -1,11 +1,16 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
+
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import { ProjectDeckDemo, PuzzleVideoDemo } from "@/components/internal/pro-demos/pro-media-demos";
 import { PuzzleGame, type PuzzleGameColor, type PuzzleGameShape, type PuzzleGameSpacing, type PuzzleGameTheme, type PuzzleGameVariant } from "@/components/ui/puzzle-game";
 import { TextEditor, type TextEditorColor, type TextEditorShape, type TextEditorSpacing, type TextEditorTheme, type TextEditorVariant } from "@/components/ui/text-editor";
 import { AutomationPipeline, type AutomationPipelineColor, type AutomationPipelineShape, type AutomationPipelineSpacing, type AutomationPipelineTheme, type AutomationPipelineVariant } from "@/components/ui/automation-pipeline";
 
 import React from "react";
+import { DataTablePreview } from "./previews/data-table-preview";
 
 import { GithubIcon, LinkedinIcon } from "@/icons";
 import { Button } from "@/components/ui/button";
@@ -169,6 +174,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
   avatar: AvatarPreview,
   progress: ProgressPreview,
   table: TablePreview,
+  "data-table": DataTablePreview,
   breadcrumb: BreadcrumbPreview,
   alert: AlertPreview,
   separator: SeparatorPreview,
@@ -458,6 +464,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
   },
 
   "velocity-marquee": function VelocityMarqueePreview() {
+    const previewStyles = usePreviewStyles();
     const [color, setColor] = React.useState<any>("default");
     const [shape, setShape] = React.useState<any>("default");
     const [spacing, setSpacing] = React.useState<any>("default");
@@ -483,30 +490,8 @@ export const PreviewRegistry: PreviewRegistryMap = {
         contentClassName="p-0 overflow-hidden items-stretch justify-stretch"
         extraControls={
           <div className="flex flex-col gap-5 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Shape
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Spacing
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setSpacing(s)} className={pillClass(spacing === s, true)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
+            <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={spacing} onChange={setSpacing} />
           </div>
         }
       >
@@ -517,7 +502,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
             shape={shape}
             spacing={spacing}
             paused={paused}
-            velocityBoost={boost}
+            velocityBoost={boost} {...previewStyles("color", "spacing")}
           />
 
           <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8 pt-4">
@@ -561,6 +546,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
 
   // Previews not yet moved (as per specific list)
   button: function StandardButtonPreview() {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
     const [previewSize, setPreviewSize] = React.useState<any>("md");
@@ -575,39 +561,15 @@ export const PreviewRegistry: PreviewRegistryMap = {
         variants={["solid", "outline", "ghost", "link"]} activeVariant={previewVariant} onVariantChange={setPreviewVariant}
         extraControls={
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["sm", "md", "lg", "icon"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewSize(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSize === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewShape(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewSpacing(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Size" values={["sm", "md", "lg", "icon"] as const} active={previewSize} onChange={setPreviewSize} />
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
+            <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
           </>
         }
       >
-        <div className="w-full flex items-center justify-center p-4 md:p-12 min-h-75">
+        <div className="w-full flex items-center justify-center">
           <div className="flex flex-wrap gap-8 items-center justify-center w-full">
-            <Button variant={previewVariant} color={previewColor} size={previewSize} shape={previewShape} spacing={previewSpacing}>
+            <Button variant={previewVariant} color={previewColor} size={previewSize} shape={previewShape} spacing={previewSpacing} {...previewStyles("color", "size", "spacing")}>
               {previewSize === "icon" ? <GithubIcon className="w-4 h-4" /> : (
                 <>
                   <GithubIcon className="w-4 h-4" />
@@ -615,10 +577,10 @@ export const PreviewRegistry: PreviewRegistryMap = {
                 </>
               )}
             </Button>
-            <Button variant={previewVariant} color={previewColor} size={previewSize} shape={previewShape} spacing={previewSpacing}>
+            <Button variant={previewVariant} color={previewColor} size={previewSize} shape={previewShape} spacing={previewSpacing} {...previewStyles("color", "size", "spacing")}>
               {previewSize === "icon" ? <LinkedinIcon className="w-4 h-4" /> : "LinkedIn"}
             </Button>
-            <Button variant={previewVariant} color={previewColor} size={previewSize} shape={previewShape} spacing={previewSpacing}>
+            <Button variant={previewVariant} color={previewColor} size={previewSize} shape={previewShape} spacing={previewSpacing} {...previewStyles("color", "size", "spacing")}>
               {previewSize === "icon" ? "A" : "Primary Action"}
             </Button>
           </div>
@@ -627,6 +589,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
     );
   },
   "scroll-progress": function ScrollProgressPreview() {
+    const previewStyles = usePreviewStyles();
     const scrollRef = React.useRef<HTMLDivElement>(null);
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewSize, setPreviewSize] = React.useState<any>("md");
@@ -706,44 +669,11 @@ export const PreviewRegistry: PreviewRegistryMap = {
         contentClassName="p-0 overflow-hidden items-stretch justify-stretch"
         extraControls={
           <div className="flex flex-col gap-5 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Theme
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
-                  <button key={t} type="button" onClick={() => setPreviewTheme(t)} className={pillClass(previewTheme === t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={previewTheme} onChange={setPreviewTheme} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Size
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["sm", "md", "lg", "xl", "2xl"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setPreviewSize(s)} className={pillClass(previewSize === s, true)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Size" values={["sm", "md", "lg", "xl", "2xl"] as const} active={previewSize} onChange={setPreviewSize} />
 
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Shape
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((sh) => (
-                  <button key={sh} type="button" onClick={() => setPreviewShape(sh)} className={pillClass(previewShape === sh)}>
-                    {sh}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
 
             <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
               <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
@@ -810,7 +740,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
             size={previewSize}
             theme={previewTheme}
             shape={previewShape}
-            showTrack={showTrack}
+            showTrack={showTrack} {...previewStyles("color", "theme", "size")}
           />
 
           {/* Compact floating progress readout & quick-jump */}
@@ -840,6 +770,7 @@ export const PreviewRegistry: PreviewRegistryMap = {
   },
   "puzzle-video": () => <PuzzleVideoDemo />,
   "puzzle-game": function PuzzleGamePreview() {
+    const previewStyles = usePreviewStyles();
     const [layout, setLayout] = React.useState<"default" | "compact">("default");
     const [gridSize, setGridSize] = React.useState<3 | 4>(3);
     const [variant, setVariant] = React.useState<PuzzleGameVariant>("solid");
@@ -879,46 +810,10 @@ export const PreviewRegistry: PreviewRegistryMap = {
                 ))}
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Style Variant</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["solid", "outline", "ghost", "link"] as const).map((v) => (
-                  <button key={v} type="button" onClick={() => setVariant(v)} className={pillClass(variant === v)}>
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">UI Theme</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
-                  <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
-                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
-                    {sp}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Style Variant" values={["solid", "outline", "ghost", "link"] as const} active={variant} onChange={setVariant} />
+            <PreviewChoice label="UI Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={theme} onChange={setTheme} />
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
+            <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={spacing} onChange={setSpacing} />
           </div>
         }
       >
@@ -929,12 +824,13 @@ export const PreviewRegistry: PreviewRegistryMap = {
           theme={theme}
           color={color}
           shape={shape}
-          spacing={spacing}
+          spacing={spacing} {...previewStyles("color", "theme", "spacing")}
         />
       </PreviewContainer>
     );
   },
   "text-editor": function TextEditorPreview() {
+    const previewStyles = usePreviewStyles();
     const [layout, setLayout] = React.useState<"default" | "compact">("default");
     const [variant, setVariant] = React.useState<TextEditorVariant>("solid");
     const [theme, setTheme] = React.useState<TextEditorTheme>("default");
@@ -963,46 +859,10 @@ export const PreviewRegistry: PreviewRegistryMap = {
         onColorChange={(c) => setColor(c as TextEditorColor)}
         extraControls={
           <div className="flex flex-col gap-5 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Style Variant</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["solid", "outline", "ghost", "link"] as const).map((v) => (
-                  <button key={v} type="button" onClick={() => setVariant(v)} className={pillClass(variant === v)}>
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">UI Theme</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
-                  <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
-                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
-                    {sp}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Style Variant" values={["solid", "outline", "ghost", "link"] as const} active={variant} onChange={setVariant} />
+            <PreviewChoice label="UI Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={theme} onChange={setTheme} />
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
+            <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={spacing} onChange={setSpacing} />
           </div>
         }
       >
@@ -1012,12 +872,13 @@ export const PreviewRegistry: PreviewRegistryMap = {
           theme={theme}
           color={color}
           shape={shape}
-          spacing={spacing}
+          spacing={spacing} {...previewStyles("color", "theme", "spacing")}
         />
       </PreviewContainer>
     );
   },
   "automation-pipeline": function AutomationPipelinePreview() {
+    const previewStyles = usePreviewStyles();
     const [layout, setLayout] = React.useState<"default" | "compact">("default");
     const [variant, setVariant] = React.useState<AutomationPipelineVariant>("solid");
     const [theme, setTheme] = React.useState<AutomationPipelineTheme>("default");
@@ -1046,46 +907,10 @@ export const PreviewRegistry: PreviewRegistryMap = {
         onColorChange={(c) => setColor(c as AutomationPipelineColor)}
         extraControls={
           <div className="flex flex-col gap-5 w-full">
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Style Variant</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["solid", "outline", "ghost", "link"] as const).map((v) => (
-                  <button key={v} type="button" onClick={() => setVariant(v)} className={pillClass(variant === v)}>
-                    {v}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">UI Theme</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const).map((t) => (
-                  <button key={t} type="button" onClick={() => setTheme(t)} className={pillClass(theme === t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setShape(s)} className={pillClass(shape === s)}>
-                    {s}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {(["default", "2x", "4x", "6x", "8x"] as const).map((sp) => (
-                  <button key={sp} type="button" onClick={() => setSpacing(sp)} className={pillClass(spacing === sp, true)}>
-                    {sp}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Style Variant" values={["solid", "outline", "ghost", "link"] as const} active={variant} onChange={setVariant} />
+            <PreviewChoice label="UI Theme" values={["default", "modern", "clean", "futuristic", "brutal", "halftone"] as const} active={theme} onChange={setTheme} />
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={shape} onChange={setShape} />
+            <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={spacing} onChange={setSpacing} />
           </div>
         }
       >
@@ -1095,12 +920,13 @@ export const PreviewRegistry: PreviewRegistryMap = {
           theme={theme}
           color={color}
           shape={shape}
-          spacing={spacing}
+          spacing={spacing} {...previewStyles("color", "theme", "spacing")}
         />
       </PreviewContainer>
     );
   },
   "context-menu": function ContextMenuPreview() {
+    const previewStyles = usePreviewStyles();
     const [previewVariant, setPreviewVariant] = React.useState<any>("default");
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewShape, setPreviewShape] = React.useState<ContextMenuShape>("default");
@@ -1144,8 +970,8 @@ export const PreviewRegistry: PreviewRegistryMap = {
           </div>
         }
       >
-        <div className="w-full flex items-center justify-center p-8 md:p-16">
-          <ContextMenu variant={previewVariant} color={previewColor} shape={previewShape} spacing={previewSpacing}>
+        <div className="w-full flex items-center justify-center md:p-16">
+          <ContextMenu variant={previewVariant} color={previewColor} shape={previewShape} spacing={previewSpacing} {...previewStyles("color", "spacing")}>
             <ContextMenuTrigger>
               <div className="w-80 h-48 border-2 border-dashed border-muted-foreground/30 rounded-2xl flex items-center justify-center text-muted-foreground text-sm font-medium select-none bg-muted/5 hover:bg-muted/10 transition-colors cursor-context-menu">
                 Right-click here

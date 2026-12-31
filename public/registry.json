@@ -1,7 +1,7 @@
 {
   "name": "futureuikit",
   "homepage": "https://futureuikit.vercel.app",
-  "total": 95,
+  "total": 96,
   "installCommand": "npx futureuikit add <name>",
   "itemEndpoint": "https://futureuikit.vercel.app/api/registry/{name}",
   "items": [
@@ -488,6 +488,27 @@
       "files": [
         {
           "path": "components/ui/cursor-glow-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "title": "Advanced Data Table",
+      "type": "registry:ui",
+      "category": "ui",
+      "description": "Search, filter and sort records, resize columns, select across pages and export CSV.",
+      "isNew": true,
+      "install": "npx futureuikit add data-table",
+      "docsUrl": "https://futureuikit.vercel.app/components/data-table",
+      "registryUrl": "https://futureuikit.vercel.app/api/registry/data-table",
+      "dependencies": [
+        "@tanstack/react-table",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "components/ui/data-table.tsx",
           "type": "registry:ui"
         }
       ]

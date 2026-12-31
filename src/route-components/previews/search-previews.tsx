@@ -1,5 +1,9 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
+
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import React from "react";
 import { Search as SearchComponent } from "@/components/ui/search";
 import { SearchInput } from "@/components/ui/search-input";
@@ -9,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
 export const SearchPreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewVariant, setPreviewVariant] = React.useState<any>("solid");
   const [variant, setVariant] = React.useState<"standard" | "compact" | "floating" | "command" | "icon">("standard");
@@ -32,20 +37,7 @@ export const SearchPreview: React.FC = () => {
 
   const controls = (
     <div className="flex flex-col gap-4 w-full">
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["sm", "md", "lg"] as const).map(s => (
-            <button
-              key={s}
-              onClick={() => setSize(s)}
-              className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", size === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Size" values={["sm", "md", "lg"] as const} active={size} onChange={setSize} />
       <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
         <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Options</span>
         <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
@@ -80,7 +72,7 @@ export const SearchPreview: React.FC = () => {
              fullWidth={fullWidth}
              value={searchQuery}
              onChange={e => setSearchQuery(e.target.value)}
-             placeholder="Search components (e.g., 'button')..."
+             placeholder="Search components (e.g., 'button')..." {...previewStyles("color", "size")}
            >
              {searchQuery && (
                <div className={cn(
@@ -151,6 +143,7 @@ export const SearchPreview: React.FC = () => {
 };
 
 export const SearchInputPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [variant, setVariant] = React.useState<"default" | "minimal" | "glass" | "pill">("default");
   const [previewSize, setPreviewSize] = React.useState<any>("md");
@@ -159,36 +152,9 @@ export const SearchInputPreview: React.FC = () => {
 
   const extraControls = (
     <div className="flex flex-col gap-4 w-full">
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Size</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["sm", "md", "lg", "xl", "2xl"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSize(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSize === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Layout</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "centered"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewLayout(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewLayout === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>
-              {s}
-            </button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Size" values={["sm", "md", "lg", "xl", "2xl"] as const} active={previewSize} onChange={setPreviewSize} />
+      <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
+      <PreviewChoice label="Layout" values={["default", "centered"] as const} active={previewLayout} onChange={setPreviewLayout} />
     </div>
   );
 
@@ -212,7 +178,7 @@ export const SearchInputPreview: React.FC = () => {
           color={previewColor}
           size={previewSize}
           spacing={previewSpacing}
-          layout={previewLayout}
+          layout={previewLayout} {...previewStyles("color", "size", "spacing")}
         />
       </div>
     </PreviewContainer>

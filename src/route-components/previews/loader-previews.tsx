@@ -1,5 +1,9 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
+
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import React, { useState } from "react";
 import { BasicLoader } from "@/components/ui/basic-loader";
 import { BoxyRotateLoader } from "@/components/ui/boxy-rotate-loader";
@@ -9,6 +13,7 @@ import { PreviewContainer, DEFAULT_COLORS } from "../preview-engine/PreviewConta
 import { cn } from "@/lib/utils";
 
 export const BasicLoaderPreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewSize, setPreviewSize] = React.useState<any>("md");
     const [previewShape, setPreviewShape] = React.useState<any>("default");
@@ -36,26 +41,18 @@ export const BasicLoaderPreview: React.FC = () => {
             </div>
           </div>
           {variant === "clean" && (
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-              <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-                {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                  <button key={s} onClick={() => setPreviewShape(s)}
-                    className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
           )}
         </>
       }
     >
-      <div className="flex flex-col gap-4 items-center justify-center min-h-75">
+      <div className="flex flex-col gap-4 items-center justify-center">
         <BasicLoader
           variant={variant}
           color={previewColor}
           size={previewSize}
           shape={previewShape}
-          text={variant === "clean" ? "Loading..." : variant === "minimal" ? "Please wait..." : "Processing..."}
+          text={variant === "clean" ? "Loading..." : variant === "minimal" ? "Please wait..." : "Processing..."} {...previewStyles("color", "size")}
         />
       </div>
     </PreviewContainer>
@@ -63,6 +60,7 @@ export const BasicLoaderPreview: React.FC = () => {
 };
 
 export const BoxyRotatePreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   
   return (
@@ -73,12 +71,13 @@ export const BoxyRotatePreview: React.FC = () => {
       activeColor={previewColor} 
       onColorChange={setPreviewColor}
     >
-      <BoxyRotateLoader color={previewColor} />
+      <BoxyRotateLoader color={previewColor} {...previewStyles("color")} />
     </PreviewContainer>
   );
 };
 
 export const BoxyBouncePreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewVariant, setPreviewVariant] = React.useState<any>("gradient");
     const [previewSize, setPreviewSize] = React.useState<any>("md");
@@ -104,24 +103,17 @@ export const BoxyBouncePreview: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewShape(s)}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-              ))}
-            </div>
-          </div>
+          <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
         </>
       }
     >
-      <BoxyBounceLoader color={previewColor} variant={previewVariant} size={previewSize} shape={previewShape} />
+      <BoxyBounceLoader color={previewColor} variant={previewVariant} size={previewSize} shape={previewShape} {...previewStyles("color", "size")} />
     </PreviewContainer>
   );
 };
 
 export const BoxyShiftPreview: React.FC = () => {
+    const previewStyles = usePreviewStyles();
     const [previewColor, setPreviewColor] = React.useState<any>("default");
     const [previewVariant, setPreviewVariant] = React.useState<any>("gradient");
     const [previewSize, setPreviewSize] = React.useState<any>("md");
@@ -147,19 +139,11 @@ export const BoxyShiftPreview: React.FC = () => {
               ))}
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-            <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-            <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-              {(["default", "square", "rounded", "sharp"] as const).map(s => (
-                <button key={s} onClick={() => setPreviewShape(s)}
-                  className={`px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap ${previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40"}`}>{s}</button>
-              ))}
-            </div>
-          </div>
+          <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
         </>
       }
     >
-      <BoxyShiftLoader color={previewColor} variant={previewVariant} size={previewSize} shape={previewShape} />
+      <BoxyShiftLoader color={previewColor} variant={previewVariant} size={previewSize} shape={previewShape} {...previewStyles("color", "size")} />
     </PreviewContainer>
   );
 };

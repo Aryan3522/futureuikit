@@ -1,5 +1,6 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
 import React, { createContext, useContext, useState } from "react";
 import { PreviewContainer, DEFAULT_COLORS } from "@/route-components/preview-engine/PreviewContainer";
 import { cn } from "@/lib/utils";
@@ -203,46 +204,6 @@ export function getHalftoneStyle(theme: DemoTheme): React.CSSProperties | undefi
   };
 }
 
-function ControlRow<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-  uppercase = false,
-}: {
-  label: string;
-  options: readonly T[];
-  value: T;
-  onChange: (next: T) => void;
-  uppercase?: boolean;
-}) {
-  return (
-    <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-      <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-        {label}
-      </span>
-      <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-        {options.map((opt) => (
-          <button
-            key={opt}
-            type="button"
-            onClick={() => onChange(opt)}
-            className={cn(
-              "px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer",
-              uppercase ? "uppercase" : "capitalize",
-              value === opt
-                ? "bg-background text-foreground ring-1 ring-border"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-            )}
-          >
-            {opt}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export interface DemoRenderProps {
   variant: DemoVariant;
   color: DemoColor;
@@ -295,10 +256,10 @@ export function ProDemoShell({
       onColorChange={(next) => setColor(next as DemoColor)}
       extraControls={
         <>
-          <ControlRow label="Style Variant" options={DEMO_VARIANTS} value={variant} onChange={setVariant} />
-          <ControlRow label="UI Theme" options={DEMO_THEMES} value={theme} onChange={setTheme} />
-          <ControlRow label="Shape" options={DEMO_SHAPES} value={shape} onChange={setShape} />
-          <ControlRow label="Spacing" options={DEMO_SPACINGS} value={spacing} onChange={setSpacing} uppercase />
+          <PreviewChoice label="Style Variant" values={DEMO_VARIANTS} active={variant} onChange={setVariant} />
+          <PreviewChoice label="UI Theme" values={DEMO_THEMES} active={theme} onChange={setTheme} />
+          <PreviewChoice label="Shape" values={DEMO_SHAPES} active={shape} onChange={setShape} />
+          <PreviewChoice label="Spacing" values={DEMO_SPACINGS} active={spacing} onChange={setSpacing} />
         </>
       }
     >

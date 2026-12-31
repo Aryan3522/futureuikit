@@ -1,5 +1,9 @@
 "use client";
 
+import { PreviewChoice } from "@/route-components/preview-engine/PreviewChoice";
+
+import { usePreviewStyles } from "@/route-components/preview-engine/preview-styles";
+
 import {
   AIChatDemo,
   BrowserWindowDemo,
@@ -107,6 +111,7 @@ export const BrowserWindowPreview: React.FC = () => <BrowserWindowDemo />;
 export const TerminalPreview: React.FC = () => <TerminalDemo />;
 
 export const CursorGlowButtonPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [previewVariant, setPreviewVariant] = React.useState<any>("primary");
   const [previewShape, setPreviewShape] = React.useState<any>("default");
@@ -116,23 +121,9 @@ export const CursorGlowButtonPreview: React.FC = () => {
 
   const extraControls = (
     <div className="flex flex-col gap-4 w-full mt-4 border-t border-border/50 pt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Shape</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "square", "rounded", "sharp"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewShape(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg capitalize transition-all duration-300 whitespace-nowrap", previewShape === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Shape" values={["default", "square", "rounded", "sharp"] as const} active={previewShape} onChange={setPreviewShape} />
 
-      <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
-        <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Spacing</span>
-        <div className="flex items-center flex-wrap gap-2 p-1.5 bg-muted/30 rounded-xl w-full">
-          {(["default", "2x", "4x", "6x", "8x"] as const).map(s => (
-            <button key={s} onClick={() => setPreviewSpacing(s)} className={cn("px-4 py-1.5 text-xs font-semibold rounded-lg uppercase transition-all duration-300 whitespace-nowrap", previewSpacing === s ? "bg-background text-foreground ring-1 ring-border" : "text-muted-foreground hover:text-foreground hover:bg-muted/40")}>{s}</button>
-          ))}
-        </div>
-      </div>
+      <PreviewChoice label="Spacing" values={["default", "2x", "4x", "6x", "8x"] as const} active={previewSpacing} onChange={setPreviewSpacing} />
 
       <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-4 w-full">
         <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">Layout & State</span>
@@ -157,7 +148,7 @@ export const CursorGlowButtonPreview: React.FC = () => {
       isVirtualScreen={true} colors={DEFAULT_COLORS} activeColor={previewColor} onColorChange={setPreviewColor}
       extraControls={extraControls}
     >
-      <div className="w-full h-full flex flex-col items-center justify-center p-6 md:p-12 min-h-100">
+      <div className="w-full h-full flex flex-col items-center justify-center min-h-100">
         <div className="flex flex-col items-center justify-center w-full h-full min-h-75 p-6 md:p-12">
           <CursorGlowButton 
             variant={previewVariant as any} 
@@ -167,7 +158,7 @@ export const CursorGlowButtonPreview: React.FC = () => {
             layout={previewLayout}
             icon={Star}
             tailIcon={ArrowRight}
-            disabled={isDisabled}
+            disabled={isDisabled} {...previewStyles("color", "spacing")}
           >
             Hover Me Now
           </CursorGlowButton>
@@ -181,6 +172,7 @@ export const CursorGlowButtonPreview: React.FC = () => {
 };
 
 export const ScrollTextRevealPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const scrollContainer = useRef<HTMLDivElement>(null);
   const [previewColor, setPreviewColor] = React.useState<any>("default");
   const [revealVariant, setRevealVariant] = React.useState<"character" | "word">("character");
@@ -274,7 +266,7 @@ export const ScrollTextRevealPreview: React.FC = () => {
                 color={previewColor}
                 variant={revealVariant}
                 blur={enableBlur}
-                offset={["start 82%", "end 32%"]}
+                offset={["start 82%", "end 32%"]} {...previewStyles("color")}
               >
                 The future of UI design is here. Experience seamless, fluid motion that elevates every interaction.
               </ScrollTextReveal>
@@ -321,6 +313,7 @@ export const ScrollTextRevealPreview: React.FC = () => {
 const SHAPE_VARIANTS: SlideUpRevealShape[] = ["rectangle", "rounded", "squircle", "arc", "wave", "curtain", "silk", "holographic"];
 
 export const SlideUpRevealPreview: React.FC = () => {
+  const previewStyles = usePreviewStyles();
   const [shape, setShape] = useState<SlideUpRevealShape>("squircle");
 
   const shapeToTheme: Record<SlideUpRevealShape, SlideUpRevealVariant> = {
@@ -352,7 +345,7 @@ export const SlideUpRevealPreview: React.FC = () => {
         className="w-full relative overflow-hidden bg-black"
         style={{ height: "clamp(420px, 62vh, 580px)" }}
       >
-        <SlideUpReveal shape={shape} variant={shapeToTheme[shape]} key={shape} />
+        <SlideUpReveal shape={shape} variant={shapeToTheme[shape]} key={shape} {...previewStyles("color", "spacing")} />
       </div>
     </PreviewContainer>
   );

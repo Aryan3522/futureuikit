@@ -1,6 +1,9 @@
 "use client";
 
+import { PreviewChoice } from "./PreviewChoice";
 import React from "react";
+import styles from "./preview.module.css";
+import { useStyleControls } from "./preview-styles";
 import { cn } from "@/lib/utils";
 import { usePreviewMode } from "./preview-context";
 
@@ -54,85 +57,39 @@ export const PreviewContainer: React.FC<PreviewContainerProps> = ({
   align = "center",
 }) => {
   const mode = usePreviewMode();
+  const styleControls = useStyleControls();
   const showControls =
     mode === "playground" &&
     Boolean(
       (variants && variants.length > 0) ||
         (colors && colors.length > 0) ||
-        extraControls
+        styleControls || extraControls
     );
 
   return (
-    <div
+    <div data-preview-mode={mode}
       className={cn(
-        "w-full flex flex-col bg-background",
+        "flex w-full min-w-0 flex-col bg-background font-sans text-sm leading-5 text-foreground antialiased",
         mode === "playground" && "divide-y divide-border/60",
         className
       )}
     >
       {/* Inline Customization Controls — rendered ONLY inside the dedicated Playground studio window */}
       {showControls && (
-        <div className="flex flex-col gap-5 w-full shrink-0 p-5 sm:p-6 bg-muted/15">
+        <div className={cn(styles.controls, "flex w-full shrink-0 flex-col gap-4 bg-muted/15 p-4 sm:p-6")}>
           {variants && variants.length > 0 && onVariantChange && (
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                {variantLabel}
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {variants.map((variant) => (
-                  <button
-                    key={variant}
-                    type="button"
-                    onClick={() => onVariantChange(variant)}
-                    className={cn(
-                      "px-3 py-1.5 text-xs font-medium rounded-md capitalize transition-colors whitespace-nowrap cursor-pointer",
-                      activeVariant === variant
-                        ? "bg-background text-foreground ring-1 ring-border"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                    )}
-                  >
-                    {variant}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label={variantLabel} values={variants} active={activeVariant} onChange={onVariantChange} />
           )}
-
           {colors && colors.length > 0 && onColorChange && (
-            <div className="grid grid-cols-1 sm:grid-cols-[128px_1fr] items-start sm:items-center gap-3 w-full">
-              <span className="font-mono text-[11px] uppercase font-medium tracking-wider text-muted-foreground">
-                Color Theme
-              </span>
-              <div className="flex items-center flex-wrap gap-1.5 p-1 bg-muted/40 rounded-lg border border-border/50 w-full">
-                {colors.map((c) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    onClick={() => onColorChange(c.name)}
-                    className={cn(
-                      "inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-xs font-mono transition-colors border cursor-pointer",
-                      activeColor === c.name
-                        ? "bg-background text-foreground border-border font-medium"
-                        : "bg-transparent text-muted-foreground border-transparent hover:text-foreground hover:bg-muted/50"
-                    )}
-                    title={`color="${c.name}"`}
-                  >
-                    <span
-                      className={cn(
-                        "w-3 h-3 rounded-full shrink-0",
-                        c.class,
-                        c.name === "default" && "border border-border bg-foreground"
-                      )}
-                    />
-                    <span>{c.name}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PreviewChoice label="Color" values={colors.map(c => c.name)} active={activeColor}
+              onChange={onColorChange} swatch={name => (
+                <span aria-hidden className={cn("size-3 shrink-0 rounded-full", colors.find(c => c.name === name)?.class,
+                  name === "default" && "border border-border bg-foreground")} />
+              )} />
           )}
-
+          {styleControls}
           {extraControls && (
-            <div className="w-full flex flex-col gap-5">{extraControls}</div>
+            <div className="w-full flex flex-col gap-4">{extraControls}</div>
           )}
         </div>
       )}
@@ -141,7 +98,8 @@ export const PreviewContainer: React.FC<PreviewContainerProps> = ({
       <div
         ref={scrollRef}
         className={cn(
-          "relative w-full min-h-[360px] sm:min-h-[420px] flex flex-col p-6 sm:p-8 overflow-x-auto bg-background",
+          "relative flex w-full min-w-0 flex-col overflow-x-auto bg-background p-4 sm:p-6",
+          mode === "example" ? "min-h-52" : "min-h-[360px] sm:min-h-[420px]",
           align === "center"
             ? "items-center justify-center"
             : "items-start justify-start",
@@ -151,7 +109,7 @@ export const PreviewContainer: React.FC<PreviewContainerProps> = ({
       >
         <div
           className={cn(
-            "w-full flex flex-col",
+            "flex w-full min-w-0 flex-col",
             align === "center"
               ? "items-center justify-center"
               : "items-start justify-start"
