@@ -121,15 +121,26 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, color, size, spacing, shape, asChild = false, ...props }, ref) => {
+  ({ className, variant, color, size, spacing, shape, asChild = false, loading = false, disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
-    
+
     return (
       <Comp
         className={cn(buttonVariants({ variant, color, size, spacing, shape, className }))}
         ref={ref}
-        {...props} 
-      />
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        {...props}
+      >
+        {asChild ? children : (
+          <>
+            {loading && (
+              <span aria-hidden="true" className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />
+            )}
+            {loading && size === "icon" ? null : children}
+          </>
+        )}
+      </Comp>
     );
   }
 )
