@@ -156,7 +156,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
             color !== "default" && !isGhost && !isLink ? activeTheme.glow : "");
         case "default":
         default:
-          return cn(baseBg, isGhost || isLink ? "border-transparent" : "border-border border", "relative overflow-hidden transition-all duration-500",
+          return cn(baseBg, isGhost || isLink ? "border-transparent" : "border-border border", "relative overflow-hidden transition-colors duration-200",
             color !== "default" && !isGhost && !isLink ? activeTheme.glow : "");
       }
     };
@@ -366,7 +366,7 @@ const CardAction = React.forwardRef<HTMLButtonElement, CardActionProps>(({ class
     <button
       ref={ref}
       className={cn(
-        "inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-offset-1 disabled:opacity-40 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2 font-medium transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:opacity-40 disabled:pointer-events-none",
         tone !== "link" ? getShapeClass(shape, "action") : "",
         tone !== "link" ? spacingPaddingMap[spacing].action : "",
         toneClasses,
